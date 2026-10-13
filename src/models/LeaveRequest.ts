@@ -58,6 +58,9 @@ const LeaveRequestSchema: Schema = new Schema(
   }
 );
 
+LeaveRequestSchema.index({ employeeEmail: 1, startDate: 1 });
+LeaveRequestSchema.index({ createdAt: -1 });
+
 if (process.env.NODE_ENV === "development" && mongoose.models.LeaveRequest) {
   delete mongoose.models.LeaveRequest;
 }

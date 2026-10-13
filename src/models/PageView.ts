@@ -19,4 +19,6 @@ const PageViewSchema: Schema = new Schema(
   }
 );
 
+PageViewSchema.index({ createdAt: -1 });
+
 export default mongoose.models.PageView || mongoose.model<IPageView>("PageView", PageViewSchema);
