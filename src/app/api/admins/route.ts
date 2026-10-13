@@ -1,0 +1,159 @@
+import { NextRequest, NextResponse } from "next/server";
+import { connectToDatabase } from "@/lib/mongodb";
+import User from "@/models/User";
+import { getAuthUser } from "@/lib/auth";
+import bcrypt from "bcryptjs";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export async function GET() {
+  try {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectToDatabase();
+    const admins = await User.find({}, "-password").sort({ createdAt: -1 });
+
+    return NextResponse.json({ success: true, admins });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectToDatabase();
+    const { name, email, password, role } = await req.json();
+
+    if (!name || !email || !password || !role) {
+      return NextResponse.json(
+        { success: false, message: "All fields are required" },
+        { status: 400 }
+      );
+    }
+
+    const existing = await User.findOne({ email: email.toLowerCase() });
+    if (existing) {
+      return NextResponse.json(
+        { success: false, message: "User with this email already exists" },
+        { status: 400 }
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = await User.create({
+      name,
+      email: email.toLowerCase(),
+      password: hashedPassword,
+      role,
+    });
+
+    return NextResponse.json({
+      success: true,
+      admin: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+      },
+    });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectToDatabase();
+    const { id, name, email, password, role } = await req.json();
+
+    if (!id || !name || !email || !role) {
+      return NextResponse.json(
+        { success: false, message: "ID, Name, Email, and Role are required" },
+        { status: 400 }
+      );
+    }
+
+    const existingUser = await User.findById(id);
+    if (!existingUser) {
+      return NextResponse.json({ success: false, message: "Admin user not found" }, { status: 404 });
+    }
+
+    if (email.toLowerCase() !== existingUser.email) {
+      const emailTaken = await User.findOne({ email: email.toLowerCase() });
+      if (emailTaken) {
+        return NextResponse.json(
+          { success: false, message: "Email is already in use by another user" },
+          { status: 400 }
+        );
+      }
+    }
+
+    existingUser.name = name;
+    existingUser.email = email.toLowerCase();
+    existingUser.role = role;
+
+    if (password && password.trim() !== "") {
+      existingUser.password = await bcrypt.hash(password, 10);
+    }
+
+    await existingUser.save();
+
+    return NextResponse.json({
+      success: true,
+      message: "Admin user updated successfully",
+      admin: {
+        id: existingUser._id,
+        name: existingUser.name,
+        email: existingUser.email,
+        role: existingUser.role,
+      },
+    });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    await connectToDatabase();
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ success: false, message: "ID required" }, { status: 400 });
+    }
+
+    const targetUser = await User.findById(id);
+    if (!targetUser) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    if (targetUser.email.toLowerCase() === authUser.email.toLowerCase()) {
+      return NextResponse.json({ success: false, message: "You cannot delete your own account" }, { status: 400 });
+    }
+
+    await User.findByIdAndDelete(id);
+    return NextResponse.json({ success: true, message: "Admin user removed" });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}
