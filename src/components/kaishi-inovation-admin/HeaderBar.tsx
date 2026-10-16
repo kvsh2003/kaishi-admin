@@ -132,6 +132,7 @@ export default function HeaderBar({
         <button
           onClick={handleRefreshData}
           disabled={isRefreshing}
+          title="Click to manually refresh all dashboard data"
           className="bg-zinc-100 hover:bg-zinc-200 text-slate-900 font-bold text-xs uppercase tracking-wider px-3.5 py-2 border border-zinc-300 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
         >
           <RefreshCw
@@ -139,7 +140,9 @@ export default function HeaderBar({
               isRefreshing ? "animate-spin" : ""
             }`}
           />
-          <span className="hidden sm:inline">Refresh</span>
+          <span className="hidden sm:inline">
+            {isRefreshing ? "Refreshing..." : "Refresh"}
+          </span>
         </button>
       </div>
     </header>

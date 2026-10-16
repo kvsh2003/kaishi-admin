@@ -274,44 +274,8 @@ export default function DashboardLayout() {
     checkAuth();
   }, []);
 
-  // Smart Auto-refresh (Automatic live polling while visible + instant focus revalidation)
-  useEffect(() => {
-    if (!user) return;
-
-    let lastFetchTime = Date.now();
-
-    const triggerSmartRefresh = () => {
-      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
-        return;
-      }
-      lastFetchTime = Date.now();
-      loadAllData(true);
-    };
-
-    // Auto-refresh every 45 seconds while tab is actively open
-    const interval = setInterval(() => {
-      triggerSmartRefresh();
-    }, 45000);
-
-    // Instant smart revalidation when user switches back to this tab
-    const handleVisibilityOrFocus = () => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        // 15 seconds cooldown to prevent rapid multi-fetch when switching tabs quickly
-        if (Date.now() - lastFetchTime > 15000) {
-          triggerSmartRefresh();
-        }
-      }
-    };
-
-    window.addEventListener("focus", handleVisibilityOrFocus);
-    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener("focus", handleVisibilityOrFocus);
-      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-    };
-  }, [user]);
+  // Manual refresh key to force re-render/re-fetch of active section when user clicks Refresh
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [analyticsData, setAnalyticsData] = useState<any>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
@@ -459,6 +423,7 @@ export default function DashboardLayout() {
 
   const handleRefreshData = async () => {
     setIsRefreshing(true);
+    setRefreshKey((prev) => prev + 1);
     await Promise.all([
       fetchVacancies(),
       fetchApplications(),
@@ -1580,7 +1545,7 @@ export default function DashboardLayout() {
           user={user}
         />
 
-        <main className="p-4 sm:p-8 flex-1">
+        <main key={refreshKey} className="p-4 sm:p-8 flex-1">
           {activeTab === "analytics" && (
             <AnalyticsSection
               analyticsLoading={analyticsLoading}

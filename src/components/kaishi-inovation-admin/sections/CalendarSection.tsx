@@ -158,12 +158,6 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
 
   useEffect(() => {
     fetchCalendarData(true);
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        fetchCalendarData(false);
-      }
-    }, 60000);
-    return () => clearInterval(interval);
   }, [selectedEmployeeId]);
 
   // Calendar Date Math
