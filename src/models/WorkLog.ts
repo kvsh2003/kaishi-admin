@@ -52,5 +52,6 @@ if (process.env.NODE_ENV === "development" && mongoose.models.WorkLog) {
   delete mongoose.models.WorkLog;
 }
 
+
 export default mongoose.models.WorkLog ||
   mongoose.model<IWorkLog>("WorkLog", WorkLogSchema);
