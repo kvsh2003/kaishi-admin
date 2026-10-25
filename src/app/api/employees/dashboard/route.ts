@@ -89,6 +89,42 @@ export async function GET(req: NextRequest) {
     const CommitLog = (await import("@/models/CommitLog")).default;
     const commitLogs = await CommitLog.find(empQueryFilter).sort({ createdAt: -1 });
 
+function calculateWorkDays(startDateStr: string, endDateStr: string): number {
+  if (!startDateStr || !endDateStr || startDateStr > endDateStr) return 0;
+  let count = 0;
+  const [sy, sm, sd] = startDateStr.split("-").map(Number);
+  const [ey, em, ed] = endDateStr.split("-").map(Number);
+  if (isNaN(sy) || isNaN(sm) || isNaN(sd) || isNaN(ey) || isNaN(em) || isNaN(ed)) return 0;
+
+  const cur = new Date(Date.UTC(sy, sm - 1, sd));
+  const end = new Date(Date.UTC(ey, em - 1, ed));
+  while (cur <= end) {
+    const day = cur.getUTCDay();
+    if (day !== 0 && day !== 6) count++;
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return count;
+}
+
+function calculateMonthWorkDays(
+  startDateStr: string,
+  endDateStr: string,
+  targetYear: number,
+  targetMonth: number
+): number {
+  if (!startDateStr || !endDateStr || startDateStr > endDateStr) return 0;
+  const mStr = String(targetMonth + 1).padStart(2, "0");
+  const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const monthStartStr = `${targetYear}-${mStr}-01`;
+  const monthEndStr = `${targetYear}-${mStr}-${String(daysInMonth).padStart(2, "0")}`;
+
+  const effectiveStart = startDateStr < monthStartStr ? monthStartStr : startDateStr;
+  const effectiveEnd = endDateStr > monthEndStr ? monthEndStr : endDateStr;
+
+  if (effectiveStart > effectiveEnd) return 0;
+  return calculateWorkDays(effectiveStart, effectiveEnd);
+}
+
     // Calculate Summary statistics
     const totalDaysWorked = attendanceRecords.filter(
       (rec) => rec.status === "COMPLETED" || rec.checkInTime
@@ -115,6 +151,123 @@ export async function GET(req: NextRequest) {
 
     const totalHoursCredited = (totalCreditedMinutes / 60).toFixed(1);
 
+    // Calculate comprehensive Leave Statistics
+    const TOTAL_MONTHLY_QUOTA = 6;
+    const now = new Date();
+    const colomboYear = parseInt(
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Colombo", year: "numeric" }).format(now),
+      10
+    );
+    const colomboMonth = parseInt(
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Colombo", month: "numeric" }).format(now),
+      10
+    ) - 1; // 0-indexed
+    const todayColomboDate = parseInt(
+      new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Colombo", day: "numeric" }).format(now),
+      10
+    );
+
+    const daysInMonth = new Date(colomboYear, colomboMonth + 1, 0).getDate();
+    let totalWorkDaysInMonth = 0;
+    let remainingWorkDaysFromToday = 0;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayDate = new Date(Date.UTC(colomboYear, colomboMonth, d));
+      const dayOfWeek = dayDate.getUTCDay();
+      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+        totalWorkDaysInMonth++;
+        if (d >= todayColomboDate) {
+          remainingWorkDaysFromToday++;
+        }
+      }
+    }
+
+    const effectiveQuota = Math.min(TOTAL_MONTHLY_QUOTA, remainingWorkDaysFromToday);
+
+    let approvedDaysThisMonth = 0;
+    let totalApprovedDaysAllTime = 0;
+    let approvedCount = 0;
+
+    let unexpectedDaysThisMonth = 0;
+    let totalUnexpectedDaysAllTime = 0;
+    let unexpectedCount = 0;
+
+    let overdueQuotaExceededCount = 0;
+
+    let pendingCount = 0;
+    let pendingDaysThisMonth = 0;
+    let totalPendingDays = 0;
+
+    let rejectedCount = 0;
+    let totalRejectedDays = 0;
+
+    leaveRequests.forEach((req: any) => {
+      const isUnexp =
+        req.status === "UNEXPECTED" ||
+        req.isUnexpected === true ||
+        req.leaveType === "UNEXPECTED LEAVE";
+      const isExceeded =
+        req.isQuotaExceeded === true || req.status === "EXCEEDED_QUOTA";
+
+      if (isExceeded) {
+        overdueQuotaExceededCount++;
+      }
+
+      const totalDays = calculateWorkDays(req.startDate, req.endDate);
+      const monthDays = calculateMonthWorkDays(req.startDate, req.endDate, colomboYear, colomboMonth);
+
+      if (isUnexp) {
+        unexpectedCount++;
+        totalUnexpectedDaysAllTime += totalDays;
+        unexpectedDaysThisMonth += monthDays;
+      } else if (req.status === "APPROVED") {
+        approvedCount++;
+        totalApprovedDaysAllTime += totalDays;
+        approvedDaysThisMonth += monthDays;
+      } else if (req.status === "PENDING") {
+        pendingCount++;
+        totalPendingDays += totalDays;
+        pendingDaysThisMonth += monthDays;
+      } else if (req.status === "REJECTED") {
+        rejectedCount++;
+        totalRejectedDays += totalDays;
+      }
+    });
+
+    const usedDaysThisMonth = approvedDaysThisMonth + unexpectedDaysThisMonth;
+    const remainingDaysThisMonth = Math.max(0, TOTAL_MONTHLY_QUOTA - usedDaysThisMonth);
+    const effectiveRemainingDays = Math.max(0, effectiveQuota - usedDaysThisMonth);
+
+    const currentMonthLabel = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Colombo",
+      month: "long",
+      year: "numeric",
+    }).format(now);
+
+    const leaveStats = {
+      baseQuota: TOTAL_MONTHLY_QUOTA,
+      effectiveQuota,
+      takenDaysThisMonth: approvedDaysThisMonth,
+      totalApprovedDaysAllTime,
+      approvedCount,
+      unexpectedDaysThisMonth,
+      totalUnexpectedDaysAllTime,
+      unexpectedCount,
+      overdueQuotaExceededCount,
+      totalOverdueOrUnexpectedDays: totalUnexpectedDaysAllTime,
+      usedDaysThisMonth,
+      remainingDaysThisMonth,
+      effectiveRemainingDays,
+      pendingCount,
+      pendingDaysThisMonth,
+      totalPendingDays,
+      rejectedCount,
+      totalRejectedDays,
+      totalWorkDaysInMonth,
+      remainingWorkDaysFromToday,
+      currentMonthLabel,
+    };
+
     return NextResponse.json({
       success: true,
       employee,
@@ -128,8 +281,9 @@ export async function GET(req: NextRequest) {
         totalDaysWorked,
         totalHoursCredited,
         activeProjectsCount: assignedProjects.length,
-        pendingLeavesCount: leaveRequests.filter((l) => l.status === "PENDING").length,
+        pendingLeavesCount: pendingCount,
         tasksCount: tasks.length,
+        leaveStats,
       },
     });
   } catch (error: any) {

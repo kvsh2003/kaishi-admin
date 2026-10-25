@@ -23,6 +23,7 @@ import CalendarSection from "@/components/kaishi-inovation-admin/sections/Calend
 import LoginHistorySection from "@/components/kaishi-inovation-admin/sections/LoginHistorySection";
 import ShiftRemindersSection from "@/components/kaishi-inovation-admin/sections/ShiftRemindersSection";
 import GeneratedReportsSection from "@/components/kaishi-inovation-admin/sections/GeneratedReportsSection";
+import TaskStatusSection from "@/components/kaishi-inovation-admin/sections/TaskStatusSection";
 
 // Modals
 import ApplicantDetailModal from "@/components/kaishi-inovation-admin/modals/ApplicantDetailModal";
@@ -40,53 +41,68 @@ export default function DashboardLayout() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // Active Tab
-  const [activeTab, setActiveTab] = useState<
-    | "analytics"
-    | "employees"
-    | "generated-reports"
-    | "calendar"
-    | "leave-requests"
-    | "shift-reminders"
-    | "ongoing-projects"
-    | "vacancies"
-    | "applications"
-    | "contacts"
-    | "projects"
-    | "ui-designs"
-    | "blogs"
-    | "admins"
-    | "login-history"
-  >("analytics");
+  const VALID_TABS = [
+    "analytics",
+    "employees",
+    "task-status",
+    "generated-reports",
+    "calendar",
+    "leave-requests",
+    "shift-reminders",
+    "ongoing-projects",
+    "vacancies",
+    "applications",
+    "contacts",
+    "projects",
+    "ui-designs",
+    "blogs",
+    "admins",
+    "login-history",
+  ] as const;
 
-  // 1. Sync initial activeTab from URL query param ?tab= on mount
+  type TabType = typeof VALID_TABS[number];
+
+  // Active Tab
+  const [activeTab, setActiveTab] = useState<TabType>("analytics");
+
+  // 1. Synchronize activeTab from browser URL query parameter and popstate (browser back/forward)
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window === "undefined") return;
+
+    const syncTabFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab");
-      const validTabs = [
-        "analytics", "employees", "generated-reports", "calendar", "leave-requests",
-        "shift-reminders", "ongoing-projects", "vacancies",
-        "applications", "contacts", "projects", "ui-designs",
-        "blogs", "admins", "login-history"
-      ];
-      if (tabParam && validTabs.includes(tabParam)) {
-        setActiveTab(tabParam as any);
+      const tabParam = params.get("tab") as TabType | null;
+      if (tabParam && VALID_TABS.includes(tabParam)) {
+        setActiveTab((prev) => (prev !== tabParam ? tabParam : prev));
+      } else if (!tabParam) {
+        setActiveTab("analytics");
       }
-    }
+    };
+
+    syncTabFromUrl();
+
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncTabFromUrl);
+    };
   }, []);
 
-  // 2. Update browser URL query param whenever activeTab changes
-  useEffect(() => {
+  // 2. Tab change handler that updates state and browser URL with pushState
+  const handleTabChange = (newTab: TabType) => {
+    setActiveTab(newTab);
     if (typeof window !== "undefined") {
       const currentUrl = new URL(window.location.href);
       const currentTab = currentUrl.searchParams.get("tab") || "analytics";
-      if (currentTab !== activeTab) {
-        currentUrl.searchParams.set("tab", activeTab);
-        window.history.pushState({}, "", currentUrl.toString());
+      if (currentTab !== newTab) {
+        currentUrl.searchParams.set("tab", newTab);
+        if (newTab !== "employees") {
+          currentUrl.searchParams.delete("employeeId");
+          currentUrl.searchParams.delete("subtab");
+        }
+        window.history.pushState({ tab: newTab }, "", currentUrl.toString());
       }
     }
-  }, [activeTab]);
+  };
 
   // Sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -101,6 +117,8 @@ export default function DashboardLayout() {
   const [generatedReports, setGeneratedReports] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
+  const [tasksCount, setTasksCount] = useState(0);
+  const [doingTasksCount, setDoingTasksCount] = useState(0);
 
   // Ongoing Projects State
   const [ongoingProjects, setOngoingProjects] = useState<any[]>([]);
@@ -347,6 +365,19 @@ export default function DashboardLayout() {
     }
   };
 
+  const fetchTasksStats = async () => {
+    try {
+      const res = await fetch("/api/tasks");
+      const data = await res.json();
+      if (data.success) {
+        setTasksCount(data.counts?.total || data.tasks?.length || 0);
+        setDoingTasksCount(data.counts?.doing || 0);
+      }
+    } catch (err) {
+      console.error("Failed to fetch tasks stats", err);
+    }
+  };
+
   const openAddOngoingProjectModal = () => {
     setEditingOngoingProjectId(null);
     setOngoingProjectForm({
@@ -455,6 +486,7 @@ export default function DashboardLayout() {
     fetchOngoingProjects(isSilent);
     fetchUiDesigns(isSilent);
     fetchAnalytics(isSilent);
+    fetchTasksStats();
   };
 
   const handleRefreshData = async () => {
@@ -470,6 +502,7 @@ export default function DashboardLayout() {
       fetchOngoingProjects(true),
       fetchUiDesigns(true),
       fetchAnalytics(true),
+      fetchTasksStats(),
     ]);
     setTimeout(() => {
       setIsRefreshing(false);
@@ -1541,7 +1574,7 @@ export default function DashboardLayout() {
       {/* Sidebar Component */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
         isSidebarCollapsed={isSidebarCollapsed}
@@ -1562,6 +1595,8 @@ export default function DashboardLayout() {
         employeesCount={employees.length}
         generatedReportsCount={generatedReports.length}
         analyticsData={analyticsData}
+        tasksCount={tasksCount}
+        doingTasksCount={doingTasksCount}
       />
 
       {/* Main Content Area */}
@@ -1595,6 +1630,13 @@ export default function DashboardLayout() {
               openAddModal={openAddEmployeeModal}
               openEditModal={openEditEmployeeModal}
               handleDeleteEmployee={handleDeleteEmployee}
+              ongoingProjects={ongoingProjects}
+            />
+          )}
+
+          {activeTab === "task-status" && (
+            <TaskStatusSection
+              employees={employees}
               ongoingProjects={ongoingProjects}
             />
           )}
