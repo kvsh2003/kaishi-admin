@@ -130,11 +130,21 @@ export async function PUT(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const { id, action, adminNote } = await req.json();
+    const body = await req.json();
+    const id = body.id;
+    let action = body.action;
+    const adminNote = body.adminNote || "";
+
+    if (!action && body.status) {
+      if (body.status === "APPROVED") action = "APPROVE";
+      else if (body.status === "REJECTED") action = "REJECT";
+      else if (body.status === "CANCELLED") action = "CANCEL";
+      else if (body.status === "PENDING") action = "PENDING";
+    }
 
     if (!id || !action || !["APPROVE", "REJECT", "CANCEL", "PENDING"].includes(action)) {
       return NextResponse.json(
-        { success: false, message: "Invalid request. Valid id and action ('APPROVE' | 'REJECT' | 'CANCEL' | 'PENDING') are required." },
+        { success: false, message: "Invalid request. Valid id and action ('APPROVE' | 'REJECT' | 'CANCEL' | 'PENDING') or status are required." },
         { status: 400 }
       );
     }

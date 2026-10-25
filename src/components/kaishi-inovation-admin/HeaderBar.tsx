@@ -36,6 +36,16 @@ export default function HeaderBar({
         return "Web Analytics & Visitor IP Insights";
       case "employees":
         return "Employee Team Management";
+      case "task-status":
+        return "Employee Tasks & Project Assignments";
+      case "generated-reports":
+        return "Generated Operations Reports";
+      case "calendar":
+        return "Company Attendance & Events Calendar";
+      case "leave-requests":
+        return "Employee Leave Requests & Approvals";
+      case "shift-reminders":
+        return "Employee Shift & Duty Reminders";
       case "ongoing-projects":
         return "Ongoing Projects & Employee Assignment";
       case "vacancies":
@@ -52,6 +62,8 @@ export default function HeaderBar({
         return "Blogs & Articles";
       case "admins":
         return "Admin Users & Access Roles";
+      case "login-history":
+        return "Admin & Employee Login Audit History";
       default:
         return "Kaishi Operations Hub";
     }

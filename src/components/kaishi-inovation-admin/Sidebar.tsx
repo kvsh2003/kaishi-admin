@@ -18,6 +18,7 @@ import {
   FolderKanban,
   Bell,
   Activity,
+  ListTodo,
   LucideIcon,
 } from "lucide-react";
 
@@ -43,6 +44,8 @@ interface SidebarProps {
   employeesCount: number;
   generatedReportsCount?: number;
   analyticsData: any;
+  tasksCount?: number;
+  doingTasksCount?: number;
 }
 
 interface NavItem {
@@ -81,6 +84,8 @@ export default function Sidebar({
   employeesCount,
   generatedReportsCount = 0,
   analyticsData,
+  tasksCount = 0,
+  doingTasksCount = 0,
 }: SidebarProps) {
   const navSections: NavSection[] = [
     {
@@ -103,6 +108,13 @@ export default function Sidebar({
           label: "Employees",
           count: employeesCount,
           icon: Users,
+        },
+        {
+          id: "task-status",
+          label: "Tasks & Work Status",
+          icon: ListTodo,
+          badge: doingTasksCount > 0 ? `${doingTasksCount} doing` : undefined,
+          badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30 animate-pulse",
         },
         {
           id: "generated-reports",
