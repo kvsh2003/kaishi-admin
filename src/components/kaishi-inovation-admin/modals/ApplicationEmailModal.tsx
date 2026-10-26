@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { X, Send } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { X, Send, AlertCircle } from "lucide-react";
+import { validateRequiredText } from "@/lib/validation";
 
 export function generateDefaultApplicationEmailMessage(applicant: any, status: string) {
   if (!applicant) return "";
@@ -60,14 +61,58 @@ export default function ApplicationEmailModal({
   handleSendStatusEmail,
   sendingEmail,
 }: ApplicationEmailModalProps) {
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
+
+  useEffect(() => {
+    if (showEmailModal) {
+      setFieldErrors({});
+    }
+  }, [showEmailModal]);
+
   if (!showEmailModal || !emailApplicant) return null;
+
+  const validateField = (field: string, val: string) => {
+    let err: string | null = null;
+    if (field === "subject") {
+      err = validateRequiredText(val, "Email Subject", 3);
+    } else if (field === "message") {
+      err = validateRequiredText(val, "Email Body Message", 10);
+    }
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return err;
+  };
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: { [key: string]: string } = {};
+
+    const subjectErr = validateRequiredText(emailSubject, "Email Subject", 3);
+    if (subjectErr) errors.subject = subjectErr;
+
+    const msgErr = validateRequiredText(emailMessage, "Email Body Message", 10);
+    if (msgErr) errors.message = msgErr;
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
+    handleSendStatusEmail(e);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
       <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-3xl shadow-2xl space-y-6 relative text-left rounded-2xl">
         <button
           onClick={() => setShowEmailModal(false)}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-500 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 transition-all"
+          className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-500 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer rounded-lg"
         >
           <X className="w-5 h-5" />
         </button>
@@ -87,7 +132,7 @@ export default function ApplicationEmailModal({
           </p>
         </div>
 
-        <form onSubmit={handleSendStatusEmail} className="space-y-4 text-xs">
+        <form onSubmit={onSubmit} noValidate className="space-y-4 text-xs">
           <div>
             <label className="block font-bold uppercase mb-1">
               Update Status To *
@@ -101,7 +146,7 @@ export default function ApplicationEmailModal({
                   generateDefaultApplicationEmailMessage(emailApplicant, newStatus)
                 );
               }}
-              className="w-full p-3 border border-slate-300 bg-slate-50 font-bold text-slate-950 focus:border-slate-950 outline-none cursor-pointer"
+              className="w-full p-3 border border-slate-300 bg-slate-50 font-bold text-slate-950 focus:border-slate-950 outline-none cursor-pointer rounded-lg"
             >
               <option value="Pending">Pending</option>
               <option value="Reviewed">Reviewed</option>
@@ -118,9 +163,23 @@ export default function ApplicationEmailModal({
               type="text"
               required
               value={emailSubject}
-              onChange={(e) => setEmailSubject(e.target.value)}
-              className="w-full p-3 border border-slate-300 bg-slate-50 text-slate-950 focus:border-slate-950 outline-none font-semibold"
+              onChange={(e) => {
+                setEmailSubject(e.target.value);
+                if (fieldErrors.subject) validateField("subject", e.target.value);
+              }}
+              onBlur={(e) => validateField("subject", e.target.value)}
+              className={`w-full p-3 border text-slate-950 outline-none font-semibold rounded-lg transition-colors ${
+                fieldErrors.subject
+                  ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
+                  : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+              }`}
             />
+            {fieldErrors.subject && (
+              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{fieldErrors.subject}</span>
+              </p>
+            )}
           </div>
 
           <div>
@@ -131,9 +190,23 @@ export default function ApplicationEmailModal({
               rows={6}
               required
               value={emailMessage}
-              onChange={(e) => setEmailMessage(e.target.value)}
-              className="w-full p-3 border border-slate-300 bg-slate-50 text-slate-950 focus:border-slate-950 outline-none resize-none font-medium leading-relaxed"
+              onChange={(e) => {
+                setEmailMessage(e.target.value);
+                if (fieldErrors.message) validateField("message", e.target.value);
+              }}
+              onBlur={(e) => validateField("message", e.target.value)}
+              className={`w-full p-3 border text-slate-950 outline-none resize-none font-medium leading-relaxed rounded-lg transition-colors ${
+                fieldErrors.message
+                  ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
+                  : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+              }`}
             />
+            {fieldErrors.message && (
+              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{fieldErrors.message}</span>
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">

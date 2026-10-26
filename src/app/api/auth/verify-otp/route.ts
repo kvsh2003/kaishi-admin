@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 import Otp from "@/models/Otp";
 import { signToken } from "@/lib/auth";
+import { validateEmail, validateOTP } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,9 +13,18 @@ export async function POST(req: NextRequest) {
     await connectToDatabase();
     const { email, otp } = await req.json();
 
-    if (!email || !otp) {
+    const emailErr = validateEmail(email);
+    if (emailErr) {
       return NextResponse.json(
-        { success: false, message: "Email and OTP code are required" },
+        { success: false, message: emailErr },
+        { status: 400, headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      );
+    }
+
+    const otpErr = validateOTP(otp);
+    if (otpErr) {
+      return NextResponse.json(
+        { success: false, message: otpErr },
         { status: 400, headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
       );
     }

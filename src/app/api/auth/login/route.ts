@@ -5,6 +5,7 @@ import Otp from "@/models/Otp";
 import { seedAdminUser } from "@/lib/seedAdmin";
 import { sendLoginOtpEmail } from "@/lib/mailer";
 import bcrypt from "bcryptjs";
+import { validateEmail, validatePassword } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,9 +17,18 @@ export async function POST(req: NextRequest) {
 
     const { email, password } = await req.json();
 
-    if (!email || !password) {
+    const emailErr = validateEmail(email);
+    if (emailErr) {
       return NextResponse.json(
-        { success: false, message: "Email and password are required" },
+        { success: false, message: emailErr },
+        { status: 400, headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      );
+    }
+
+    const pwdErr = validatePassword(password, true, 6);
+    if (pwdErr) {
+      return NextResponse.json(
+        { success: false, message: pwdErr },
         { status: 400, headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
       );
     }

@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { Loader2, Image as ImageIcon, X } from "lucide-react";
+import React, { useState } from "react";
+import { Loader2, X, AlertCircle } from "lucide-react";
+import { validateRequiredText, validateUrl } from "@/lib/validation";
 
 interface UiDesignModalProps {
   showUiDesignModal: boolean;
@@ -28,171 +29,278 @@ export default function UiDesignModal({
   handleSaveUiDesign,
   uiDesignSubmitting,
 }: UiDesignModalProps) {
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
   if (!showUiDesignModal) return null;
+
+  const validateField = (field: string, val: string) => {
+    let err: string | null = null;
+    if (field === "title") {
+      err = validateRequiredText(val, "UI Design Title", 2);
+    } else if (field === "subtitle") {
+      err = validateRequiredText(val, "Subtitle", 2);
+    } else if (field === "link") {
+      err = validateUrl(val, false, "Design Link / URL");
+    }
+
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return err;
+  };
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newErrors: { [key: string]: string } = {};
+
+    const titleErr = validateRequiredText(uiDesignForm.title, "UI Design Title", 2);
+    if (titleErr) newErrors.title = titleErr;
+
+    const subErr = validateRequiredText(uiDesignForm.subtitle, "Subtitle", 2);
+    if (subErr) newErrors.subtitle = subErr;
+
+    const linkErr = validateUrl(uiDesignForm.link, false, "Design Link / URL");
+    if (linkErr) newErrors.link = linkErr;
+
+    if (!editingUiDesignId && !uiDesignImagePreview) {
+      newErrors.image = "UI Design preview image is required.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    setErrors({});
+    handleSaveUiDesign(e);
+  };
+
   return (
-      
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-          <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 my-8">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950">
-                {editingUiDesignId ? "Edit UI Design Showcase" : "Add New UI Design Showcase"}
-              </h3>
-              <button
-                onClick={() => setShowUiDesignModal(false)}
-                className="text-slate-400 hover:text-slate-950 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 my-8">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950">
+            {editingUiDesignId ? "Edit UI Design Showcase" : "Add New UI Design Showcase"}
+          </h3>
+          <button
+            onClick={() => {
+              setErrors({});
+              setShowUiDesignModal(false);
+            }}
+            className="text-slate-400 hover:text-slate-950 p-1 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={onSubmit} noValidate className="space-y-4 text-left text-xs max-h-[75vh] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold uppercase mb-1">
+                Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={uiDesignForm.title}
+                onChange={(e) => {
+                  setUiDesignForm({ ...uiDesignForm, title: e.target.value });
+                  if (errors.title) validateField("title", e.target.value);
+                }}
+                onBlur={(e) => validateField("title", e.target.value)}
+                placeholder="e.g. HealthCare Mobile Portal"
+                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                  errors.title
+                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                }`}
+              />
+              {errors.title && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{errors.title}</span>
+                </p>
+              )}
             </div>
 
-            <form onSubmit={handleSaveUiDesign} className="space-y-4 text-left text-xs max-h-[75vh] overflow-y-auto pr-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold uppercase mb-1">
-                    Title *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={uiDesignForm.title}
-                    onChange={(e) =>
-                      setUiDesignForm({ ...uiDesignForm, title: e.target.value })
-                    }
-                    placeholder="e.g. HealthCare Mobile Portal"
-                    className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold uppercase mb-1">
-                    Subtitle *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={uiDesignForm.subtitle}
-                    onChange={(e) =>
-                      setUiDesignForm({ ...uiDesignForm, subtitle: e.target.value })
-                    }
-                    placeholder="e.g. Telemedicine & Appointments App UI"
-                    className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold uppercase mb-1">
-                    Category *
-                  </label>
-                  <select
-                    value={uiDesignForm.category}
-                    onChange={(e) =>
-                      setUiDesignForm({ ...uiDesignForm, category: e.target.value })
-                    }
-                    className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold"
-                  >
-                    <option value="Mobile UI">Mobile UI</option>
-                    <option value="Dashboard UI">Dashboard UI</option>
-                    <option value="Web UI">Web UI</option>
-                    <option value="Figma Prototype">Figma Prototype</option>
-                    <option value="Design System">Design System</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-bold uppercase mb-1">
-                    Tags (Comma Separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={uiDesignForm.tagsInput}
-                    onChange={(e) =>
-                      setUiDesignForm({ ...uiDesignForm, tagsInput: e.target.value })
-                    }
-                    placeholder="Mobile UI, Figma, iOS / Android"
-                    className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase mb-1">
-                  Design Link / URL
-                </label>
-                <input
-                  type="text"
-                  value={uiDesignForm.link}
-                  onChange={(e) =>
-                    setUiDesignForm({ ...uiDesignForm, link: e.target.value })
-                  }
-                  placeholder="#"
-                  className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={uiDesignForm.description}
-                  onChange={(e) =>
-                    setUiDesignForm({ ...uiDesignForm, description: e.target.value })
-                  }
-                  placeholder="Minimalist patient booking flow, medical records visualizer..."
-                  className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase mb-1">
-                  UI Design Preview Image {!editingUiDesignId && "*"}
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files[0]) {
-                      const file = e.target.files[0];
-                      setUiDesignSelectedFile(file);
-                      setUiDesignImagePreview(URL.createObjectURL(file));
-                    }
-                  }}
-                  className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-900 text-xs font-semibold"
-                />
-                {uiDesignImagePreview && (
-                  <div className="mt-3 relative w-full h-40 bg-slate-900 border border-slate-300 overflow-hidden">
-                    <img
-                      src={uiDesignImagePreview}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setShowUiDesignModal(false)}
-                  className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={uiDesignSubmitting}
-                  className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold uppercase text-[11px] shadow-md flex items-center gap-2 disabled:opacity-50"
-                >
-                  {uiDesignSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{uiDesignSubmitting ? "Uploading..." : editingUiDesignId ? "Save & Update UI Design" : "Create UI Design"}</span>
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block font-bold uppercase mb-1">
+                Subtitle *
+              </label>
+              <input
+                type="text"
+                required
+                value={uiDesignForm.subtitle}
+                onChange={(e) => {
+                  setUiDesignForm({ ...uiDesignForm, subtitle: e.target.value });
+                  if (errors.subtitle) validateField("subtitle", e.target.value);
+                }}
+                onBlur={(e) => validateField("subtitle", e.target.value)}
+                placeholder="e.g. Telemedicine & Appointments App UI"
+                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                  errors.subtitle
+                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                }`}
+              />
+              {errors.subtitle && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{errors.subtitle}</span>
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-      
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold uppercase mb-1">
+                Category *
+              </label>
+              <select
+                value={uiDesignForm.category}
+                onChange={(e) =>
+                  setUiDesignForm({ ...uiDesignForm, category: e.target.value })
+                }
+                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold"
+              >
+                <option value="Mobile UI">Mobile UI</option>
+                <option value="Dashboard UI">Dashboard UI</option>
+                <option value="Web UI">Web UI</option>
+                <option value="Figma Prototype">Figma Prototype</option>
+                <option value="Design System">Design System</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-bold uppercase mb-1">
+                Tags (Comma Separated)
+              </label>
+              <input
+                type="text"
+                value={uiDesignForm.tagsInput}
+                onChange={(e) =>
+                  setUiDesignForm({ ...uiDesignForm, tagsInput: e.target.value })
+                }
+                placeholder="Mobile UI, Figma, iOS / Android"
+                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold uppercase mb-1">
+              Design Link / URL
+            </label>
+            <input
+              type="text"
+              value={uiDesignForm.link}
+              onChange={(e) => {
+                setUiDesignForm({ ...uiDesignForm, link: e.target.value });
+                if (errors.link) validateField("link", e.target.value);
+              }}
+              onBlur={(e) => validateField("link", e.target.value)}
+              placeholder="https://www.figma.com/file/..."
+              className={`w-full p-3 border outline-none font-medium transition-colors ${
+                errors.link
+                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                  : "border-slate-300 bg-slate-50 focus:border-slate-950"
+              }`}
+            />
+            {errors.link && (
+              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span>{errors.link}</span>
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block font-bold uppercase mb-1">
+              Description
+            </label>
+            <textarea
+              rows={3}
+              value={uiDesignForm.description}
+              onChange={(e) =>
+                setUiDesignForm({ ...uiDesignForm, description: e.target.value })
+              }
+              placeholder="Minimalist patient booking flow, medical records visualizer..."
+              className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold uppercase mb-1">
+              UI Design Preview Image {!editingUiDesignId && "*"}
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  const file = e.target.files[0];
+                  if (!file.type.startsWith("image/")) {
+                    setErrors((prev) => ({ ...prev, image: "Selected file must be an image (PNG, JPG, WEBP, etc.)" }));
+                    return;
+                  }
+                  if (file.size > 10 * 1024 * 1024) {
+                    setErrors((prev) => ({ ...prev, image: "Image size must be less than 10MB" }));
+                    return;
+                  }
+                  setErrors((prev) => {
+                    const n = { ...prev };
+                    delete n.image;
+                    return n;
+                  });
+                  setUiDesignSelectedFile(file);
+                  setUiDesignImagePreview(URL.createObjectURL(file));
+                }
+              }}
+              className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-900 text-xs font-semibold"
+            />
+            {errors.image && (
+              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span>{errors.image}</span>
+              </p>
+            )}
+            {uiDesignImagePreview && (
+              <div className="mt-3 relative w-full h-40 bg-slate-900 border border-slate-300 overflow-hidden">
+                <img
+                  src={uiDesignImagePreview}
+                  alt="Preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => {
+                setErrors({});
+                setShowUiDesignModal(false);
+              }}
+              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px] cursor-pointer hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={uiDesignSubmitting}
+              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold uppercase text-[11px] shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              {uiDesignSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{uiDesignSubmitting ? "Uploading..." : editingUiDesignId ? "Save & Update UI Design" : "Create UI Design"}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }

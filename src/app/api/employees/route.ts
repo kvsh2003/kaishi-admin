@@ -5,6 +5,15 @@ import Employee from "@/models/Employee";
 import { verifyAdminRequest, getAuthUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 import { sendEmployeeCredentialsEmail } from "@/lib/mailer";
+import {
+  validateName,
+  validateEmail,
+  validatePassword,
+  validateNIC,
+  validatePhone,
+  validateAge,
+  validateRequiredText,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,24 +75,40 @@ export async function POST(req: NextRequest) {
     const finalCategory = isUiUxRole ? "DEVELOPMENT" : (category === "NON_DEVELOPMENT" ? "NON_DEVELOPMENT" : "DEVELOPMENT");
     const isNonDev = finalCategory === "NON_DEVELOPMENT";
 
-    if (
-      !name ||
-      !email ||
-      (!isNonDev && !password) ||
-      !age ||
-      !finalPos ||
-      !address
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: isNonDev
-            ? "Required employee fields (name, email, age, position, address) are missing"
-            : "Required employee fields (name, email, password, age, position, address) are missing",
-        },
-        { status: 400 }
-      );
+    const nameErr = validateName(name, "Full Name");
+    if (nameErr) return NextResponse.json({ success: false, message: nameErr }, { status: 400 });
+
+    const emailErr = validateEmail(email);
+    if (emailErr) return NextResponse.json({ success: false, message: emailErr }, { status: 400 });
+
+    if (!isNonDev) {
+      const pwdErr = validatePassword(password, true, 6);
+      if (pwdErr) return NextResponse.json({ success: false, message: pwdErr }, { status: 400 });
     }
+
+    const ageErr = validateAge(age);
+    if (ageErr) return NextResponse.json({ success: false, message: ageErr }, { status: 400 });
+
+    if (nicNumber) {
+      const nicErr = validateNIC(nicNumber, false);
+      if (nicErr) return NextResponse.json({ success: false, message: nicErr }, { status: 400 });
+    }
+
+    if (mobileNumber) {
+      const phoneErr = validatePhone(mobileNumber, false);
+      if (phoneErr) return NextResponse.json({ success: false, message: phoneErr }, { status: 400 });
+    }
+
+    if (instituteEmail && instituteEmail.trim() !== "") {
+      const instErr = validateEmail(instituteEmail);
+      if (instErr) return NextResponse.json({ success: false, message: `Institute email invalid: ${instErr}` }, { status: 400 });
+    }
+
+    const posErr = validateRequiredText(finalPos, "Position", 2);
+    if (posErr) return NextResponse.json({ success: false, message: posErr }, { status: 400 });
+
+    const addrErr = validateRequiredText(address, "Residential Address", 5);
+    if (addrErr) return NextResponse.json({ success: false, message: addrErr }, { status: 400 });
 
     const existing = await (Employee as any).findOne({ email: email.toLowerCase() });
     if (existing) {
@@ -224,6 +249,39 @@ export async function PUT(req: NextRequest) {
         { success: false, message: "Employee ID is required for update" },
         { status: 400 }
       );
+    }
+
+    if (name !== undefined) {
+      const err = validateName(name, "Full Name");
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (email !== undefined) {
+      const err = validateEmail(email);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (age !== undefined && age !== "") {
+      const err = validateAge(age);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (nicNumber !== undefined && nicNumber !== "") {
+      const err = validateNIC(nicNumber, false);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (mobileNumber !== undefined && mobileNumber !== "") {
+      const err = validatePhone(mobileNumber, false);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (instituteEmail !== undefined && instituteEmail.trim() !== "") {
+      const err = validateEmail(instituteEmail);
+      if (err) return NextResponse.json({ success: false, message: `Institute email invalid: ${err}` }, { status: 400 });
+    }
+    if (address !== undefined && address !== "") {
+      const err = validateRequiredText(address, "Residential Address", 5);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+    if (password && typeof password === "string" && password.trim() !== "") {
+      const err = validatePassword(password, true, 6);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
     }
 
     const updateData: any = {};

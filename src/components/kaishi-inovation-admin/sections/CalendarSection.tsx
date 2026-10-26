@@ -66,6 +66,8 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [addErrors, setAddErrors] = useState<{ [key: string]: string }>({});
+  const [editErrors, setEditErrors] = useState<{ [key: string]: string }>({});
 
   // Form states
   const [formData, setFormData] = useState({
@@ -283,8 +285,24 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
   // Add Attendance Handler
   const handleCreateAttendance = async (e: React.FormEvent) => {
     e.preventDefault();
-    setActionLoading(true);
     setActionMessage(null);
+
+    const errors: { [key: string]: string } = {};
+    if (!formData.employeeId) errors.employeeId = "Please select an employee.";
+    if (!formData.workDate) errors.workDate = "Please choose a valid work date.";
+    if (formData.checkInTime && formData.checkOutTime) {
+      if (formData.checkOutTime <= formData.checkInTime) {
+        errors.checkOutTime = "Check-out time must be later than check-in time.";
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setAddErrors(errors);
+      return;
+    }
+
+    setAddErrors({});
+    setActionLoading(true);
 
     try {
       const checkInDateTime = formData.checkInTime 
@@ -325,8 +343,22 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
   // Edit Attendance Handler
   const handleUpdateAttendance = async (e: React.FormEvent) => {
     e.preventDefault();
-    setActionLoading(true);
     setActionMessage(null);
+
+    const errors: { [key: string]: string } = {};
+    if (editFormData.checkInTime && editFormData.checkOutTime) {
+      if (new Date(editFormData.checkOutTime) <= new Date(editFormData.checkInTime)) {
+        errors.checkOutTime = "Check-out datetime must be later than check-in datetime.";
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setEditErrors(errors);
+      return;
+    }
+
+    setEditErrors({});
+    setActionLoading(true);
 
     try {
       const res = await fetch("/api/attendance", {
@@ -921,14 +953,23 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
               </button>
             </div>
 
-            <form onSubmit={handleCreateAttendance} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateAttendance} noValidate className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold uppercase text-slate-700 mb-1">Select Employee (Dev & UI/UX)</label>
+                <label className="block font-bold uppercase text-slate-700 mb-1">
+                  Select Employee (Dev & UI/UX) <span className="text-rose-500">*</span>
+                </label>
                 <select
                   required
                   value={formData.employeeId}
-                  onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 p-2 font-bold text-slate-900 outline-none"
+                  onChange={(e) => {
+                    setFormData({ ...formData, employeeId: e.target.value });
+                    if (addErrors.employeeId) setAddErrors((prev) => ({ ...prev, employeeId: "" }));
+                  }}
+                  className={`w-full p-2 font-bold text-slate-900 outline-none border transition-colors ${
+                    addErrors.employeeId
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "bg-slate-50 border-slate-300"
+                  }`}
                 >
                   <option value="" disabled>Select Employee</option>
                   {eligibleEmployees.map((emp) => (
@@ -937,17 +978,38 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
                     </option>
                   ))}
                 </select>
+                {addErrors.employeeId && (
+                  <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{addErrors.employeeId}</span>
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block font-bold uppercase text-slate-700 mb-1">Work Date</label>
+                <label className="block font-bold uppercase text-slate-700 mb-1">
+                  Work Date <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="date"
                   required
                   value={formData.workDate}
-                  onChange={(e) => setFormData({ ...formData, workDate: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 p-2 font-mono outline-none"
+                  onChange={(e) => {
+                    setFormData({ ...formData, workDate: e.target.value });
+                    if (addErrors.workDate) setAddErrors((prev) => ({ ...prev, workDate: "" }));
+                  }}
+                  className={`w-full p-2 font-mono outline-none border transition-colors ${
+                    addErrors.workDate
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "bg-slate-50 border-slate-300"
+                  }`}
                 />
+                {addErrors.workDate && (
+                  <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{addErrors.workDate}</span>
+                  </p>
+                )}
               </div>
 
               <div>
@@ -969,7 +1031,10 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
                   <input
                     type="time"
                     value={formData.checkInTime}
-                    onChange={(e) => setFormData({ ...formData, checkInTime: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, checkInTime: e.target.value });
+                      if (addErrors.checkOutTime) setAddErrors((prev) => ({ ...prev, checkOutTime: "" }));
+                    }}
                     className="w-full bg-slate-50 border border-slate-300 p-2 font-mono outline-none"
                   />
                 </div>
@@ -978,10 +1043,25 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
                   <input
                     type="time"
                     value={formData.checkOutTime}
-                    onChange={(e) => setFormData({ ...formData, checkOutTime: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 p-2 font-mono outline-none"
+                    onChange={(e) => {
+                      setFormData({ ...formData, checkOutTime: e.target.value });
+                      if (addErrors.checkOutTime) setAddErrors((prev) => ({ ...prev, checkOutTime: "" }));
+                    }}
+                    className={`w-full p-2 font-mono outline-none border transition-colors ${
+                      addErrors.checkOutTime
+                        ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                        : "bg-slate-50 border-slate-300"
+                    }`}
                   />
                 </div>
+                {addErrors.checkOutTime && (
+                  <div className="col-span-2">
+                    <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{addErrors.checkOutTime}</span>
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -1031,7 +1111,7 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
               </button>
             </div>
 
-            <form onSubmit={handleUpdateAttendance} className="space-y-3 text-xs">
+            <form onSubmit={handleUpdateAttendance} noValidate className="space-y-3 text-xs">
               <div>
                 <label className="block font-bold uppercase text-slate-700 mb-1">Status</label>
                 <select
@@ -1050,7 +1130,10 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
                 <input
                   type="datetime-local"
                   value={editFormData.checkInTime}
-                  onChange={(e) => setEditFormData({ ...editFormData, checkInTime: e.target.value })}
+                  onChange={(e) => {
+                    setEditFormData({ ...editFormData, checkInTime: e.target.value });
+                    if (editErrors.checkOutTime) setEditErrors((prev) => ({ ...prev, checkOutTime: "" }));
+                  }}
                   className="w-full bg-slate-50 border border-slate-300 p-2 font-mono outline-none"
                 />
               </div>
@@ -1060,9 +1143,22 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
                 <input
                   type="datetime-local"
                   value={editFormData.checkOutTime}
-                  onChange={(e) => setEditFormData({ ...editFormData, checkOutTime: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 p-2 font-mono outline-none"
+                  onChange={(e) => {
+                    setEditFormData({ ...editFormData, checkOutTime: e.target.value });
+                    if (editErrors.checkOutTime) setEditErrors((prev) => ({ ...prev, checkOutTime: "" }));
+                  }}
+                  className={`w-full p-2 font-mono outline-none border transition-colors ${
+                    editErrors.checkOutTime
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "bg-slate-50 border-slate-300"
+                  }`}
                 />
+                {editErrors.checkOutTime && (
+                  <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{editErrors.checkOutTime}</span>
+                  </p>
+                )}
               </div>
 
               <div>

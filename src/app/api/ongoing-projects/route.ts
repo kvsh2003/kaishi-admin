@@ -4,6 +4,7 @@ import OngoingProject from "@/models/OngoingProject";
 import Employee from "@/models/Employee";
 import { getAuthUser } from "@/lib/auth";
 import { sendProjectAssignmentEmail } from "@/lib/mailer";
+import { validateRequiredText, validateUrl, validateDate } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -94,11 +95,26 @@ export async function POST(req: NextRequest) {
       githubRepo,
     } = await req.json();
 
-    if (!title) {
-      return NextResponse.json(
-        { success: false, message: "Project title is required" },
-        { status: 400 }
-      );
+    const titleErr = validateRequiredText(title, "Project Title", 3);
+    if (titleErr) return NextResponse.json({ success: false, message: titleErr }, { status: 400 });
+
+    const progNum = Number(progress);
+    if (isNaN(progNum) || progNum < 0 || progNum > 100) {
+      return NextResponse.json({ success: false, message: "Progress must be a percentage between 0 and 100." }, { status: 400 });
+    }
+
+    if (githubRepo && githubRepo.trim() !== "") {
+      const gitErr = validateUrl(githubRepo, false, "GitHub Repository URL");
+      if (gitErr) return NextResponse.json({ success: false, message: gitErr }, { status: 400 });
+    }
+
+    if (milestoneDate && milestoneDate.trim() !== "") {
+      const dateErr = validateDate(milestoneDate, "Milestone Date", false);
+      if (dateErr) return NextResponse.json({ success: false, message: dateErr }, { status: 400 });
+    }
+
+    if (!assignedEmployees || !Array.isArray(assignedEmployees) || assignedEmployees.length === 0) {
+      return NextResponse.json({ success: false, message: "Please assign at least one team member to the project." }, { status: 400 });
     }
 
     const newProject = await OngoingProject.create({
@@ -157,6 +173,34 @@ export async function PUT(req: NextRequest) {
         { success: false, message: "Project ID is required" },
         { status: 400 }
       );
+    }
+
+    if (title) {
+      const err = validateRequiredText(title, "Project Title", 3);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+
+    if (progress !== undefined) {
+      const p = Number(progress);
+      if (isNaN(p) || p < 0 || p > 100) {
+        return NextResponse.json({ success: false, message: "Progress must be between 0 and 100." }, { status: 400 });
+      }
+    }
+
+    if (githubRepo && githubRepo.trim() !== "") {
+      const err = validateUrl(githubRepo, false, "GitHub Repository URL");
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+
+    if (milestoneDate && milestoneDate.trim() !== "") {
+      const err = validateDate(milestoneDate, "Milestone Date", false);
+      if (err) return NextResponse.json({ success: false, message: err }, { status: 400 });
+    }
+
+    if (assignedEmployees !== undefined) {
+      if (!Array.isArray(assignedEmployees) || assignedEmployees.length === 0) {
+        return NextResponse.json({ success: false, message: "Please assign at least one team member to the project." }, { status: 400 });
+      }
     }
 
     const updatedProject = await (OngoingProject as any).findByIdAndUpdate(

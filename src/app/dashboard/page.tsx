@@ -544,10 +544,15 @@ export default function DashboardLayout() {
       formData.append("subtitle", uiDesignForm.subtitle);
       formData.append("category", uiDesignForm.category);
       formData.append("description", uiDesignForm.description);
-      formData.append("link", uiDesignForm.link);
+      let cleanLink = uiDesignForm.link ? uiDesignForm.link.trim() : "";
+      if (cleanLink && cleanLink !== "#" && !/^https?:\/\//i.test(cleanLink)) {
+        cleanLink = `https://${cleanLink}`;
+      }
+      formData.append("link", cleanLink);
       formData.append("tags", JSON.stringify(tagsArray));
 
       if (uiDesignSelectedFile) {
+        formData.append("image", uiDesignSelectedFile);
         formData.append("file", uiDesignSelectedFile);
       }
 
@@ -691,10 +696,15 @@ export default function DashboardLayout() {
       formData.append("tagLabel", projectForm.tagLabel);
       formData.append("tagColor", projectForm.tagColor);
       formData.append("description", projectForm.description);
-      formData.append("link", projectForm.link);
-      formData.append("date", projectForm.date);
+      let cleanLink = projectForm.link ? projectForm.link.trim() : "";
+      if (cleanLink && cleanLink !== "#" && !/^https?:\/\//i.test(cleanLink)) {
+        cleanLink = `https://${cleanLink}`;
+      }
+      formData.append("link", cleanLink);
+      formData.append("date", projectForm.date || new Date().toISOString().split("T")[0]);
 
       if (projectSelectedFile) {
+        formData.append("image", projectSelectedFile);
         formData.append("file", projectSelectedFile);
       }
 

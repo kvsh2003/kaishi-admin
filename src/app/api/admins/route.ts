@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 import { getAuthUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
+import { validateName, validateEmail, validatePassword } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,11 +34,17 @@ export async function POST(req: NextRequest) {
     await connectToDatabase();
     const { name, email, password, role } = await req.json();
 
-    if (!name || !email || !password || !role) {
-      return NextResponse.json(
-        { success: false, message: "All fields are required" },
-        { status: 400 }
-      );
+    const nameErr = validateName(name, "Full Name");
+    if (nameErr) return NextResponse.json({ success: false, message: nameErr }, { status: 400 });
+
+    const emailErr = validateEmail(email);
+    if (emailErr) return NextResponse.json({ success: false, message: emailErr }, { status: 400 });
+
+    const pwdErr = validatePassword(password, true, 6);
+    if (pwdErr) return NextResponse.json({ success: false, message: pwdErr }, { status: 400 });
+
+    if (!role || !["super_admin", "admin"].includes(role)) {
+      return NextResponse.json({ success: false, message: "Role must be either super_admin or admin." }, { status: 400 });
     }
 
     const existing = await User.findOne({ email: email.toLowerCase() });
@@ -80,11 +87,23 @@ export async function PUT(req: NextRequest) {
     await connectToDatabase();
     const { id, name, email, password, role } = await req.json();
 
-    if (!id || !name || !email || !role) {
-      return NextResponse.json(
-        { success: false, message: "ID, Name, Email, and Role are required" },
-        { status: 400 }
-      );
+    if (!id) {
+      return NextResponse.json({ success: false, message: "Admin ID is required" }, { status: 400 });
+    }
+
+    const nameErr = validateName(name, "Full Name");
+    if (nameErr) return NextResponse.json({ success: false, message: nameErr }, { status: 400 });
+
+    const emailErr = validateEmail(email);
+    if (emailErr) return NextResponse.json({ success: false, message: emailErr }, { status: 400 });
+
+    if (password && password.trim() !== "") {
+      const pwdErr = validatePassword(password, true, 6);
+      if (pwdErr) return NextResponse.json({ success: false, message: pwdErr }, { status: 400 });
+    }
+
+    if (!role || !["super_admin", "admin"].includes(role)) {
+      return NextResponse.json({ success: false, message: "Role must be either super_admin or admin." }, { status: 400 });
     }
 
     const existingUser = await User.findById(id);

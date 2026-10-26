@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, FolderGit2, Loader2, Users, Check, CheckSquare, Plus, Trash2, UserCheck } from "lucide-react";
+import { X, FolderGit2, Loader2, Users, Check, CheckSquare, Plus, Trash2, UserCheck, AlertCircle } from "lucide-react";
 import Toast, { ToastType } from "../Toast";
+import { validateRequiredText, validateUrl, validateDate } from "@/lib/validation";
 
 interface OngoingProjectModalProps {
   showModal: boolean;
@@ -45,6 +46,7 @@ export default function OngoingProjectModal({
   const [newMainTaskInput, setNewMainTaskInput] = useState("");
   const [newMainTaskTargetDate, setNewMainTaskTargetDate] = useState("");
   const [selectedEmpsForNewTask, setSelectedEmpsForNewTask] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
   // Toast state
   const [toast, setToast] = useState<{ show: boolean; message: string; type: ToastType }>({
@@ -58,6 +60,64 @@ export default function OngoingProjectModal({
   };
 
   if (!showModal) return null;
+
+  const validateField = (field: string, val: any) => {
+    let err: string | null = null;
+    if (field === "title") {
+      err = validateRequiredText(val, "Project Name / Title", 3);
+    } else if (field === "githubRepo") {
+      err = validateUrl(val, false, "GitHub Repository URL");
+    } else if (field === "milestoneDate") {
+      err = validateDate(val, "Milestone Date", false);
+    } else if (field === "progress") {
+      const p = Number(val);
+      if (isNaN(p) || p < 0 || p > 100) err = "Progress must be a percentage between 0 and 100.";
+    }
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return err;
+  };
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: { [key: string]: string } = {};
+
+    const titleErr = validateRequiredText(form.title, "Project Name / Title", 3);
+    if (titleErr) errors.title = titleErr;
+
+    const prog = Number(form.progress);
+    if (isNaN(prog) || prog < 0 || prog > 100) {
+      errors.progress = "Progress must be between 0 and 100.";
+    }
+
+    if (form.githubRepo) {
+      const gitErr = validateUrl(form.githubRepo, false, "GitHub Repository URL");
+      if (gitErr) errors.githubRepo = gitErr;
+    }
+
+    if (form.milestoneDate) {
+      const dateErr = validateDate(form.milestoneDate, "Milestone Date", false);
+      if (dateErr) errors.milestoneDate = dateErr;
+    }
+
+    if (!form.assignedEmployees || form.assignedEmployees.length === 0) {
+      errors.assignedEmployees = "Please assign at least one team member to this ongoing project.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      showToast("Please resolve all input validation errors before saving.", "error");
+      return;
+    }
+
+    setFieldErrors({});
+    handleSave(e);
+  };
 
   const addMainTask = () => {
     if (!newMainTaskInput.trim()) {
@@ -184,7 +244,7 @@ export default function OngoingProjectModal({
         </div>
 
         {/* Form Body - Scrollable */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
+        <form onSubmit={onSubmit} noValidate className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
           {/* Top Row: Title, Status, Progress */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
             <div className="md:col-span-6 space-y-1.5">
@@ -196,9 +256,23 @@ export default function OngoingProjectModal({
                 required
                 placeholder="e.g. Kaishi Mobile & Web App"
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full p-3 bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:bg-white focus:border-slate-950 outline-none rounded-lg"
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  if (fieldErrors.title) validateField("title", e.target.value);
+                }}
+                onBlur={(e) => validateField("title", e.target.value)}
+                className={`w-full p-3 border text-xs font-bold outline-none rounded-lg transition-colors ${
+                  fieldErrors.title
+                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                    : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-slate-950"
+                }`}
               />
+              {fieldErrors.title && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{fieldErrors.title}</span>
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-3 space-y-1.5">
@@ -226,9 +300,24 @@ export default function OngoingProjectModal({
                 min="0"
                 max="100"
                 value={form.progress}
-                onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })}
-                className="w-full p-3 bg-slate-50 border border-slate-300 text-xs font-mono font-bold text-slate-900 focus:bg-white focus:border-slate-950 outline-none rounded-lg"
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setForm({ ...form, progress: val });
+                  if (fieldErrors.progress) validateField("progress", val);
+                }}
+                onBlur={(e) => validateField("progress", e.target.value)}
+                className={`w-full p-3 border text-xs font-mono font-bold outline-none rounded-lg transition-colors ${
+                  fieldErrors.progress
+                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                    : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-slate-950"
+                }`}
               />
+              {fieldErrors.progress && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{fieldErrors.progress}</span>
+                </p>
+              )}
             </div>
           </div>
 
@@ -268,6 +357,12 @@ export default function OngoingProjectModal({
                 </button>
               )}
             </div>
+            {fieldErrors.assignedEmployees && (
+              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{fieldErrors.assignedEmployees}</span>
+              </p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
               {devEmployees.length === 0 ? (
@@ -552,9 +647,21 @@ export default function OngoingProjectModal({
                 type="date"
                 min={new Date().toISOString().split("T")[0]}
                 value={form.milestoneDate}
-                onChange={(e) => setForm({ ...form, milestoneDate: e.target.value })}
-                className="w-full p-2.5 bg-white border border-slate-300 text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950"
+                onChange={(e) => {
+                  setForm({ ...form, milestoneDate: e.target.value });
+                  if (fieldErrors.milestoneDate) validateField("milestoneDate", e.target.value);
+                }}
+                onBlur={(e) => validateField("milestoneDate", e.target.value)}
+                className={`w-full p-2.5 bg-white border text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950 ${
+                  fieldErrors.milestoneDate ? "border-rose-500 bg-rose-50/30 text-rose-950" : "border-slate-300"
+                }`}
               />
+              {fieldErrors.milestoneDate && (
+                <p className="text-[10px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{fieldErrors.milestoneDate}</span>
+                </p>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -565,9 +672,21 @@ export default function OngoingProjectModal({
                 type="url"
                 placeholder="https://github.com/org/repo"
                 value={form.githubRepo}
-                onChange={(e) => setForm({ ...form, githubRepo: e.target.value })}
-                className="w-full p-2.5 bg-white border border-slate-300 text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950"
+                onChange={(e) => {
+                  setForm({ ...form, githubRepo: e.target.value });
+                  if (fieldErrors.githubRepo) validateField("githubRepo", e.target.value);
+                }}
+                onBlur={(e) => validateField("githubRepo", e.target.value)}
+                className={`w-full p-2.5 bg-white border text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950 ${
+                  fieldErrors.githubRepo ? "border-rose-500 bg-rose-50/30 text-rose-950" : "border-slate-300"
+                }`}
               />
+              {fieldErrors.githubRepo && (
+                <p className="text-[10px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{fieldErrors.githubRepo}</span>
+                </p>
+              )}
             </div>
           </div>
 

@@ -29,6 +29,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (checkInTime && checkOutTime) {
+      if (new Date(checkOutTime) <= new Date(checkInTime)) {
+        return NextResponse.json(
+          { success: false, message: "Check-out time must be later than check-in time." },
+          { status: 400 }
+        );
+      }
+    }
+
     const emp = await Employee.findById(employeeId);
     if (!emp) {
       return NextResponse.json(
@@ -112,9 +121,19 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const effCheckIn = checkInTime !== undefined ? (checkInTime ? new Date(checkInTime) : null) : record.checkInTime;
+    const effCheckOut = checkOutTime !== undefined ? (checkOutTime ? new Date(checkOutTime) : null) : record.checkOutTime;
+
+    if (effCheckIn && effCheckOut && effCheckOut <= effCheckIn) {
+      return NextResponse.json(
+        { success: false, message: "Check-out time must be later than check-in time." },
+        { status: 400 }
+      );
+    }
+
     if (status) record.status = status;
-    if (checkInTime !== undefined) record.checkInTime = checkInTime ? new Date(checkInTime) : null;
-    if (checkOutTime !== undefined) record.checkOutTime = checkOutTime ? new Date(checkOutTime) : null;
+    if (checkInTime !== undefined) record.checkInTime = effCheckIn;
+    if (checkOutTime !== undefined) record.checkOutTime = effCheckOut;
 
     record.auditLog.push({
       action: "ADMIN_MANUAL_UPDATE",

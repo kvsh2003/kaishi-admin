@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, Loader2, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, Loader2, RefreshCw, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { validateEmail, validatePassword, validateOTP } from "@/lib/validation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("example@gmail.com");
@@ -11,6 +12,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
   // 2FA OTP state
   const [showOtpStep, setShowOtpStep] = useState(false);
@@ -28,18 +30,50 @@ export default function LoginPage() {
     return () => clearInterval(timer);
   }, [resendCooldown]);
 
+  const validateField = (field: string, val: string) => {
+    let err: string | null = null;
+    if (field === "email") {
+      err = validateEmail(val);
+    } else if (field === "password") {
+      err = validatePassword(val, true, 6);
+    } else if (field === "otp") {
+      err = validateOTP(val);
+    }
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return err;
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
     setInfoMessage("");
+
+    const emailErr = validateEmail(email);
+    const pwdErr = validatePassword(password, true, 6);
+    const errors: { [key: string]: string } = {};
+    if (emailErr) errors.email = emailErr;
+    if (pwdErr) errors.password = pwdErr;
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    setFieldErrors({});
+    setLoading(true);
 
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await res.json();
@@ -62,15 +96,23 @@ export default function LoginPage() {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setOtpLoading(true);
     setError("");
+
+    const otpErr = validateOTP(otp);
+    if (otpErr) {
+      setFieldErrors({ otp: otpErr });
+      return;
+    }
+
+    setFieldErrors({});
+    setOtpLoading(true);
 
     try {
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({ email, otp }),
+        body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),
       });
 
       const data = await res.json();
@@ -155,7 +197,7 @@ export default function LoginPage() {
 
         {!showOtpStep ? (
           /* STEP 1: PASSWORD LOGIN FORM */
-          <form onSubmit={handleLogin} className="space-y-5 text-left">
+          <form onSubmit={handleLogin} noValidate className="space-y-5 text-left">
             <div>
               <label className="block text-xs font-bold text-slate-950 uppercase tracking-wider mb-1.5">
                 Admin Email Address
@@ -165,12 +207,26 @@ export default function LoginPage() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) validateField("email", e.target.value);
+                  }}
+                  onBlur={(e) => validateField("email", e.target.value)}
                   placeholder="kaishiinnovations@gmail.com"
-                  className="w-full px-4 py-3 pl-10 border border-slate-300 text-slate-950 text-sm focus:outline-none focus:border-slate-950 bg-slate-50"
+                  className={`w-full px-4 py-3 pl-10 border text-slate-950 text-sm focus:outline-none transition-colors ${
+                    fieldErrors.email
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                  }`}
                 />
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
+              {fieldErrors.email && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.email}</span>
+                </p>
+              )}
             </div>
 
             <div>
@@ -182,9 +238,17 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (fieldErrors.password) validateField("password", e.target.value);
+                  }}
+                  onBlur={(e) => validateField("password", e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full px-4 py-3 pl-10 pr-10 border border-slate-300 text-slate-950 text-sm focus:outline-none focus:border-slate-950 bg-slate-50"
+                  className={`w-full px-4 py-3 pl-10 pr-10 border text-slate-950 text-sm focus:outline-none transition-colors ${
+                    fieldErrors.password
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                  }`}
                 />
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <button
@@ -200,6 +264,12 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.password}</span>
+                </p>
+              )}
             </div>
 
             <div className="pt-2">
@@ -224,7 +294,7 @@ export default function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA OTP VERIFICATION FORM */
-          <form onSubmit={handleVerifyOtp} className="space-y-5 text-left">
+          <form onSubmit={handleVerifyOtp} noValidate className="space-y-5 text-left">
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-700">
               <span className="font-bold text-slate-900 block">Sent to: {email}</span>
               <span className="text-[11px] text-slate-500">Code is valid for 10 minutes.</span>
@@ -240,12 +310,27 @@ export default function LoginPage() {
                   maxLength={6}
                   required
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                  onChange={(e) => {
+                    const cleaned = e.target.value.replace(/\D/g, "");
+                    setOtp(cleaned);
+                    if (fieldErrors.otp) validateField("otp", cleaned);
+                  }}
+                  onBlur={(e) => validateField("otp", e.target.value)}
                   placeholder="123456"
-                  className="w-full px-4 py-3 pl-10 border border-slate-300 text-slate-950 text-lg font-mono tracking-widest text-center focus:outline-none focus:border-slate-950 bg-slate-50 uppercase font-black"
+                  className={`w-full px-4 py-3 pl-10 border text-slate-950 text-lg font-mono tracking-widest text-center focus:outline-none bg-slate-50 uppercase font-black transition-colors ${
+                    fieldErrors.otp
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "border-slate-300 focus:border-slate-950 focus:bg-white"
+                  }`}
                 />
                 <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
+              {fieldErrors.otp && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1 justify-center">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.otp}</span>
+                </p>
+              )}
             </div>
 
             <div className="space-y-3 pt-2">

@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import UiDesign from "@/models/UiDesign";
 import cloudinary from "@/lib/cloudinary";
 import { UploadApiResponse } from "cloudinary";
+import { validateRequiredText, validateUrl } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -52,15 +53,26 @@ export async function POST(req: NextRequest) {
     const subtitle = formData.get("subtitle") as string;
     const category = (formData.get("category") as string) || "Mobile UI";
     const description = (formData.get("description") as string) || "";
-    const link = (formData.get("link") as string) || "#";
+    let link = (formData.get("link") as string) || "#";
+    if (link && link.trim() !== "" && link.trim() !== "#" && !/^https?:\/\//i.test(link.trim())) {
+      link = `https://${link.trim()}`;
+    }
     const tagsRaw = formData.get("tags") as string;
-    const file = formData.get("image") as File | null;
+    const rawFile = formData.get("image") || formData.get("file");
+    const file =
+      rawFile && typeof rawFile === "object" && "size" in rawFile && (rawFile as File).size > 0
+        ? (rawFile as File)
+        : null;
 
-    if (!title || !subtitle) {
-      return NextResponse.json(
-        { error: "Title and subtitle are required fields." },
-        { status: 400 }
-      );
+    const titleErr = validateRequiredText(title, "Design Title", 2);
+    if (titleErr) return NextResponse.json({ error: titleErr }, { status: 400 });
+
+    const subErr = validateRequiredText(subtitle, "Subtitle", 2);
+    if (subErr) return NextResponse.json({ error: subErr }, { status: 400 });
+
+    if (link && link.trim() !== "" && link !== "#") {
+      const linkErr = validateUrl(link, false, "Design Link");
+      if (linkErr) return NextResponse.json({ error: linkErr }, { status: 400 });
     }
 
     if (!file) {
@@ -70,6 +82,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json({ error: "Image file size must be under 10MB." }, { status: 400 });
+    }
+
     let tags: string[] = [];
     if (tagsRaw) {
       try {
@@ -77,6 +93,9 @@ export async function POST(req: NextRequest) {
       } catch {
         tags = tagsRaw.split(",").map((t) => t.trim()).filter(Boolean);
       }
+    }
+    if (!Array.isArray(tags)) {
+      tags = [tags];
     }
 
     // Upload to Cloudinary

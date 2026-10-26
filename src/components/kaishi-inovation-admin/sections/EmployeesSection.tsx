@@ -33,6 +33,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import BroadcastEmailModal from "@/components/kaishi-inovation-admin/modals/BroadcastEmailModal";
+import { validatePassword } from "@/lib/validation";
 
 interface EmployeesSectionProps {
   employees: any[];
@@ -186,6 +187,7 @@ export default function EmployeesSection({
   const [showResetPassword, setShowResetPassword] = useState(false);
   const [resetPassLoading, setResetPassLoading] = useState(false);
   const [resetPassMsg, setResetPassMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [resetPassError, setResetPassError] = useState("");
 
   const [stats, setStats] = useState<{
     totalDaysWorked: number;
@@ -646,8 +648,14 @@ export default function EmployeesSection({
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              setResetPassLoading(true);
               setResetPassMsg(null);
+              const pwdErr = validatePassword(newPassword, true, 6);
+              if (pwdErr) {
+                setResetPassError(pwdErr);
+                return;
+              }
+              setResetPassError("");
+              setResetPassLoading(true);
               try {
                 const empId = selectedEmployee.id || selectedEmployee._id;
                 const res = await fetch("/api/employees/reset-password", {
@@ -662,7 +670,11 @@ export default function EmployeesSection({
                 if (data.success) {
                   setResetPassMsg({ type: "success", text: data.message });
                   setNewPassword("");
-                  setTimeout(() => setResetPassModalOpen(false), 2000);
+                  setTimeout(() => {
+                    setResetPassModalOpen(false);
+                    setResetPassMsg(null);
+                    setResetPassError("");
+                  }, 2000);
                 } else {
                   setResetPassMsg({ type: "error", text: data.message || "Failed to reset password" });
                 }
@@ -672,6 +684,7 @@ export default function EmployeesSection({
                 setResetPassLoading(false);
               }
             }}
+            noValidate
             className="space-y-4 text-xs"
           >
             <div className="p-3 bg-slate-50 border border-slate-200 text-slate-700 space-y-1">
@@ -687,11 +700,22 @@ export default function EmployeesSection({
                 <input
                   type={showResetPassword ? "text" : "password"}
                   required
-                  minLength={6}
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    if (resetPassError) {
+                      setResetPassError(validatePassword(e.target.value, true, 6) || "");
+                    }
+                  }}
+                  onBlur={(e) => {
+                    setResetPassError(validatePassword(e.target.value, true, 6) || "");
+                  }}
                   placeholder="Enter new password (min 6 chars)..."
-                  className="w-full p-2.5 pr-10 bg-slate-50 border border-slate-300 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  className={`w-full p-2.5 pr-10 border font-mono text-xs text-slate-900 focus:outline-none transition-colors ${
+                    resetPassError
+                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
+                      : "bg-slate-50 border-slate-300 focus:border-slate-950 focus:bg-white"
+                  }`}
                 />
                 <button
                   type="button"
@@ -702,12 +726,22 @@ export default function EmployeesSection({
                   {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {resetPassError && (
+                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{resetPassError}</span>
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
-                onClick={() => setResetPassModalOpen(false)}
+                onClick={() => {
+                  setResetPassModalOpen(false);
+                  setResetPassError("");
+                  setResetPassMsg(null);
+                }}
                 className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold uppercase text-xs cursor-pointer"
               >
                 Cancel

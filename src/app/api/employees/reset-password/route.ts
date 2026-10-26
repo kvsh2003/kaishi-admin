@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import Employee from "@/models/Employee";
 import { getAuthUser } from "@/lib/auth";
+import { validatePassword } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -21,9 +22,17 @@ export async function POST(req: NextRequest) {
 
     const { employeeId, newPassword } = await req.json();
 
-    if (!employeeId || !newPassword || newPassword.length < 6) {
+    if (!employeeId) {
       return NextResponse.json(
-        { success: false, message: "Employee ID and a valid password (min 6 characters) are required" },
+        { success: false, message: "Employee ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const pwdErr = validatePassword(newPassword, true, 6);
+    if (pwdErr) {
+      return NextResponse.json(
+        { success: false, message: pwdErr },
         { status: 400 }
       );
     }
