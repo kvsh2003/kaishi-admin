@@ -21,9 +21,6 @@ export default function ProjectsSection({
   return (
           <div className="space-y-6">
       <div>
-        <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950">
-          Projects Showcase Management
-        </h2>
         <p className="text-xs text-slate-500 font-medium">
           Manage featured portfolio case studies and enterprise client projects for Kaishi Innovations website.
         </p>

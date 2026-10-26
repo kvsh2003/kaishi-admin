@@ -82,9 +82,6 @@ export default function HeaderBar({
           <h2 className="text-sm sm:text-base md:text-lg font-black uppercase tracking-tight text-black truncate">
             {getTabTitle()}
           </h2>
-          <p className="text-[11px] text-zinc-500 font-medium hidden sm:block truncate">
-            Kaishi Innovations Operations Dashboard
-          </p>
         </div>
       </div>
 

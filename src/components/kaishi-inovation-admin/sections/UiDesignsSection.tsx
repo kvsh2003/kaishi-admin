@@ -28,9 +28,6 @@ export default function UiDesignsSection({
   return (
           <div className="space-y-6">
       <div>
-        <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950">
-          UI / UX Designs Showcase Management
-        </h2>
         <p className="text-xs text-slate-500 font-medium">
           Manage UI design concepts, Figma showcases, mobile app portals, and prototype cards.
         </p>

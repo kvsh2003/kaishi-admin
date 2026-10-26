@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
 // Modular UI Components
 import Sidebar from "@/components/kaishi-inovation-admin/Sidebar";
@@ -1524,27 +1525,6 @@ export default function DashboardLayout() {
 
   return (
     <div className="h-screen overflow-hidden bg-[#f4f4f3] text-slate-900 font-sans flex antialiased">
-      {/* Animated Toast Notification */}
-      {toast.show && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 p-4 border shadow-2xl rounded-2xl transition-all duration-300 max-w-sm flex items-start gap-3 bg-slate-950/95 backdrop-blur-xl text-white transform animate-in slide-in-from-bottom-5 fade-in duration-300 ${
-            toast.type === "error"
-              ? "border-rose-500/50 text-rose-300 ring-1 ring-rose-500/30 shadow-rose-950/40"
-              : toast.type === "info"
-              ? "border-blue-500/50 text-blue-300 ring-1 ring-blue-500/30 shadow-blue-950/40"
-              : "border-emerald-500/50 text-emerald-300 ring-1 ring-emerald-500/30 shadow-emerald-950/40"
-          }`}
-        >
-          <div className="space-y-0.5">
-            <div className="font-extrabold uppercase text-[10px] tracking-widest opacity-70">
-              {toast.title}
-            </div>
-            <div className="text-xs text-slate-100 font-medium leading-relaxed">
-              {toast.message}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Sidebar Component */}
       <Sidebar
@@ -1815,6 +1795,40 @@ export default function DashboardLayout() {
         errorMsg={employeeErrorMsg}
         setErrorMsg={setEmployeeErrorMsg}
       />
+
+      {/* Global Toast Notification - Renders on top of all modals and backdrops */}
+      {toast.show && (
+        <div
+          style={{ zIndex: 999999 }}
+          className={`fixed top-6 right-6 z-[999999] pointer-events-auto p-4 border shadow-2xl rounded-2xl transition-all duration-300 max-w-sm w-full flex items-start gap-3 bg-slate-950/95 backdrop-blur-xl text-white transform animate-in slide-in-from-top-4 fade-in duration-300 ${
+            toast.type === "error"
+              ? "border-rose-500/60 text-rose-300 ring-1 ring-rose-500/40 shadow-rose-950/50"
+              : toast.type === "info"
+              ? "border-blue-500/60 text-blue-300 ring-1 ring-blue-500/40 shadow-blue-950/50"
+              : "border-emerald-500/60 text-emerald-300 ring-1 ring-emerald-500/40 shadow-emerald-950/50"
+          }`}
+        >
+          <div className="shrink-0 mt-0.5">
+            {toast.type === "error" && <AlertCircle className="w-5 h-5 text-rose-400" />}
+            {toast.type === "info" && <Info className="w-5 h-5 text-blue-400" />}
+            {toast.type === "success" && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
+          </div>
+          <div className="space-y-0.5 flex-1 min-w-0">
+            <div className="font-extrabold uppercase text-[10px] tracking-widest opacity-75">
+              {toast.title}
+            </div>
+            <div className="text-xs text-slate-100 font-medium leading-relaxed break-words">
+              {toast.message}
+            </div>
+          </div>
+          <button
+            onClick={() => setToast((prev) => ({ ...prev, show: false }))}
+            className="shrink-0 text-slate-400 hover:text-white p-1 cursor-pointer transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
