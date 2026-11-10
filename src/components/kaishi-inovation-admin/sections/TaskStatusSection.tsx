@@ -1563,20 +1563,45 @@ export default function TaskStatusSection({
                                 <span>Project Epics / Main Milestones ({proj.mainTasks.length})</span>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                                {proj.mainTasks.map((mt, idx) => (
-                                  <div
-                                    key={mt._id || idx}
-                                    className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-2 text-xs"
-                                  >
-                                    <div className="font-bold text-slate-900 truncate">
-                                      <span className="text-slate-400 font-mono mr-1.5">#{idx + 1}</span>
-                                      <span>{mt.title}</span>
+                                {proj.mainTasks.map((mt, idx) => {
+                                  const taskAssignedEmps = employees.filter((e) => {
+                                    const eId = String(e.id || e._id || "");
+                                    return eId ? (mt.assignedEmployees || []).includes(eId) : false;
+                                  });
+
+                                  return (
+                                    <div
+                                      key={mt._id || idx}
+                                      className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <div className="font-bold text-slate-900 truncate">
+                                          <span className="text-slate-400 font-mono mr-1.5">#{idx + 1}</span>
+                                          <span>{mt.title}</span>
+                                        </div>
+                                        <span className="px-2 py-0.5 bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700 rounded shrink-0">
+                                          {mt.status || "In Progress"}
+                                        </span>
+                                      </div>
+
+                                      <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200/60 flex items-center gap-1.5 flex-wrap">
+                                        <span className="font-bold uppercase text-slate-400">Assignees:</span>
+                                        {taskAssignedEmps.length > 0 ? (
+                                          taskAssignedEmps.map((emp) => (
+                                            <span
+                                              key={emp.id || emp._id}
+                                              className="px-1.5 py-0.2 bg-indigo-50 text-indigo-900 border border-indigo-200 rounded font-semibold text-[9px]"
+                                            >
+                                              {emp.name}
+                                            </span>
+                                          ))
+                                        ) : (
+                                          <span className="italic text-slate-400 font-medium">All Project Members</span>
+                                        )}
+                                      </div>
                                     </div>
-                                    <span className="px-2 py-0.5 bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700 rounded shrink-0">
-                                      {mt.status || "In Progress"}
-                                    </span>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             </div>
                           )}
