@@ -8,6 +8,15 @@ import { validateName, validateEmail, validatePassword } from "@/lib/validation"
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+function normalizeRole(role: string): "Super Admin" | "Admin" | "HR Manager" | null {
+  if (!role || typeof role !== "string") return null;
+  const clean = role.trim().toLowerCase().replace(/_/g, " ");
+  if (clean === "super admin" || clean === "superadmin") return "Super Admin";
+  if (clean === "admin") return "Admin";
+  if (clean === "hr manager" || clean === "hrmanager" || clean === "hr") return "HR Manager";
+  return null;
+}
+
 export async function GET() {
   try {
     const authUser = await getAuthUser();
@@ -43,8 +52,9 @@ export async function POST(req: NextRequest) {
     const pwdErr = validatePassword(password, true, 6);
     if (pwdErr) return NextResponse.json({ success: false, message: pwdErr }, { status: 400 });
 
-    if (!role || !["super_admin", "admin"].includes(role)) {
-      return NextResponse.json({ success: false, message: "Role must be either super_admin or admin." }, { status: 400 });
+    const normalizedRole = normalizeRole(role);
+    if (!normalizedRole) {
+      return NextResponse.json({ success: false, message: "Role must be Super Admin, Admin, or HR Manager." }, { status: 400 });
     }
 
     const existing = await User.findOne({ email: email.toLowerCase() });
@@ -60,7 +70,7 @@ export async function POST(req: NextRequest) {
       name,
       email: email.toLowerCase(),
       password: hashedPassword,
-      role,
+      role: normalizedRole,
     });
 
     return NextResponse.json({
@@ -102,8 +112,9 @@ export async function PUT(req: NextRequest) {
       if (pwdErr) return NextResponse.json({ success: false, message: pwdErr }, { status: 400 });
     }
 
-    if (!role || !["super_admin", "admin"].includes(role)) {
-      return NextResponse.json({ success: false, message: "Role must be either super_admin or admin." }, { status: 400 });
+    const normalizedRole = normalizeRole(role);
+    if (!normalizedRole) {
+      return NextResponse.json({ success: false, message: "Role must be Super Admin, Admin, or HR Manager." }, { status: 400 });
     }
 
     const existingUser = await User.findById(id);
@@ -123,7 +134,7 @@ export async function PUT(req: NextRequest) {
 
     existingUser.name = name;
     existingUser.email = email.toLowerCase();
-    existingUser.role = role;
+    existingUser.role = normalizedRole;
 
     if (password && password.trim() !== "") {
       existingUser.password = await bcrypt.hash(password, 10);
