@@ -9,6 +9,22 @@ const JWT_SECRET = new TextEncoder().encode(
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Redirect already-logged-in users away from /login straight to /dashboard
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
+    const token = request.cookies.get("admin_token")?.value;
+    if (token) {
+      try {
+        await jwtVerify(token, JWT_SECRET);
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      } catch {
+        const res = NextResponse.next();
+        res.cookies.delete("admin_token");
+        return res;
+      }
+    }
+    return NextResponse.next();
+  }
+
   // Protect /dashboard and internal /api endpoints except /api/auth/login, /api/auth/verify-otp, and public /api/vacancies
   const isPublicApi =
     pathname.startsWith("/api/auth/login") ||
@@ -51,5 +67,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/:path*"],
+  matcher: ["/dashboard/:path*", "/login", "/api/:path*"],
 };

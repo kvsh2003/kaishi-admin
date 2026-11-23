@@ -19,9 +19,12 @@ import {
   FolderKanban,
   Bell,
   ListTodo,
+  HelpCircle,
   LucideIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeProvider";
+import { BrandLogo } from "@/components/BrandLogo";
+import { getEffectiveAllowedFeatures } from "@/lib/adminPermissions";
 
 interface SidebarProps {
   activeTab: string;
@@ -96,6 +99,11 @@ export default function Sidebar({
           label: "Activity & Analytics",
           icon: BarChart3,
           badge: analyticsData?.summary?.totalWebViews || undefined,
+        },
+        {
+          id: "system-guide",
+          label: "System Guide",
+          icon: HelpCircle,
         },
       ],
     },
@@ -209,6 +217,18 @@ export default function Sidebar({
     },
   ];
 
+  const allowedFeatures = getEffectiveAllowedFeatures(
+    user?.role,
+    user?.allowedFeatures
+  );
+
+  const visibleSections = navSections
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item) => allowedFeatures.includes(item.id)),
+    }))
+    .filter((sec) => sec.items.length > 0);
+
   const getInitials = (name?: string) => {
     if (!name) return "KA";
     const parts = name.trim().split(/\s+/);
@@ -245,13 +265,14 @@ export default function Sidebar({
           <div className="shrink-0 pb-3.5 mb-2 border-b border-zinc-200/80">
             {isSidebarCollapsed ? (
               <div className="flex flex-col items-center gap-2.5">
-                <div
-                  className="w-8 h-8 rounded-md bg-[#111111] text-white flex items-center justify-center font-semibold text-xs tracking-tight shadow-2xs cursor-pointer"
+                <button
+                  type="button"
                   onClick={() => setIsSidebarCollapsed(false)}
                   title="Expand Sidebar"
+                  className="cursor-pointer hover:opacity-90 transition-opacity"
                 >
-                  {getInitials(user?.name || "Kaishi Admin")}
-                </div>
+                  <BrandLogo compact />
+                </button>
                 <button
                   onClick={() => setIsSidebarCollapsed(false)}
                   className="w-7 h-7 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md hidden md:flex items-center justify-center cursor-pointer transition-colors"
@@ -267,37 +288,34 @@ export default function Sidebar({
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-[#111111] text-white flex items-center justify-center font-semibold text-xs tracking-tight shrink-0 shadow-2xs">
-                    {getInitials("Kaishi Admin")}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[13px] text-zinc-900 truncate leading-tight">
-                        Kaishi Studio
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 truncate leading-tight mt-0.5">
-                      {user?.name || "Admin Portal"}
-                    </p>
+              <div className="space-y-2 px-1">
+                <div className="flex items-center justify-between gap-2">
+                  <BrandLogo className="min-w-0 flex-1" />
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => setIsSidebarCollapsed(true)}
+                      className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md hidden md:flex items-center justify-center cursor-pointer transition-colors"
+                      title="Collapse Sidebar"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setIsSidebarOpen(false)}
+                      className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md md:hidden cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => setIsSidebarCollapsed(true)}
-                    className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md hidden md:flex items-center justify-center cursor-pointer transition-colors"
-                    title="Collapse Sidebar"
-                  >
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setIsSidebarOpen(false)}
-                    className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md md:hidden cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] text-zinc-500 truncate leading-tight">
+                    {user?.name || "Admin Portal"}
+                  </p>
+                  <span className="px-1.5 py-0.5 text-[9px] font-semibold bg-zinc-200/80 text-zinc-700 rounded-full shrink-0">
+                    System v2
+                  </span>
                 </div>
               </div>
             )}
@@ -305,7 +323,7 @@ export default function Sidebar({
 
           {/* Categorized Navigation Menu */}
           <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-none space-y-2 pr-0.5">
-            {navSections.map((section, idx) => (
+            {visibleSections.map((section, idx) => (
               <div
                 key={idx}
                 className={

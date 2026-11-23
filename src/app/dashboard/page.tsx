@@ -3,10 +3,17 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import {
+  ALL_FEATURE_IDS,
+  ROLE_DEFAULT_FEATURES,
+  getEffectiveAllowedFeatures,
+} from "@/lib/adminPermissions";
 
 // Modular UI Components
 import Sidebar from "@/components/kaishi-inovation-admin/Sidebar";
 import HeaderBar from "@/components/kaishi-inovation-admin/HeaderBar";
+import { BrandLogo } from "@/components/BrandLogo";
+import { KaishiLoader } from "@/components/KaishiLoader";
 
 // Tab Sections
 import AnalyticsSection from "@/components/kaishi-inovation-admin/sections/AnalyticsSection";
@@ -23,6 +30,7 @@ import LeaveRequestsSection from "@/components/kaishi-inovation-admin/sections/L
 import CalendarSection from "@/components/kaishi-inovation-admin/sections/CalendarSection";
 import LoginHistorySection from "@/components/kaishi-inovation-admin/sections/LoginHistorySection";
 import ShiftRemindersSection from "@/components/kaishi-inovation-admin/sections/ShiftRemindersSection";
+import SystemGuideSection from "@/components/kaishi-inovation-admin/sections/SystemGuideSection";
 import GeneratedReportsSection from "@/components/kaishi-inovation-admin/sections/GeneratedReportsSection";
 import TaskStatusSection from "@/components/kaishi-inovation-admin/sections/TaskStatusSection";
 
@@ -44,6 +52,7 @@ export default function DashboardLayout() {
 
   const VALID_TABS = [
     "analytics",
+    "system-guide",
     "employees",
     "task-status",
     "generated-reports",
@@ -272,21 +281,34 @@ export default function DashboardLayout() {
     email: "",
     password: "",
     role: "Admin",
+    allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
   });
 
   useEffect(() => {
+    if (!user) return;
+    const allowed = getEffectiveAllowedFeatures(user.role, user.allowedFeatures);
+    if (allowed.length > 0 && !allowed.includes(activeTab)) {
+      setActiveTab(allowed[0] as any);
+    }
+  }, [user, activeTab]);
+
+  useEffect(() => {
     async function checkAuth() {
+      const minLoadTimer = new Promise((resolve) => setTimeout(resolve, 5000));
       try {
         const res = await fetch("/api/auth/me");
         const data = await res.json();
         if (data.success) {
           setUser(data.user);
           loadAllData(false);
+          await minLoadTimer;
         } else {
           router.push("/login");
+          return;
         }
       } catch (err) {
         router.push("/login");
+        return;
       } finally {
         setLoading(false);
       }
@@ -458,7 +480,9 @@ export default function DashboardLayout() {
   const handleRefreshData = async () => {
     setIsRefreshing(true);
     setRefreshKey((prev) => prev + 1);
+    const minRefreshTimer = new Promise((resolve) => setTimeout(resolve, 3000));
     await Promise.all([
+      minRefreshTimer,
       fetchVacancies(),
       fetchApplications(),
       fetchContacts(),
@@ -471,14 +495,12 @@ export default function DashboardLayout() {
       fetchAnalytics(true),
       fetchTasksStats(),
     ]);
-    setTimeout(() => {
-      setIsRefreshing(false);
-      showToastNotification(
-        "Data Refreshed",
-        "Successfully updated all dashboard data!",
-        "info"
-      );
-    }, 600);
+    setIsRefreshing(false);
+    showToastNotification(
+      "Data Refreshed",
+      "Successfully updated all dashboard data!",
+      "info"
+    );
   };
 
   const fetchUiDesigns = async (isSilent = false) => {
@@ -1106,17 +1128,29 @@ export default function DashboardLayout() {
 
   const openAddAdminModal = () => {
     setEditingAdminId(null);
-    setAdminForm({ name: "", email: "", password: "", role: "Admin" });
+    setAdminForm({
+      name: "",
+      email: "",
+      password: "",
+      role: "Admin",
+      allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
+    });
     setShowAdminModal(true);
   };
 
   const openEditAdminModal = (adm: any) => {
     setEditingAdminId(adm._id);
+    const role = adm.role || "Admin";
+    const features =
+      Array.isArray(adm.allowedFeatures) && adm.allowedFeatures.length > 0
+        ? adm.allowedFeatures
+        : ROLE_DEFAULT_FEATURES[role] || ALL_FEATURE_IDS;
     setAdminForm({
       name: adm.name || "",
       email: adm.email || "",
       password: "",
-      role: adm.role || "Admin",
+      role,
+      allowedFeatures: features,
     });
     setShowAdminModal(true);
   };
@@ -1136,7 +1170,13 @@ export default function DashboardLayout() {
       if (res.ok && data.success) {
         setShowAdminModal(false);
         setEditingAdminId(null);
-        setAdminForm({ name: "", email: "", password: "", role: "Admin" });
+        setAdminForm({
+          name: "",
+          email: "",
+          password: "",
+          role: "Admin",
+          allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
+        });
         fetchAdmins();
         showToastNotification(
           editingAdminId ? "User Updated" : "User Created",
@@ -1523,20 +1563,12 @@ export default function DashboardLayout() {
   });
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white text-zinc-500 font-medium text-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-md bg-[#111111] text-white font-semibold text-[11px] flex items-center justify-center">
-            KA
-          </div>
-          <span>Loading Kaishi Operations Hub...</span>
-        </div>
-      </div>
-    );
+    return <KaishiLoader fullScreen />;
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-white text-zinc-900 font-sans flex antialiased">
+    <div className="h-[100dvh] overflow-hidden bg-white text-zinc-900 font-sans flex antialiased">
+      {isRefreshing && <KaishiLoader fullScreen overlay />}
 
       {/* Sidebar Component */}
       <Sidebar
@@ -1567,7 +1599,7 @@ export default function DashboardLayout() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto overflow-x-hidden">
         <HeaderBar
           activeTab={activeTab}
           setIsSidebarOpen={setIsSidebarOpen}
@@ -1582,11 +1614,18 @@ export default function DashboardLayout() {
           user={user}
         />
 
-        <main key={refreshKey} className="px-4 sm:px-7 py-5 sm:py-6 flex-1 bg-white">
+        <main key={refreshKey} className="px-3 sm:px-6 lg:px-7 py-4 sm:py-6 flex-1 bg-white min-w-0">
           {activeTab === "analytics" && (
             <AnalyticsSection
               analyticsLoading={analyticsLoading}
               analyticsData={analyticsData}
+            />
+          )}
+
+          {activeTab === "system-guide" && (
+            <SystemGuideSection
+              onNavigate={(tabId) => handleTabChange(tabId as TabType)}
+              user={user}
             />
           )}
 

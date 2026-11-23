@@ -336,37 +336,38 @@ export default function ShiftRemindersSection() {
                 </div>
 
                 {/* Col 4: Status Badge & Remind Buttons */}
-                <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
-                  <div className="flex items-center justify-between">
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-zinc-400">Status</span>
                     {emp.checkOutTime ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200 whitespace-nowrap shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 shrink-0" />
                         <span>Shift Completed</span>
                       </span>
                     ) : emp.isWorkingNow ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60 whitespace-nowrap shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                         <span>Active Now</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/60">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/60 whitespace-nowrap shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                         <span>In Review</span>
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-end gap-1.5 pt-1">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => handleSendIndividualReminder(emp.id, emp.name, "MORNING_9AM")}
                       disabled={sendingIndividual === `${emp.id}_MORNING_9AM`}
-                      className="px-3 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 rounded-full text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                      className="w-full px-2.5 py-1.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 rounded-full text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       title="Send Morning 9:00 AM Shift Reminder Email"
                     >
                       {sendingIndividual === `${emp.id}_MORNING_9AM` ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <Loader2 className="w-3 h-3 animate-spin shrink-0" />
                       ) : (
-                        <Sun className="w-3 h-3" />
+                        <Sun className="w-3 h-3 shrink-0" />
                       )}
                       <span>Remind On</span>
                     </button>
@@ -374,13 +375,13 @@ export default function ShiftRemindersSection() {
                     <button
                       onClick={() => handleSendIndividualReminder(emp.id, emp.name, "EVENING_4PM")}
                       disabled={sendingIndividual === `${emp.id}_EVENING_4PM`}
-                      className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white rounded-full text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                      className="w-full px-2.5 py-1.5 bg-[#111111] hover:bg-zinc-800 text-white rounded-full text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       title="Send Evening 4:00 PM Wrap-Up Reminder Email"
                     >
                       {sendingIndividual === `${emp.id}_EVENING_4PM` ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <Loader2 className="w-3 h-3 animate-spin shrink-0" />
                       ) : (
-                        <Clock className="w-3 h-3" />
+                        <Clock className="w-3 h-3 shrink-0" />
                       )}
                       <span>Remind Off</span>
                     </button>

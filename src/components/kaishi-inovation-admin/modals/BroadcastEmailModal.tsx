@@ -886,58 +886,75 @@ export default function BroadcastEmailModal({
                 </div>
 
                 {/* Email Mock Container */}
-                <div className="border border-zinc-200/90 rounded-xl bg-[#f8f8f7] p-4 sm:p-6">
-                  <div className="max-w-xl mx-auto bg-white border border-zinc-200/90 rounded-xl overflow-hidden shadow-xs">
+                <div className="border border-zinc-200/90 rounded-xl bg-[#f3f4f6] p-4 sm:p-6">
+                  <div className="max-w-xl mx-auto bg-white border border-zinc-200/90 rounded-2xl overflow-hidden shadow-sm">
+                    {/* Top Gradient Accent Bar */}
+                    <div
+                      className="h-1 w-full"
+                      style={{
+                        background: "linear-gradient(90deg, #111111 0%, #0ea5e9 55%, #10b981 100%)",
+                      }}
+                    />
+
                     {/* Header */}
-                    <div className="bg-[#111111] p-6 border-b-4 border-emerald-500 flex items-center justify-between">
-                      <div>
-                        <div className="text-white font-semibold text-sm uppercase tracking-wider">
-                          KAISHI INNOVATIONS
+                    <div className="bg-white px-6 py-5 border-b border-zinc-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#111111] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                          K
                         </div>
-                        <div className="text-sky-400 text-[10px] font-medium uppercase tracking-wider mt-0.5">
-                          {category}
+                        <div className="min-w-0">
+                          <div className="text-zinc-900 font-semibold text-sm tracking-tight leading-tight">
+                            Kaishi Innovations
+                          </div>
+                          <div className="text-zinc-400 text-[10px] font-semibold uppercase tracking-wider mt-0.5 truncate">
+                            {category}
+                          </div>
                         </div>
                       </div>
                       <span
-                        className="text-[10px] font-semibold uppercase px-3 py-1 rounded-full tracking-wider text-white"
-                        style={{ backgroundColor: currentCategoryObj.color }}
+                        className="text-[10px] font-semibold uppercase px-3 py-1 rounded-full tracking-wider shrink-0"
+                        style={{
+                          backgroundColor: `${currentCategoryObj.color}18`,
+                          color: currentCategoryObj.color,
+                          border: `1px solid ${currentCategoryObj.color}35`,
+                        }}
                       >
                         {currentCategoryObj.label}
                       </span>
                     </div>
 
                     {/* Body */}
-                    <div className="p-6">
-                      {isDoNotReply && (
-                        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 mb-5 flex items-start gap-2.5">
-                          <span className="text-base leading-none">⚠️</span>
-                          <div className="text-[11px] text-rose-900 leading-snug">
-                            <strong>AUTOMATED NOTIFICATION &bull; PLEASE DO NOT REPLY</strong>
-                            <p className="text-[10px] text-rose-700 mt-0.5 mb-0">
-                              This email was broadcast from an unmonitored notification mailbox. Replies will not be received.
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      <h1 className="text-base font-semibold text-zinc-900 mb-3 leading-snug">
+                    <div className="p-6 space-y-4">
+                      <h1 className="text-lg font-bold text-zinc-900 leading-snug tracking-tight">
                         {heading || subject || "Your Email Subject Here"}
                       </h1>
 
-                      <p className="text-xs font-semibold text-zinc-800 mb-3">
+                      <p className="text-xs font-semibold text-zinc-700">
                         Dear Team Member,
                       </p>
 
-                      <div className="text-xs leading-relaxed text-zinc-700 whitespace-pre-line border-l-2 border-zinc-200 pl-3 my-3">
+                      <div
+                        className="text-xs leading-relaxed text-zinc-700 whitespace-pre-line bg-[#fafafa] border border-zinc-100 rounded-xl p-4"
+                        style={{ borderLeft: `3px solid ${currentCategoryObj.color}` }}
+                      >
                         {cleanPreviewMessage || "Your message body content will appear here..."}
                       </div>
+
+                      {isDoNotReply && (
+                        <div className="bg-[#f8fafc] border border-zinc-200/80 rounded-xl px-3.5 py-2.5 text-[11px] text-zinc-500 leading-snug">
+                          <strong className="text-zinc-800">Automated Notification &bull; No-Reply</strong>
+                          <p className="text-[10px] text-zinc-500 mt-0.5 mb-0">
+                            This message was sent from an unmonitored mailbox. Replies sent to this address are not received.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Footer */}
-                    <div className="bg-[#f8f8f7] p-4 border-t border-zinc-200/80 text-center text-[10px] text-zinc-500">
-                      <strong>KAISHI INNOVATIONS INC. &bull; GLOBAL OPERATIONS</strong>
-                      <div className="text-[9px] text-zinc-400 mt-0.5">
-                        Automated Broadcast Service &bull; Internal Work Document
+                    <div className="bg-[#fafafa] px-6 py-4 border-t border-zinc-100 text-center text-[10px] text-zinc-500">
+                      <strong className="text-zinc-700 tracking-wide">KAISHI INNOVATIONS INC. &bull; GLOBAL OPERATIONS</strong>
+                      <div className="text-[9.5px] text-zinc-400 mt-0.5">
+                        Kaishi Internal Communications &bull; Confidential Work Document
                       </div>
                     </div>
                   </div>

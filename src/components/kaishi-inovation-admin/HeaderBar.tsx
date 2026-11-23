@@ -34,6 +34,8 @@ export default function HeaderBar({
     switch (activeTab) {
       case "analytics":
         return { category: "Overview", title: "Activity & Web Analytics" };
+      case "system-guide":
+        return { category: "Onboarding", title: "HR & Admin System Guide" };
       case "employees":
         return { category: "Team", title: "Employee Directory" };
       case "task-status":
@@ -72,12 +74,13 @@ export default function HeaderBar({
   const { category, title } = getTabMeta();
 
   return (
-    <header className="bg-white border-b border-zinc-200/80 sticky top-0 z-30 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-3">
-      {/* Left Breadcrumb Header (Matches "Projects / Airlie Hill House / Lighting Schedule v") */}
+    <header className="bg-white border-b border-zinc-200/80 sticky top-0 z-30 px-3 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+      {/* Left Breadcrumb Header */}
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         <button
           onClick={() => setIsSidebarOpen(true)}
           className="p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-lg md:hidden cursor-pointer shrink-0"
+          aria-label="Open Navigation"
         >
           <Menu className="w-4 h-4" />
         </button>
@@ -96,62 +99,67 @@ export default function HeaderBar({
             <h2 className="font-semibold text-zinc-900 truncate">
               {title}
             </h2>
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0 hidden sm:block" />
           </div>
         </div>
       </div>
 
-        {/* Right Pill Buttons (Matches "Get Bulk Quotes" black pill + Theme Toggle + "Share" sky pill) */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Right Pill Buttons */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <ThemeToggle variant="pill" />
 
         {activeTab === "ongoing-projects" && openAddOngoingProjectModal && (
           <button
             onClick={openAddOngoingProjectModal}
-            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Ongoing Project</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Add Ongoing Project</span>
+            <span className="sm:hidden">New</span>
           </button>
         )}
 
         {activeTab === "vacancies" && (
           <button
             onClick={openAddVacancyModal}
-            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Vacancy</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Add Vacancy</span>
+            <span className="sm:hidden">New</span>
           </button>
         )}
 
         {activeTab === "projects" && (
           <button
             onClick={openAddProjectModal}
-            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Project</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Add Project</span>
+            <span className="sm:hidden">New</span>
           </button>
         )}
 
         {activeTab === "ui-designs" && (
           <button
             onClick={openAddUiDesignModal}
-            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add UI Design</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Add UI Design</span>
+            <span className="sm:hidden">New</span>
           </button>
         )}
 
         {activeTab === "admins" && (
           <button
             onClick={() => (openAddAdminModal ? openAddAdminModal() : setShowAdminModal(true))}
-            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
           >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>New Admin</span>
+            <UserPlus className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">New Admin</span>
+            <span className="sm:hidden">New</span>
           </button>
         )}
 
@@ -160,10 +168,10 @@ export default function HeaderBar({
           onClick={handleRefreshData}
           disabled={isRefreshing}
           title="Click to manually refresh all dashboard data"
-          className="bg-[#0090ff] hover:bg-[#007ce0] text-white font-medium text-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs disabled:opacity-50"
+          className="bg-[#0090ff] hover:bg-[#007ce0] text-white font-medium text-xs px-2.5 sm:px-3.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs disabled:opacity-50 whitespace-nowrap shrink-0"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 ${
+            className={`w-3.5 h-3.5 shrink-0 ${
               isRefreshing ? "animate-spin" : ""
             }`}
           />

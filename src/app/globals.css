@@ -12,12 +12,18 @@
 }
 
 html.dark {
-  --background: #121215;
-  --sidebar-bg: #0b0b0e;
-  --surface-muted: #18181c;
-  --border-subtle: #27272d;
-  --foreground: #f4f4f6;
+  --background: #23252b;
+  --sidebar-bg: #1e2026;
+  --surface-muted: #2d3038;
+  --border-subtle: #3d424d;
+  --foreground: #f1f3f5;
   color-scheme: dark;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -27,6 +33,80 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* Clean Visible Thin Horizontal Scrollbar */
+.studio-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(113, 113, 122, 0.45) transparent;
+}
+.studio-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+.studio-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.studio-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(113, 113, 122, 0.45);
+  border-radius: 9999px;
+}
+.studio-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(113, 113, 122, 0.75);
+}
+html.dark .studio-scrollbar {
+  scrollbar-color: rgba(180, 188, 200, 0.45) transparent;
+}
+html.dark .studio-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(180, 188, 200, 0.45);
+}
+html.dark .studio-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(216, 222, 232, 0.7);
+}
+
+/* Kaishi Loader Text Shimmer & Float Animations */
+@keyframes kaishiShimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes kaishiFloatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kaishi-loader-float {
+  animation: kaishiFloatIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kaishi-loader-fade {
+  animation: kaishiFloatIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kaishi-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    #111111 0%,
+    #111111 35%,
+    #0090ff 48%,
+    #10b981 55%,
+    #111111 68%,
+    #111111 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: kaishiShimmer 2.4s linear infinite;
 }
 
 /* ============================================================================
@@ -114,16 +194,16 @@ html:not(.dark) span.bg-blue-50 > span.rounded-full {
    STUDIO DARK MODE THEME ENGINE (100% COVERAGE FOR ALL SURFACES & COMPONENTS)
    ============================================================================ */
 
-/* 1. Core Studio Surfaces */
+/* 1. Core Studio Surfaces (Soft Slate-Gray Palette — Easy on the Eyes) */
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,
 html.dark .bg-white\/80 {
-  background-color: #141418 !important;
+  background-color: #292c34 !important;
 }
 
 html.dark .bg-\[\#f4f4f2\] {
-  background-color: #0b0b0e !important;
+  background-color: #1e2026 !important;
 }
 
 html.dark .bg-\[\#f8f8f7\],
@@ -136,7 +216,7 @@ html.dark .bg-zinc-50,
 html.dark .bg-zinc-50\/80,
 html.dark .bg-zinc-50\/50,
 html.dark .bg-slate-50 {
-  background-color: #1b1b20 !important;
+  background-color: #31353f !important;
 }
 
 html.dark .bg-\[\#e6e6e3\],
@@ -147,31 +227,54 @@ html.dark .bg-zinc-200\/60,
 html.dark .bg-zinc-200\/50,
 html.dark .bg-zinc-200,
 html.dark .bg-slate-100 {
-  background-color: #25252c !important;
+  background-color: #3a3f4b !important;
 }
 
 html.dark .bg-zinc-300\/90 {
-  background-color: #32323b !important;
+  background-color: #4a505e !important;
 }
 
 /* Hover Surface Transitions in Dark Mode */
 html.dark .hover\:bg-\[\#f8f8f7\]:hover,
+html.dark .hover\:bg-\[\#f8f8f7\]\/80:hover,
+html.dark .hover\:bg-\[\#f8f8f7\]\/60:hover,
+html.dark .hover\:bg-\[\#f4f4f2\]:hover,
 html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-zinc-50\/80:hover,
+html.dark .hover\:bg-zinc-50\/50:hover,
 html.dark .hover\:bg-zinc-100:hover,
+html.dark .hover\:bg-zinc-100\/80:hover,
+html.dark .hover\:bg-zinc-100\/50:hover,
 html.dark .hover\:bg-zinc-200\/80:hover,
 html.dark .hover\:bg-zinc-200\/70:hover,
 html.dark .hover\:bg-zinc-200\/60:hover,
 html.dark .hover\:bg-zinc-200\/50:hover,
 html.dark .hover\:bg-zinc-200:hover,
-html.dark .hover\:bg-white:hover {
-  background-color: #27272f !important;
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-white\/80:hover,
+html.dark .hover\:bg-white\/60:hover {
+  background-color: #363b47 !important;
 }
 
-/* 2. High-Contrast Primary Pill Buttons & Square Studio Badges (#111111 -> Crisp Platinum in Dark Mode) */
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-rose-50\/80:hover,
+html.dark .hover\:bg-rose-100:hover,
+html.dark .hover\:bg-rose-100\/70:hover {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+}
+
+html.dark .hover\:text-rose-600:hover,
+html.dark .hover\:text-rose-700:hover {
+  color: #fda4af !important;
+}
+
+/* 2. High-Contrast Primary Pill Buttons & Square Studio Badges (#111111 -> Soft Platinum in Dark Mode) */
 html.dark .bg-\[\#111111\],
 html.dark .bg-zinc-900 {
-  background-color: #f4f4f6 !important;
-  color: #111111 !important;
+  background-color: #e9ecf0 !important;
+  color: #181a1f !important;
 }
 
 html.dark .bg-\[\#111111\] *,
@@ -181,36 +284,36 @@ html.dark .bg-zinc-900 * {
 
 html.dark .hover\:bg-zinc-800:hover,
 html.dark .hover\:bg-zinc-900:hover {
-  background-color: #ffffff !important;
-  color: #111111 !important;
+  background-color: #f8f9fb !important;
+  color: #181a1f !important;
 }
 
-/* 3. Studio Typography Hierarchy */
+/* 3. Studio Typography Hierarchy (Soft White & Warm Cool-Gray) */
 html.dark .text-zinc-950,
 html.dark .text-zinc-900,
 html.dark .text-slate-950,
 html.dark .text-slate-900 {
-  color: #f4f4f6 !important;
+  color: #f1f3f5 !important;
 }
 
 html.dark .text-zinc-800,
 html.dark .text-zinc-700,
 html.dark .text-slate-800,
 html.dark .text-slate-700 {
-  color: #d4d4dc !important;
+  color: #dce1e8 !important;
 }
 
 html.dark .text-zinc-600,
 html.dark .text-zinc-500,
 html.dark .text-slate-600,
 html.dark .text-slate-500 {
-  color: #9e9ea9 !important;
+  color: #b4bcc8 !important;
 }
 
 html.dark .text-zinc-400,
 html.dark .text-zinc-300,
 html.dark .text-slate-400 {
-  color: #71717d !important;
+  color: #8f98a7 !important;
 }
 
 html.dark .hover\:text-zinc-950:hover,
@@ -231,51 +334,51 @@ html.dark .border-zinc-300,
 html.dark .border-slate-100,
 html.dark .border-slate-200,
 html.dark .border-slate-300 {
-  border-color: #27272f !important;
+  border-color: #3d424d !important;
 }
 
 html.dark .border-zinc-900 {
-  border-color: #f4f4f6 !important;
+  border-color: #e9ecf0 !important;
 }
 
 html.dark .hover\:border-zinc-300:hover,
 html.dark .hover\:border-zinc-400:hover,
 html.dark .hover\:border-zinc-900:hover,
 html.dark .focus\:border-zinc-900:focus {
-  border-color: #52525e !important;
+  border-color: #636b7b !important;
 }
 
 html.dark .divide-zinc-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-zinc-200\/80 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-zinc-200\/70 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #27272f !important;
+  border-color: #3d424d !important;
 }
 
 /* 5. Form Inputs, Selects, Textareas & Focus States */
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
 html.dark textarea {
-  background-color: #1b1b20 !important;
-  color: #f4f4f6 !important;
-  border-color: #2c2c35 !important;
+  background-color: #2f333c !important;
+  color: #f1f3f5 !important;
+  border-color: #454b57 !important;
 }
 
 html.dark input:not([type="checkbox"]):not([type="radio"])::placeholder,
 html.dark textarea::placeholder {
-  color: #6e6e7a !important;
+  color: #8f98a7 !important;
 }
 
 html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
 html.dark select:focus,
 html.dark textarea:focus {
-  background-color: #141418 !important;
-  border-color: #a1a1aa !important;
+  background-color: #282b33 !important;
+  border-color: #a8b1c0 !important;
 }
 
 html.dark select option {
-  background-color: #18181d;
-  color: #f4f4f6;
+  background-color: #292c34;
+  color: #f1f3f5;
 }
 
 /* 6. Pastel Status Badges Adapted for Studio Dark Mode */

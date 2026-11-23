@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "Kaishi Admin Portal",
+  title: "Kaishi Admin Portal · System v2",
   description: "Management Dashboard for Vacancies, Applications & Roles",
 };
 
@@ -21,7 +21,8 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('kaishi-theme');
-                  if (saved === 'dark') {
+                  var isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                  if (isDark) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.setAttribute('data-theme', 'dark');
                   } else {

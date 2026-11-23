@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kaishiIconAccent" x1="30" y1="30" x2="46" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#111111"/>
+  <rect x="17" y="16" width="7" height="32" rx="3.5" fill="#FFFFFF"/>
+  <path d="M27.5 32L44.5 17.5" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round"/>
+  <path d="M30.5 31L45 46.5" stroke="url(#kaishiIconAccent)" stroke-width="6.8" stroke-linecap="round"/>
+  <circle cx="47.5" cy="17" r="4" fill="#10b981"/>
+</svg>

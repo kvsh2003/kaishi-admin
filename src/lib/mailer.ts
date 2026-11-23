@@ -35,7 +35,7 @@ function renderUnifiedEmailTemplate(options: {
   hideFooterDoNotReply?: boolean;
 }): string {
   const categoryTitle = options.categoryTitle || "OFFICIAL NOTIFICATION";
-  const badgeBg = options.badgeBgColor || "#090d16";
+  const badgeBg = options.badgeBgColor || "#111111";
   const badgeLabel = options.badgeLabel || "";
 
   return `
@@ -46,29 +46,45 @@ function renderUnifiedEmailTemplate(options: {
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>${options.heading}</title>
     </head>
-    <body style="margin: 0; padding: 0; background-color: #f4f5f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
+    <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td align="center" style="padding: 30px 12px;">
-            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-              
+          <td align="center" style="padding: 36px 14px;">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);">
+
+              <!-- TOP ACCENT BAR -->
+              <tr>
+                <td style="height: 4px; background: linear-gradient(90deg, #111111 0%, #0ea5e9 55%, #10b981 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+              </tr>
+
               <!-- HEADER -->
               <tr>
-                <td style="background-color: #090d16; padding: 28px 36px; border-bottom: 4px solid #10b981;">
+                <td style="background-color: #ffffff; padding: 26px 34px 20px 34px; border-bottom: 1px solid #f1f5f9;">
                   <table border="0" cellpadding="0" cellspacing="0" width="100%">
                     <tr>
-                      <td>
-                        <div style="color: #ffffff; font-weight: 900; font-size: 20px; text-transform: uppercase; letter-spacing: 1.5px;">
-                          KAISHI INNOVATIONS
-                        </div>
-                        <div style="color: #38bdf8; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; font-weight: 700;">
-                          ${categoryTitle}
-                        </div>
+                      <td valign="middle">
+                        <table border="0" cellpadding="0" cellspacing="0">
+                          <tr>
+                            <td valign="middle" style="padding-right: 12px;">
+                              <div style="width: 34px; height: 34px; border-radius: 9px; background-color: #111111; color: #ffffff; font-weight: 800; font-size: 16px; line-height: 34px; text-align: center; letter-spacing: -0.5px;">
+                                K
+                              </div>
+                            </td>
+                            <td valign="middle">
+                              <div style="color: #0f172a; font-weight: 700; font-size: 15px; letter-spacing: -0.2px; line-height: 1.2;">
+                                Kaishi Innovations
+                              </div>
+                              <div style="color: #64748b; font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.2px; margin-top: 3px; font-weight: 600;">
+                                ${categoryTitle}
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
                       </td>
                       ${
                         badgeLabel
-                          ? `<td align="right">
-                              <span style="background-color: ${badgeBg}; color: #ffffff; font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 6px 14px; border-radius: 4px; letter-spacing: 1px; display: inline-block;">
+                          ? `<td align="right" valign="middle">
+                              <span style="background-color: ${badgeBg}14; color: ${badgeBg}; border: 1px solid ${badgeBg}33; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.7px; display: inline-block; white-space: nowrap;">
                                 ${badgeLabel}
                               </span>
                             </td>`
@@ -81,16 +97,16 @@ function renderUnifiedEmailTemplate(options: {
 
               <!-- BODY -->
               <tr>
-                <td style="padding: 36px;">
-                  <h1 style="color: #090d16; font-size: 20px; font-weight: 900; margin-top: 0; margin-bottom: 16px; line-height: 1.3;">
+                <td style="padding: 32px 34px 28px 34px;">
+                  <h1 style="color: #0f172a; font-size: 21px; font-weight: 700; margin-top: 0; margin-bottom: 14px; line-height: 1.35; letter-spacing: -0.3px;">
                     ${options.heading}
                   </h1>
-                  
-                  <p style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 20px;">
+
+                  <p style="font-size: 14.5px; font-weight: 600; color: #1e293b; margin-top: 0; margin-bottom: 18px;">
                     Dear ${options.recipientName},
                   </p>
 
-                  <div style="font-size: 14px; line-height: 1.7; color: #334155;">
+                  <div style="font-size: 14px; line-height: 1.75; color: #334155;">
                     ${options.contentHtml}
                   </div>
                 </td>
@@ -98,16 +114,16 @@ function renderUnifiedEmailTemplate(options: {
 
               <!-- FOOTER -->
               <tr>
-                <td style="background-color: #f8fafc; padding: 24px 36px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; text-align: center; line-height: 1.6;">
+                <td style="background-color: #fafafa; padding: 20px 34px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #64748b; text-align: center; line-height: 1.6;">
                   ${
                     options.hideFooterDoNotReply
                       ? ""
-                      : `<div style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; color: #475569; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
-                          ⚠️ THIS IS AN AUTOMATICALLY GENERATED READ-ONLY EMAIL. PLEASE DO NOT REPLY TO THIS EMAIL.
+                      : `<div style="background-color: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 6px 14px; margin-bottom: 12px; color: #52525b; font-weight: 600; font-size: 10.5px; display: inline-block;">
+                          Automated notification &bull; Please do not reply to this email
                         </div>`
                   }
-                  <div style="font-weight: 700; color: #334155; margin-bottom: 4px;">KAISHI INNOVATIONS INC. &bull; GLOBAL OPERATIONS</div>
-                  <div>${options.metaFooter || "Automated System Notification &bull; Confidential Work Document"}</div>
+                  <div style="font-weight: 700; color: #334155; font-size: 11px; letter-spacing: 0.4px; margin-bottom: 3px;">KAISHI INNOVATIONS INC. &bull; GLOBAL OPERATIONS</div>
+                  <div style="color: #94a3b8; font-size: 10.5px;">${options.metaFooter || "Automated System Notification &bull; Confidential Work Document"}</div>
                 </td>
               </tr>
 
@@ -766,17 +782,16 @@ export async function sendBroadcastEmployeeEmail(options: BroadcastEmailOptions)
     cleanMessage = cleanMessage.replace(regex, "").trim();
   }
 
-  // 3. Single clean DO NOT REPLY Banner (Only 1 alert banner, no duplicate stack!)
+  // 3. Subtle, refined DO NOT REPLY note (clean pill instead of harsh red alert box)
   const doNotReplyBannerHtml = isDoNotReply
     ? `
-    <div style="background-color: #fef2f2; border: 1.5px solid #ef4444; border-radius: 8px; padding: 12px 16px; margin-bottom: 22px;">
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 14px; margin-top: 22px;">
       <table border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td width="24" valign="top" style="font-size: 16px; line-height: 1;">⚠️</td>
-          <td style="padding-left: 10px; font-size: 11.5px; color: #991b1b; line-height: 1.5; font-weight: 700;">
-            AUTOMATED SYSTEM NOTIFICATION &bull; PLEASE DO NOT REPLY<br/>
-            <span style="font-weight: 400; color: #b91c1c; font-size: 11px;">
-              This email was broadcast from an unmonitored notification mailbox. Replies sent to this address cannot be received.
+          <td style="font-size: 11.5px; color: #475569; line-height: 1.5;">
+            <strong style="color: #0f172a;">Automated Notification &bull; No-Reply</strong><br/>
+            <span style="color: #64748b; font-size: 11px;">
+              This message was sent from an unmonitored mailbox. Replies sent to this address are not received.
             </span>
           </td>
         </tr>
@@ -786,11 +801,10 @@ export async function sendBroadcastEmployeeEmail(options: BroadcastEmailOptions)
     : "";
 
   const contentHtml = `
-    ${doNotReplyBannerHtml}
-
-    <div style="font-size: 14px; line-height: 1.8; color: #1e293b; margin-bottom: 16px; white-space: pre-wrap;">
+    <div style="background-color: #fafafa; border: 1px solid #f1f5f9; border-left: 3px solid ${options.badgeBgColor || "#111111"}; border-radius: 10px; padding: 18px 20px; font-size: 14px; line-height: 1.8; color: #1e293b; white-space: pre-wrap;">
 ${cleanMessage}
     </div>
+    ${doNotReplyBannerHtml}
   `;
 
   const heading = options.heading || options.subject;

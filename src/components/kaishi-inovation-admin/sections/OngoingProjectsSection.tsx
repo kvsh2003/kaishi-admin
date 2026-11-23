@@ -47,6 +47,51 @@ export default function OngoingProjectsSection({
     project: any;
     assigned: any[];
   } | null>(null);
+  const [deletingTaskKey, setDeletingTaskKey] = useState<string | null>(null);
+
+  const handleDeleteMainTask = async (project: any, taskIndex: number) => {
+    const projectId = String(project.id || project._id);
+    const taskTitle = project.mainTasks?.[taskIndex]?.title || `Task #${taskIndex + 1}`;
+    if (!window.confirm(`Delete "${taskTitle}" from ${project.title}?`)) return;
+
+    const key = `${projectId}_${taskIndex}`;
+    setDeletingTaskKey(key);
+    try {
+      const updatedMainTasks = (project.mainTasks || []).filter(
+        (_: any, idx: number) => idx !== taskIndex
+      );
+      const res = await fetch("/api/ongoing-projects", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: projectId,
+          title: project.title,
+          description: project.description || "",
+          assignedEmployees: project.assignedEmployees || [],
+          mainTasks: updatedMainTasks,
+          status: project.status || "On track",
+          progress: project.progress ?? 0,
+          myRole: project.myRole || "Developer",
+          nextMilestone: project.nextMilestone || "V1.0 Release",
+          milestoneDate: project.milestoneDate || "",
+          githubRepo: project.githubRepo || "",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const updatedProj = data.project || { ...project, mainTasks: updatedMainTasks };
+        setLocalProjects((prev) =>
+          prev.map((item) =>
+            String(item.id || item._id) === projectId ? updatedProj : item
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Error deleting project task:", err);
+    } finally {
+      setDeletingTaskKey(null);
+    }
+  };
 
   useEffect(() => {
     setLocalProjects(ongoingProjects || []);
@@ -547,10 +592,25 @@ export default function OngoingProjectsSection({
                                     </span>
                                     <span className="leading-snug break-words min-w-0">{mt.title}</span>
                                   </div>
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold rounded-full whitespace-nowrap shrink-0">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                                    <span>{mt.status || "In Progress"}</span>
-                                  </span>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold rounded-full whitespace-nowrap shrink-0">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                      <span>{mt.status || "In Progress"}</span>
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteMainTask(p, mIdx)}
+                                      disabled={deletingTaskKey === `${projId}_${mIdx}`}
+                                      title="Delete Task"
+                                      className="p-1 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer disabled:opacity-50"
+                                    >
+                                      {deletingTaskKey === `${projId}_${mIdx}` ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      ) : (
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  </div>
                                 </div>
 
                                 {mt.targetDate && (

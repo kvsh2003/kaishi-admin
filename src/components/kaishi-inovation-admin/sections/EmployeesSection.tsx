@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import EmployeeProgressCharts from "./EmployeeProgressCharts";
 import {
   UserPlus,
   Search,
@@ -949,7 +950,7 @@ export default function EmployeesSection({
         </div>
 
         {/* Full Page Dashboard Navigation Tabs */}
-        <div className="bg-white border-b border-zinc-200/80 px-2 flex items-center gap-5 overflow-x-auto scrollbar-none">
+        <div className="bg-white border-b border-zinc-200/80 px-2 flex items-center gap-5 overflow-x-auto studio-scrollbar">
           <button
             onClick={() => handleSubTabChange("overview")}
             className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
@@ -1184,6 +1185,14 @@ export default function EmployeesSection({
                       </span>
                     </div>
                   </div>
+
+                  {/* 1.5. Employee Progress Charts (Accurate Real-Time Data) */}
+                  <EmployeeProgressCharts
+                    attendanceLogs={filteredAttendanceLogs}
+                    workLogs={filteredWorkLogs}
+                    commitLogs={filteredCommitLogs}
+                    tasks={filteredTasks}
+                  />
 
                   {/* 2. Monthly Leave Quota & Absence Schedule Row Card */}
                   <div className="bg-white border border-zinc-200/90 rounded-xl overflow-hidden">

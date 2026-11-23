@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, Loader2, RefreshCw, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Lock, Mail, ArrowRight, ArrowLeft, ShieldCheck, KeyRound, Loader2, RefreshCw, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { validateEmail, validatePassword, validateOTP } from "@/lib/validation";
-import { ThemeToggle } from "@/components/ThemeProvider";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("example@gmail.com");
@@ -22,6 +23,22 @@ export default function LoginPage() {
   const [resendCooldown, setResendCooldown] = useState(0);
 
   const router = useRouter();
+
+  // Prevent rendering /login if user is already authenticated
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.success && data?.user) {
+          router.replace("/dashboard");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   React.useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -156,28 +173,131 @@ export default function LoginPage() {
     }
   };
 
+  // Enforce White Mode Only on login page to match landing page
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove("dark");
+    root.classList.add("light");
+    root.setAttribute("data-theme", "light");
+  }, []);
+
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#f4f4f2] overflow-hidden">
-      <div className="fixed top-4 right-4 z-30">
-        <ThemeToggle variant="pill" />
-      </div>
-      <div className="relative z-10 w-full max-w-md bg-white border border-zinc-200/90 rounded-2xl p-8 sm:p-10 shadow-sm space-y-7">
-        <div className="space-y-2 text-center">
-          <div className="w-11 h-11 bg-[#111111] text-white rounded-lg flex items-center justify-center mx-auto mb-3 font-semibold text-sm tracking-tight shadow-2xs">
-            KA
+    <div className="min-h-screen w-full bg-white text-zinc-900 font-sans antialiased flex flex-col">
+      {/* Top Editorial Bar with Back to Home */}
+      <header className="w-full border-b border-zinc-200/70 bg-white/90 backdrop-blur-md">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo />
+            <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[10px] font-semibold bg-[#f4f4f2] text-zinc-700 border border-zinc-200/80 rounded-full">
+              System v2
+            </span>
           </div>
-          <span className="text-[11px] font-medium text-zinc-400 block">
-            Internal Operations Portal
-          </span>
-          <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">
-            Kaishi Admin
-          </h1>
-          <p className="text-xs text-zinc-500">
-            {showOtpStep
-              ? "Two-Factor Security Verification Required"
-              : "Enter authorized credentials to access management dashboard."}
-          </p>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
         </div>
+      </header>
+
+      {/* Full-Page Split Editorial Login Layout */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-10 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left Bionova Pastel-Glass Visual Showcase */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col gap-4">
+          <div
+            className="relative rounded-[28px] p-8 text-white overflow-hidden min-h-[290px] flex flex-col justify-between shadow-sm"
+            style={{
+              background:
+                "linear-gradient(135deg, #8b90de 0%, #6f75cb 55%, #9ca1eb 100%)",
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -bottom-12 w-64 h-64 rounded-full opacity-90"
+              style={{
+                background:
+                  "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.92) 0%, rgba(214,226,255,0.55) 26%, rgba(124,132,230,0.45) 58%, rgba(79,70,229,0.55) 100%)",
+                boxShadow:
+                  "inset -12px -16px 32px rgba(67,56,202,0.45), inset 10px 10px 24px rgba(255,255,255,0.85)",
+              }}
+            />
+            <span className="relative z-10 self-start px-3 py-1 rounded-full bg-white/95 text-zinc-900 text-[11px] font-semibold">
+              Internal Operations Portal · System v2
+            </span>
+            <div className="relative z-10 max-w-md space-y-2 pt-10">
+              <h2 className="text-3xl font-medium tracking-tight leading-tight">
+                Empower your studio team with real-time clarity.
+              </h2>
+              <p className="text-xs text-white/85 leading-relaxed">
+                Protected by 2-Factor email verification, 7-day persistent sessions, and role-based module permissions.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div
+              className="rounded-[22px] p-5 text-white space-y-2"
+              style={{
+                background: "linear-gradient(155deg, #b8dbff 0%, #7cb8fb 100%)",
+              }}
+            >
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white text-zinc-900 text-[10px] font-semibold">
+                security
+              </span>
+              <div className="text-base font-medium leading-snug">
+                2FA Email Verification
+              </div>
+              <p className="text-[11px] text-white/90">
+                1-week authenticated session per login.
+              </p>
+            </div>
+
+            <div
+              className="relative rounded-[22px] p-5 text-white overflow-hidden space-y-2"
+              style={{
+                background: "linear-gradient(155deg, #f3d2f7 0%, #df9ee7 100%)",
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40"
+                style={{
+                  background:
+                    "repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0px, rgba(255,255,255,0.08) 8px, rgba(192,132,252,0.18) 14px)",
+                }}
+              />
+              <span className="relative z-10 inline-block px-2.5 py-0.5 rounded-full bg-white text-zinc-900 text-[10px] font-semibold">
+                access
+              </span>
+              <div className="relative z-10 text-base font-medium leading-snug">
+                Role-Based Controls
+              </div>
+              <p className="relative z-10 text-[11px] text-white/95">
+                Tailored workspace modules per admin role.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Clean Sign-In Card */}
+        <div className="lg:col-span-6 flex justify-center">
+          <div className="w-full max-w-md bg-white border border-zinc-200/90 rounded-[24px] p-7 sm:p-9 shadow-[0_20px_50px_-18px_rgba(15,23,42,0.1)] space-y-6">
+            <div className="space-y-1.5">
+              <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#eef4ff] text-zinc-800 text-[10px] font-semibold">
+                Authorized Personnel Only
+              </span>
+              <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">
+                {showOtpStep ? "Verify Your Identity" : "Sign in to Kaishi Admin"}
+              </h1>
+              <p className="text-xs text-zinc-500">
+                {showOtpStep
+                  ? "Enter the 6-digit security code sent to your email."
+                  : "Enter your authorized credentials to access the dashboard."}
+              </p>
+            </div>
 
         {infoMessage && (
           <div className="p-3 bg-sky-50 border border-sky-200/80 text-sky-800 text-xs font-medium text-center rounded-lg">
@@ -375,7 +495,9 @@ export default function LoginPage() {
             </div>
           </form>
         )}
-      </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import User from "@/models/User";
 import { getAuthUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 import { validateName, validateEmail, validatePassword } from "@/lib/validation";
+import { ALL_FEATURE_IDS, ROLE_DEFAULT_FEATURES } from "@/lib/adminPermissions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -27,6 +28,22 @@ export async function GET() {
     await connectToDatabase();
     const admins = await User.find({}, "-password").sort({ createdAt: -1 });
 
+    // Backfill allowedFeatures & theme in DB for legacy user documents missing them
+    for (const adm of admins) {
+      let changed = false;
+      if (!Array.isArray(adm.allowedFeatures) || adm.allowedFeatures.length === 0) {
+        adm.allowedFeatures = ROLE_DEFAULT_FEATURES[adm.role] || ALL_FEATURE_IDS;
+        changed = true;
+      }
+      if (!adm.theme) {
+        adm.theme = "light";
+        changed = true;
+      }
+      if (changed) {
+        await adm.save();
+      }
+    }
+
     return NextResponse.json({ success: true, admins });
   } catch (error: any) {
     return NextResponse.json({ success: false, message: error.message }, { status: 500 });
@@ -41,7 +58,7 @@ export async function POST(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const { name, email, password, role } = await req.json();
+    const { name, email, password, role, allowedFeatures } = await req.json();
 
     const nameErr = validateName(name, "Full Name");
     if (nameErr) return NextResponse.json({ success: false, message: nameErr }, { status: 400 });
@@ -65,12 +82,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const sanitizedFeatures = Array.isArray(allowedFeatures)
+      ? allowedFeatures.filter((f: any) => typeof f === "string" && ALL_FEATURE_IDS.includes(f))
+      : ROLE_DEFAULT_FEATURES[normalizedRole] || ALL_FEATURE_IDS;
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await User.create({
       name,
       email: email.toLowerCase(),
       password: hashedPassword,
       role: normalizedRole,
+      allowedFeatures: sanitizedFeatures.length > 0 ? sanitizedFeatures : ROLE_DEFAULT_FEATURES[normalizedRole],
     });
 
     return NextResponse.json({
@@ -80,6 +102,7 @@ export async function POST(req: NextRequest) {
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
+        allowedFeatures: newUser.allowedFeatures,
       },
     });
   } catch (error: any) {
@@ -95,7 +118,7 @@ export async function PUT(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const { id, name, email, password, role } = await req.json();
+    const { id, name, email, password, role, allowedFeatures } = await req.json();
 
     if (!id) {
       return NextResponse.json({ success: false, message: "Admin ID is required" }, { status: 400 });
@@ -135,6 +158,16 @@ export async function PUT(req: NextRequest) {
     existingUser.name = name;
     existingUser.email = email.toLowerCase();
     existingUser.role = normalizedRole;
+    if (Array.isArray(allowedFeatures)) {
+      const sanitizedFeatures = allowedFeatures.filter(
+        (f: any) => typeof f === "string" && ALL_FEATURE_IDS.includes(f)
+      );
+      existingUser.allowedFeatures = sanitizedFeatures;
+      existingUser.markModified("allowedFeatures");
+    } else if (!Array.isArray(existingUser.allowedFeatures) || existingUser.allowedFeatures.length === 0) {
+      existingUser.allowedFeatures = ROLE_DEFAULT_FEATURES[normalizedRole] || ALL_FEATURE_IDS;
+      existingUser.markModified("allowedFeatures");
+    }
 
     if (password && password.trim() !== "") {
       existingUser.password = await bcrypt.hash(password, 10);
@@ -150,6 +183,7 @@ export async function PUT(req: NextRequest) {
         name: existingUser.name,
         email: existingUser.email,
         role: existingUser.role,
+        allowedFeatures: existingUser.allowedFeatures,
       },
     });
   } catch (error: any) {

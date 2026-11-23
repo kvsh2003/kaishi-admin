@@ -1087,90 +1087,39 @@ export default function TaskStatusSection({
         </div>
 
         {/* Quick Status Filter Pills (Archipro Studio Pill Row) */}
-        <div className="flex items-center gap-2 flex-wrap pt-2.5 border-t border-zinc-200/70">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mr-1">
-            Status:
+        <div className="flex items-center gap-2.5 flex-wrap pt-2.5 border-t border-zinc-200/70">
+          <span className="text-[11px] font-medium text-zinc-400">
+            Status
           </span>
 
-          <button
-            type="button"
-            onClick={() => setStatusFilter("ALL")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-              statusFilter === "ALL"
-                ? "bg-[#111111] text-white"
-                : "bg-[#f4f4f2] text-zinc-600 hover:bg-zinc-200/80"
-            }`}
-          >
-            All Statuses
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("Doing")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-              statusFilter === "Doing"
-                ? "bg-[#111111] text-white"
-                : "bg-purple-50 text-purple-700 border border-purple-200/70 hover:bg-purple-100/70"
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                statusFilter === "Doing" ? "bg-purple-400" : "bg-purple-500"
-              }`}
-            />
-            <span>Doing</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("To Do")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-              statusFilter === "To Do"
-                ? "bg-[#111111] text-white"
-                : "bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100/70"
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                statusFilter === "To Do" ? "bg-amber-400" : "bg-amber-500"
-              }`}
-            />
-            <span>To Do</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("Blocked")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-              statusFilter === "Blocked"
-                ? "bg-[#111111] text-white"
-                : "bg-rose-50 text-rose-700 border border-rose-200/70 hover:bg-rose-100/70"
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                statusFilter === "Blocked" ? "bg-rose-400" : "bg-rose-500"
-              }`}
-            />
-            <span>Blocked</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStatusFilter("Done")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-              statusFilter === "Done"
-                ? "bg-[#111111] text-white"
-                : "bg-emerald-50 text-emerald-700 border border-emerald-200/70 hover:bg-emerald-100/70"
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                statusFilter === "Done" ? "bg-emerald-400" : "bg-emerald-500"
-              }`}
-            />
-            <span>Done</span>
-          </button>
+          <div className="inline-flex flex-wrap items-center gap-1 bg-[#f4f4f2] p-1 rounded-full border border-zinc-200/80">
+            {[
+              { id: "ALL", label: "All", dot: "" },
+              { id: "Doing", label: "Doing", dot: "bg-purple-500" },
+              { id: "To Do", label: "To Do", dot: "bg-amber-500" },
+              { id: "Blocked", label: "Blocked", dot: "bg-rose-500" },
+              { id: "Done", label: "Done", dot: "bg-emerald-500" },
+            ].map((item) => {
+              const active = statusFilter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setStatusFilter(item.id)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
+                    active
+                      ? "bg-[#111111] text-white shadow-2xs font-semibold"
+                      : "text-zinc-600 hover:text-zinc-900 hover:bg-white/80"
+                  }`}
+                >
+                  {item.dot && (
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.dot}`} />
+                  )}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Active Filters Summary Bar (Studio Theme) */}

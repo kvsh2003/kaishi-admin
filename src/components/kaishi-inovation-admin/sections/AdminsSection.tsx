@@ -96,34 +96,36 @@ export default function AdminsSection({
               </div>
 
               {/* Col 4: Role Badge & Actions */}
-              <div className="sm:col-span-2 p-3.5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <div className="sm:col-span-2 p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60 whitespace-nowrap shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     <span>{adm.role}</span>
                   </span>
-                  <span className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400">
+                  <span className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 shrink-0">
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
 
-                <div className="flex items-center justify-end gap-1.5 pt-1">
+                <div className="flex items-center justify-between gap-2 pt-1">
                   <button
                     onClick={() => onEditAdmin && onEditAdmin(adm)}
                     title="Edit Admin User"
-                    className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer inline-flex items-center gap-1"
+                    className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
                   >
-                    <Pencil className="w-3 h-3" />
+                    <Pencil className="w-3 h-3 shrink-0" />
                     <span>Edit</span>
                   </button>
-                  {adm.email !== user?.email && (
+                  {adm.email !== user?.email ? (
                     <button
                       onClick={() => handleDeleteAdmin && handleDeleteAdmin(adm._id)}
                       title="Delete Admin User"
-                      className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-all cursor-pointer"
+                      className="w-6 h-6 flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-all cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                  ) : (
+                    <span className="w-6 h-6 shrink-0" aria-hidden="true" />
                   )}
                 </div>
               </div>
