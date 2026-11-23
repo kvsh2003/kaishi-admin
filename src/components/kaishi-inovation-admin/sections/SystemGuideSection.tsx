@@ -16,7 +16,6 @@ import {
   BarChart3,
   MessageSquare,
   CheckCircle2,
-  Sparkles,
   Mail,
 } from "lucide-react";
 
@@ -241,7 +240,6 @@ export default function SystemGuideSection({ onNavigate, user }: SystemGuideSect
       <div className="bg-white border border-zinc-200/90 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4f4f2] border border-zinc-200/80 text-[11px] font-semibold text-zinc-700">
-            <Sparkles className="w-3.5 h-3.5 text-[#0090ff]" />
             <span>HR &amp; Admin Onboarding Handbook · System v2</span>
           </div>
           <h2 className="text-lg sm:text-xl font-semibold text-zinc-900 tracking-tight">

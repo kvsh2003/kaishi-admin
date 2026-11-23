@@ -18,7 +18,6 @@ import {
   Loader2,
   Eye,
   Edit3,
-  Sparkles,
   ShieldAlert,
 } from "lucide-react";
 
@@ -760,7 +759,6 @@ export default function BroadcastEmailModal({
               {/* Quick Template Presets */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-medium text-zinc-400 flex items-center gap-1 mr-1">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
                   <span>Presets:</span>
                 </span>
                 {TEMPLATES.map((tmpl) => (
