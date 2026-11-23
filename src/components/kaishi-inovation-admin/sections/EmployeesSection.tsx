@@ -595,26 +595,30 @@ export default function EmployeesSection({
     switch (status) {
       case "COMPLETED":
         return (
-          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[10px] uppercase rounded-xs">
-            Completed
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold text-[11px] shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 ring-3 ring-emerald-500/20" />
+            <span>Completed</span>
           </span>
         );
       case "IN_PROGRESS":
         return (
-          <span className="px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-300 font-bold text-[10px] uppercase rounded-xs animate-pulse">
-            In Progress
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold text-[11px] shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 ring-3 ring-amber-500/20 animate-pulse" />
+            <span>In Progress</span>
           </span>
         );
       case "MISSING_CHECKOUT":
         return (
-          <span className="px-2.5 py-1 bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px] uppercase rounded-xs">
-            Missing Check-out
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70 font-semibold text-[11px] shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 ring-3 ring-rose-500/20" />
+            <span>Missing Check-out</span>
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] uppercase rounded-xs">
-            {status}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4f4f2] text-zinc-700 border border-zinc-200/80 font-semibold text-[11px] shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+            <span>{status}</span>
           </span>
         );
     }
@@ -624,137 +628,139 @@ export default function EmployeesSection({
   const renderResetPasswordModal = () => {
     if (!resetPassModalOpen || !selectedEmployee) return null;
     return (
-      <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-        <div className="bg-white border border-slate-300 max-w-md w-full p-6 shadow-2xl space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <h3 className="font-extrabold text-slate-900 text-sm flex items-center gap-2 uppercase tracking-wide">
-              <Shield className="w-4 h-4 text-amber-600" />
+      <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div className="bg-white border border-zinc-200/90 rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80">
+            <h3 className="font-semibold text-zinc-900 text-sm flex items-center gap-2">
+              <Shield className="w-4 h-4 text-zinc-700" />
               <span>Reset Employee Password</span>
             </h3>
             <button
               onClick={() => setResetPassModalOpen(false)}
-              className="text-slate-400 hover:text-slate-900 cursor-pointer"
+              className="text-zinc-400 hover:text-zinc-900 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {resetPassMsg && (
-            <div className={`p-3 text-xs font-bold ${resetPassMsg.type === "success" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"}`}>
-              {resetPassMsg.text}
-            </div>
-          )}
+          <div className="p-6 space-y-4">
+            {resetPassMsg && (
+              <div className={`p-3 rounded-lg text-xs font-medium ${resetPassMsg.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}`}>
+                {resetPassMsg.text}
+              </div>
+            )}
 
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setResetPassMsg(null);
-              const pwdErr = validatePassword(newPassword, true, 6);
-              if (pwdErr) {
-                setResetPassError(pwdErr);
-                return;
-              }
-              setResetPassError("");
-              setResetPassLoading(true);
-              try {
-                const empId = selectedEmployee.id || selectedEmployee._id;
-                const res = await fetch("/api/employees/reset-password", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    employeeId: empId,
-                    newPassword,
-                  }),
-                });
-                const data = await res.json();
-                if (data.success) {
-                  setResetPassMsg({ type: "success", text: data.message });
-                  setNewPassword("");
-                  setTimeout(() => {
-                    setResetPassModalOpen(false);
-                    setResetPassMsg(null);
-                    setResetPassError("");
-                  }, 2000);
-                } else {
-                  setResetPassMsg({ type: "error", text: data.message || "Failed to reset password" });
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setResetPassMsg(null);
+                const pwdErr = validatePassword(newPassword, true, 6);
+                if (pwdErr) {
+                  setResetPassError(pwdErr);
+                  return;
                 }
-              } catch (err: any) {
-                setResetPassMsg({ type: "error", text: err.message || "Network error" });
-              } finally {
-                setResetPassLoading(false);
-              }
-            }}
-            noValidate
-            className="space-y-4 text-xs"
-          >
-            <div className="p-3 bg-slate-50 border border-slate-200 text-slate-700 space-y-1">
-              <div className="font-bold">Target Employee: <span className="text-slate-950">{selectedEmployee.name}</span></div>
-              <div className="font-mono text-[11px] text-slate-500">{selectedEmployee.email}</div>
-            </div>
+                setResetPassError("");
+                setResetPassLoading(true);
+                try {
+                  const empId = selectedEmployee.id || selectedEmployee._id;
+                  const res = await fetch("/api/employees/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      employeeId: empId,
+                      newPassword,
+                    }),
+                  });
+                  const data = await res.json();
+                  if (data.success) {
+                    setResetPassMsg({ type: "success", text: data.message });
+                    setNewPassword("");
+                    setTimeout(() => {
+                      setResetPassModalOpen(false);
+                      setResetPassMsg(null);
+                      setResetPassError("");
+                    }, 2000);
+                  } else {
+                    setResetPassMsg({ type: "error", text: data.message || "Failed to reset password" });
+                  }
+                } catch (err: any) {
+                  setResetPassMsg({ type: "error", text: err.message || "Network error" });
+                } finally {
+                  setResetPassLoading(false);
+                }
+              }}
+              noValidate
+              className="space-y-4 text-xs"
+            >
+              <div className="p-3.5 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-zinc-700 space-y-1">
+                <div className="font-medium">Target Employee: <span className="text-zinc-900 font-semibold">{selectedEmployee.name}</span></div>
+                <div className="font-mono text-[11px] text-zinc-500">{selectedEmployee.email}</div>
+              </div>
 
-            <div>
-              <label className="block font-extrabold text-slate-800 uppercase text-[11px] mb-1">
-                New Password <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  type={showResetPassword ? "text" : "password"}
-                  required
-                  value={newPassword}
-                  onChange={(e) => {
-                    setNewPassword(e.target.value);
-                    if (resetPassError) {
+              <div>
+                <label className="block font-medium text-zinc-700 text-xs mb-1">
+                  New Password <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showResetPassword ? "text" : "password"}
+                    required
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (resetPassError) {
+                        setResetPassError(validatePassword(e.target.value, true, 6) || "");
+                      }
+                    }}
+                    onBlur={(e) => {
                       setResetPassError(validatePassword(e.target.value, true, 6) || "");
-                    }
-                  }}
-                  onBlur={(e) => {
-                    setResetPassError(validatePassword(e.target.value, true, 6) || "");
-                  }}
-                  placeholder="Enter new password (min 6 chars)..."
-                  className={`w-full p-2.5 pr-10 border font-mono text-xs text-slate-900 focus:outline-none transition-colors ${
-                    resetPassError
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "bg-slate-50 border-slate-300 focus:border-slate-950 focus:bg-white"
-                  }`}
-                />
+                    }}
+                    placeholder="Enter new password (min 6 chars)..."
+                    className={`w-full px-3.5 py-2.5 pr-10 border rounded-lg font-mono text-xs text-zinc-900 focus:outline-none transition-colors ${
+                      resetPassError
+                        ? "border-rose-400 bg-rose-50/30 text-rose-950"
+                        : "bg-[#f8f8f7] border-zinc-200 focus:border-zinc-900 focus:bg-white"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword(!showResetPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer p-1"
+                    title={showResetPassword ? "Hide Password" : "Show Password"}
+                  >
+                    {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {resetPassError && (
+                  <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{resetPassError}</span>
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200/80">
                 <button
                   type="button"
-                  onClick={() => setShowResetPassword(!showResetPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-1"
-                  title={showResetPassword ? "Hide Password" : "Show Password"}
+                  onClick={() => {
+                    setResetPassModalOpen(false);
+                    setResetPassError("");
+                    setResetPassMsg(null);
+                  }}
+                  className="px-4 py-1.5 border border-zinc-200 rounded-full text-zinc-600 hover:bg-zinc-100 font-medium text-xs cursor-pointer"
                 >
-                  {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetPassLoading}
+                  className="px-5 py-1.5 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full cursor-pointer disabled:opacity-50"
+                >
+                  {resetPassLoading ? "Resetting..." : "Save New Password"}
                 </button>
               </div>
-              {resetPassError && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{resetPassError}</span>
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => {
-                  setResetPassModalOpen(false);
-                  setResetPassError("");
-                  setResetPassMsg(null);
-                }}
-                className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold uppercase text-xs cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={resetPassLoading}
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold uppercase text-xs cursor-pointer disabled:opacity-50"
-              >
-                {resetPassLoading ? "Resetting..." : "Save New Password"}
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     );
@@ -763,14 +769,14 @@ export default function EmployeesSection({
   // IF AN EMPLOYEE IS SELECTED: RENDER FULL PAGE DASHBOARD
   if (selectedEmployee) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Top Navigation & Action Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 border border-slate-300 shadow-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200/80">
           <button
             onClick={handleCloseEmployeeDashboard}
-            className="bg-slate-100 hover:bg-slate-950 hover:text-white text-slate-900 font-bold text-xs uppercase tracking-wider px-4 py-2.5 border border-slate-300 transition-all flex items-center gap-2 cursor-pointer"
+            className="bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 font-medium text-xs px-4 py-1.5 rounded-full border border-zinc-200/80 transition-all flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-emerald-600" />
+            <ArrowLeft className="w-3.5 h-3.5 text-zinc-600" />
             <span>Back to Employee Directory</span>
           </button>
 
@@ -781,21 +787,21 @@ export default function EmployeesSection({
                 setNewPassword("");
                 setResetPassModalOpen(true);
               }}
-              className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+              className="bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
             >
-              <Shield className="w-3.5 h-3.5 text-amber-200" />
+              <Shield className="w-3.5 h-3.5 text-zinc-500" />
               <span>Reset Password</span>
             </button>
             <button
               onClick={() => openEditModal(selectedEmployee)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+              className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
-              <Edit2 className="w-3.5 h-3.5 text-indigo-200" />
+              <Edit2 className="w-3.5 h-3.5" />
               <span>Edit Profile</span>
             </button>
             <button
               onClick={handleCloseEmployeeDashboard}
-              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer"
+              className="p-1.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-600 border border-zinc-200/80 rounded-full cursor-pointer"
               title="Close Dashboard"
             >
               <X className="w-4 h-4" />
@@ -803,60 +809,77 @@ export default function EmployeesSection({
           </div>
         </div>
 
-        {/* Employee Profile Header Banner */}
-        <div className="bg-slate-950 text-white p-6 sm:p-8 border border-slate-900 shadow-lg relative overflow-hidden">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-            <div className="flex items-center gap-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-emerald-500 text-slate-950 font-black text-3xl sm:text-4xl flex items-center justify-center uppercase shrink-0 shadow-xl">
+        {/* Employee Profile Schedule Header Card (Studio Light Theme) */}
+        <div className="bg-white border border-zinc-200/90 rounded-xl p-5 sm:p-6 shadow-2xs">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-xl bg-[#111111] text-white font-semibold text-xl flex items-center justify-center uppercase shrink-0">
                 {selectedEmployee.name ? selectedEmployee.name.charAt(0) : "E"}
               </div>
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-lg sm:text-xl font-semibold text-zinc-900 mr-1">
                     {selectedEmployee.name}
                   </h1>
-                  <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-extrabold text-xs uppercase">
-                    {selectedEmployee.position || "Software Engineer"}
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-zinc-900 border border-zinc-200/90 shadow-2xs font-semibold text-[11px]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" />
+                    <span>{selectedEmployee.position || "Software Engineer"}</span>
                   </span>
                   <span
-                    className={`px-3 py-1 font-extrabold text-xs uppercase border ${
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-semibold text-[11px] border shadow-2xs ${
                       selectedEmployee.employmentType === "INTERN"
-                        ? "bg-purple-500/20 text-purple-300 border-purple-500/30"
-                        : "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                        ? "bg-[#111111] text-white border-[#111111]"
+                        : "bg-[#f8f8f7] text-zinc-800 border-zinc-200/90"
                     }`}
                   >
-                    {selectedEmployee.employmentType === "INTERN"
-                      ? `INTERN (${selectedEmployee.internDuration === "12_MONTHS" ? "12 Months" : "6 Months"})`
-                      : "PERMANENT STAFF"}
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        selectedEmployee.employmentType === "INTERN" ? "bg-purple-400" : "bg-zinc-500"
+                      }`}
+                    />
+                    <span>
+                      {selectedEmployee.employmentType === "INTERN"
+                        ? `Intern • ${selectedEmployee.internDuration === "12_MONTHS" ? "12 Months" : "6 Months"}`
+                        : "Permanent Staff"}
+                    </span>
                   </span>
                 </div>
-                
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-medium pt-1">
-                  <span className="flex items-center gap-1.5 font-mono text-slate-200">
-                    <Mail className="w-4 h-4 text-emerald-400" />
+
+                <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500 pt-1">
+                  <span className="flex items-center gap-1.5 text-zinc-700">
+                    <Mail className="w-3.5 h-3.5 text-zinc-400" />
                     {selectedEmployee.email}
                   </span>
-                  <span className="text-slate-600 hidden sm:inline">•</span>
+                  <span className="text-zinc-300 hidden sm:inline">•</span>
                   <span className="flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-blue-400" />
+                    <Building2 className="w-3.5 h-3.5 text-zinc-400" />
                     {selectedEmployee.institute || "N/A"}
                   </span>
-                  <span className="text-slate-600 hidden sm:inline">•</span>
+                  <span className="text-zinc-300 hidden sm:inline">•</span>
                   <span className="flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4 text-amber-400" />
+                    <UserCheck className="w-3.5 h-3.5 text-zinc-400" />
                     Joined: {selectedEmployee.createdAt || selectedEmployee.joinedDate ? new Date(selectedEmployee.createdAt || selectedEmployee.joinedDate).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }) : "N/A"}
                   </span>
                   {selectedEmployee.employmentType === "INTERN" && (
                     <>
-                      <span className="text-slate-600 hidden sm:inline">•</span>
-                      <span className="flex items-center gap-1.5 text-purple-300 font-extrabold">
-                        <Clock className="w-4 h-4 text-purple-400" />
-                        Internship End Date: {(() => {
-                          const joinedColomboStr = selectedEmployee.createdAt || selectedEmployee.joinedDate
+                      <span className="text-zinc-300 hidden sm:inline">•</span>
+                      <span className="flex items-center gap-1.5 text-purple-700 font-medium">
+                        <Clock className="w-3.5 h-3.5 text-purple-500" />
+                        Intern Period:{" "}
+                        {selectedEmployee.internStartDate ||
+                          (selectedEmployee.createdAt || selectedEmployee.joinedDate
                             ? new Date(selectedEmployee.createdAt || selectedEmployee.joinedDate).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" })
-                            : "";
-                          if (joinedColomboStr) {
-                            const [y, m, d] = joinedColomboStr.split("-").map(Number);
+                            : "N/A")}{" "}
+                        →{" "}
+                        {(() => {
+                          if (selectedEmployee.internEndDate) return selectedEmployee.internEndDate;
+                          const startBase =
+                            selectedEmployee.internStartDate ||
+                            (selectedEmployee.createdAt || selectedEmployee.joinedDate
+                              ? new Date(selectedEmployee.createdAt || selectedEmployee.joinedDate).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" })
+                              : "");
+                          if (startBase) {
+                            const [y, m, d] = startBase.split("-").map(Number);
                             const monthsToAdd = selectedEmployee.internDuration === "12_MONTHS" ? 12 : 6;
                             const endDate = new Date(y, m - 1 + monthsToAdd, d);
                             const endY = endDate.getFullYear();
@@ -864,7 +887,7 @@ export default function EmployeesSection({
                             const endD = String(endDate.getDate()).padStart(2, "0");
                             return `${endY}-${endM}-${endD}`;
                           }
-                          return selectedEmployee.internEndDate || "N/A";
+                          return "N/A";
                         })()}
                       </span>
                     </>
@@ -873,58 +896,49 @@ export default function EmployeesSection({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-6 bg-slate-900/90 border border-slate-800 p-3 sm:p-4 rounded-xs self-stretch md:self-auto justify-around">
-              <div className="text-center px-2 sm:px-3">
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Work Days</div>
-                <div className="text-xl font-black font-mono text-emerald-400 mt-0.5">{displayDaysWorked}</div>
+            <div className="flex flex-wrap items-center gap-3 sm:gap-5 bg-[#f8f8f7] border border-zinc-200/80 p-3.5 rounded-xl self-stretch md:self-auto justify-around">
+              <div className="text-center px-2">
+                <div className="text-lg font-semibold text-zinc-900">{displayDaysWorked}</div>
+                <div className="text-[11px] text-zinc-400">Work Days</div>
               </div>
-              <div className="h-8 w-px bg-slate-800 hidden sm:block" />
-              <div className="text-center px-2 sm:px-3">
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Credited Hrs</div>
-                <div className="text-xl font-black font-mono text-blue-400 mt-0.5">{displayCreditedHours}h</div>
+              <div className="h-8 w-px bg-zinc-200 hidden sm:block" />
+              <div className="text-center px-2">
+                <div className="text-lg font-semibold text-zinc-900">{displayCreditedHours}h</div>
+                <div className="text-[11px] text-zinc-400">Credited Hrs</div>
               </div>
-              <div className="h-8 w-px bg-slate-800 hidden sm:block" />
-              <div className="text-center px-2 sm:px-3">
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Projects</div>
-                <div className="text-xl font-black font-mono text-purple-400 mt-0.5">{stats.activeProjectsCount}</div>
+              <div className="h-8 w-px bg-zinc-200 hidden sm:block" />
+              <div className="text-center px-2">
+                <div className="text-lg font-semibold text-zinc-900">{stats.activeProjectsCount}</div>
+                <div className="text-[11px] text-zinc-400">Projects</div>
               </div>
-              <div className="h-8 w-px bg-slate-800 hidden sm:block" />
+              <div className="h-8 w-px bg-zinc-200 hidden sm:block" />
               <div
                 onClick={() => handleSubTabChange("leaves")}
-                className="text-center px-2 sm:px-3 cursor-pointer hover:bg-slate-800/80 p-1.5 rounded-xs transition-all group"
+                className="text-center px-2 cursor-pointer hover:bg-zinc-200/50 p-1 rounded-lg transition-all"
                 title="Click to view full leave records"
               >
-                <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 flex items-center justify-center gap-1 group-hover:text-amber-300">
-                  <Calendar className="w-3 h-3 text-amber-400" />
-                  <span>Leaves (Month)</span>
+                <div className="text-lg font-semibold text-zinc-900">
+                  {computedLeaveStats.takenDaysThisMonth} <span className="text-xs font-normal text-zinc-400">/ 6</span>
                 </div>
-                <div className="text-xl font-black font-mono text-amber-300 mt-0.5">
-                  {computedLeaveStats.takenDaysThisMonth} <span className="text-[11px] font-medium text-slate-400">/ 6 Used</span>
-                </div>
-                <div className="text-[9px] text-amber-400/90 font-bold">
-                  {computedLeaveStats.remainingDaysThisMonth} Days Left
+                <div className="text-[11px] text-zinc-400">
+                  Leaves ({computedLeaveStats.remainingDaysThisMonth}d Left)
                 </div>
               </div>
               {(computedLeaveStats.unexpectedCount > 0 || computedLeaveStats.overdueQuotaExceededCount > 0) && (
                 <>
-                  <div className="h-8 w-px bg-slate-800 hidden sm:block" />
+                  <div className="h-8 w-px bg-zinc-200 hidden sm:block" />
                   <div
                     onClick={() => {
                       handleSubTabChange("leaves");
                       setLeaveStatusFilter("UNEXPECTED");
                     }}
-                    className="text-center px-2 sm:px-3 cursor-pointer hover:bg-rose-950/80 p-1.5 rounded-xs border border-rose-900/80 bg-rose-950/40 transition-all group"
+                    className="text-center px-2.5 py-1 cursor-pointer bg-rose-50 border border-rose-200/80 rounded-lg transition-all"
                     title="Click to view overdue / unexpected unexcused absences"
                   >
-                    <div className="text-[10px] font-extrabold uppercase tracking-widest text-rose-400 flex items-center justify-center gap-1">
-                      <AlertTriangle className="w-3 h-3 text-rose-400 animate-pulse" />
-                      <span>Overdue / Unexp</span>
+                    <div className="text-lg font-semibold text-rose-700">
+                      {computedLeaveStats.totalUnexpectedDaysAllTime}d
                     </div>
-                    <div className="text-xl font-black font-mono text-rose-400 mt-0.5">
-                      {computedLeaveStats.totalUnexpectedDaysAllTime}{" "}
-                      <span className="text-[11px] font-medium text-rose-300">Days</span>
-                    </div>
-                    <div className="text-[9px] text-rose-300 font-bold">
+                    <div className="text-[10px] text-rose-600 font-medium">
                       {computedLeaveStats.unexpectedCount} Unexcused
                     </div>
                   </div>
@@ -935,109 +949,109 @@ export default function EmployeesSection({
         </div>
 
         {/* Full Page Dashboard Navigation Tabs */}
-        <div className="bg-white border border-slate-300 shadow-xs px-4 flex items-center gap-2 overflow-x-auto">
+        <div className="bg-white border-b border-zinc-200/80 px-2 flex items-center gap-5 overflow-x-auto scrollbar-none">
           <button
             onClick={() => handleSubTabChange("overview")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "overview"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <TrendingUp className="w-3.5 h-3.5" />
             <span>Overview</span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("attendance")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "attendance"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <Clock className="w-4 h-4 text-blue-600" />
+            <Clock className="w-3.5 h-3.5" />
             <span>Attendance History</span>
-            <span className="ml-1 px-2 py-0.5 bg-slate-200 text-slate-800 font-mono text-[10px] rounded-full">
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {filteredAttendanceLogs.length}
             </span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("worklogs")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "worklogs"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <BookOpen className="w-4 h-4 text-emerald-600" />
+            <BookOpen className="w-3.5 h-3.5" />
             <span>Daily Work Logs</span>
-            <span className="ml-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 font-mono text-[10px] rounded-full">
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {filteredWorkLogs.length}
             </span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("commits")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "commits"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <FolderGit2 className="w-4 h-4 text-indigo-600" />
-            <span>Git Commits & PRs</span>
-            <span className="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-800 font-mono text-[10px] rounded-full">
+            <FolderGit2 className="w-3.5 h-3.5" />
+            <span>Git Commits &amp; PRs</span>
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {filteredCommitLogs.length}
             </span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("tasks")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "tasks"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <CheckSquare className="w-4 h-4 text-emerald-600" />
+            <CheckSquare className="w-3.5 h-3.5" />
             <span>Divided Sub-Tasks</span>
-            <span className="ml-1 px-2 py-0.5 bg-emerald-100 text-emerald-900 font-mono text-[10px] rounded-full font-bold">
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {filteredTasks.length}
             </span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("projects")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "projects"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <FolderGit2 className="w-4 h-4 text-purple-600" />
+            <FolderGit2 className="w-3.5 h-3.5" />
             <span>Assigned Projects</span>
-            <span className="ml-1 px-2 py-0.5 bg-slate-200 text-slate-800 font-mono text-[10px] rounded-full">
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {assignedProjects.length}
             </span>
           </button>
 
           <button
             onClick={() => handleSubTabChange("leaves")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "leaves"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <Calendar className="w-4 h-4 text-amber-600" />
-            <span>Leave Requests & History</span>
-            <span className="ml-1 px-2 py-0.5 bg-amber-100 text-amber-900 font-mono text-[10px] rounded-full font-bold">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Leave Requests</span>
+            <span className="ml-0.5 px-1.5 py-0.2 bg-[#f4f4f2] text-zinc-700 text-[10px] rounded-full">
               {filteredLeaveRequests.length}
             </span>
             {computedLeaveStats.unexpectedCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-rose-600 text-white font-mono text-[9px] font-black rounded-full animate-pulse">
+              <span className="px-1.5 py-0.2 bg-[#e5484d] text-white text-[9px] font-semibold rounded-full">
                 {computedLeaveStats.unexpectedCount} unexp
               </span>
             )}
@@ -1045,32 +1059,32 @@ export default function EmployeesSection({
 
           <button
             onClick={() => handleSubTabChange("personal")}
-            className={`py-3.5 px-5 font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-1 font-medium text-xs flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === "personal"
-                ? "border-slate-950 text-slate-950 bg-slate-50"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-zinc-900 text-zinc-900 font-semibold"
+                : "border-transparent text-zinc-400 hover:text-zinc-800"
             }`}
           >
-            <UserCheck className="w-4 h-4 text-amber-600" />
-            <span>Personal & Institute</span>
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>Personal &amp; Institute</span>
           </button>
         </div>
 
-        {/* Days Filtration Bar */}
-        <div className="bg-white p-3.5 border border-slate-300 shadow-xs flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-900">
-            <Calendar className="w-4 h-4 text-emerald-600" />
-            <span>Filter Dashboard By Days:</span>
+        {/* Days Filtration Bar (Studio Segmented Toolbar) */}
+        <div className="bg-white px-4 py-2.5 border border-zinc-200/90 rounded-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800">
+            <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Schedule Period</span>
             {dateRange !== "ALL" && (
-              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-extrabold rounded-full">
-                Active Filter
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white text-zinc-800 border border-zinc-200/90 text-[10px] font-semibold rounded-full shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>Filtered</span>
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {/* Quick Range Buttons */}
-            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 border border-slate-300">
+            <div className="flex flex-wrap items-center gap-1 bg-[#f4f4f2] p-1 border border-zinc-200/80 rounded-full">
               {[
                 { id: "ALL", label: "All Time" },
                 { id: "TODAY", label: "Today" },
@@ -1083,10 +1097,10 @@ export default function EmployeesSection({
                 <button
                   key={btn.id}
                   onClick={() => setDateRange(btn.id)}
-                  className={`px-2.5 py-1 text-[11px] font-extrabold uppercase transition-all cursor-pointer ${
+                  className={`px-3 py-1 text-[11px] font-medium rounded-full transition-all cursor-pointer ${
                     dateRange === btn.id
-                      ? "bg-slate-950 text-white shadow-xs"
-                      : "text-slate-700 hover:bg-slate-200"
+                      ? "bg-[#111111] text-white shadow-2xs"
+                      : "text-zinc-600 hover:text-zinc-900"
                   }`}
                 >
                   {btn.label}
@@ -1094,21 +1108,20 @@ export default function EmployeesSection({
               ))}
             </div>
 
-            {/* Custom Date Pickers */}
             {dateRange === "CUSTOM" && (
-              <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 px-2.5 py-1">
+              <div className="flex items-center gap-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-full px-3 py-1">
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="bg-transparent font-mono text-[11px] font-bold text-slate-900 outline-none"
+                  className="bg-transparent text-[11px] font-medium text-zinc-900 outline-none"
                 />
-                <span className="text-slate-400 font-bold">to</span>
+                <span className="text-zinc-400">to</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="bg-transparent font-mono text-[11px] font-bold text-slate-900 outline-none"
+                  className="bg-transparent text-[11px] font-medium text-zinc-900 outline-none"
                 />
               </div>
             )}
@@ -1116,255 +1129,263 @@ export default function EmployeesSection({
         </div>
 
         {/* Dashboard Main Content Area */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           {dashboardLoading ? (
-            <div className="bg-white border border-slate-300 py-20 flex flex-col items-center justify-center space-y-3 text-slate-500 shadow-xs">
-              <Loader2 className="w-9 h-9 animate-spin text-slate-950" />
-              <p className="text-xs font-extrabold uppercase tracking-wider">Loading Employee Dashboard & Metrics...</p>
+            <div className="bg-white border border-zinc-200/90 rounded-xl py-20 flex flex-col items-center justify-center space-y-2.5 text-zinc-500">
+              <Loader2 className="w-7 h-7 animate-spin text-zinc-800" />
+              <p className="text-xs font-medium">Loading Employee Schedule &amp; Metrics...</p>
             </div>
           ) : (
             <>
-              {/* TAB 1: OVERVIEW */}
+              {/* TAB 1: OVERVIEW (ARCHIPRO STUDIO SCHEDULE ARCHITECTURE) */}
               {activeTab === "overview" && (
-                <div className="space-y-6">
-                  {/* Metric Stat Cards Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <div className="bg-white p-5 border border-slate-300 shadow-xs flex items-center gap-5">
-                      <div className="w-14 h-14 rounded-xs bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                        <Calendar className="w-7 h-7" />
-                      </div>
+                <div className="space-y-5">
+                  {/* 1. Unified Studio KPI Schedule Strip (Divided Horizontal Bar) */}
+                  <div className="bg-white border border-zinc-200/90 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70 grid grid-cols-1 sm:grid-cols-3">
+                    <div className="p-4 sm:p-5 flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                          Total Days Worked
+                        <div className="text-2xl font-semibold text-zinc-900 tracking-tight">
+                          {stats.totalDaysWorked}{" "}
+                          <span className="text-xs font-normal text-zinc-400">Days</span>
                         </div>
-                        <div className="text-3xl font-black text-slate-950 font-mono mt-1">
-                          {stats.totalDaysWorked} <span className="text-xs font-normal text-slate-500">Days</span>
-                        </div>
+                        <div className="text-xs text-zinc-400 mt-0.5">Total Days Worked</div>
                       </div>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f8f8f7] border border-zinc-200/90 text-[11px] font-medium text-zinc-700">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 ring-3 ring-emerald-500/15" />
+                        <span>Attendance</span>
+                      </span>
                     </div>
 
-                    <div className="bg-white p-5 border border-slate-300 shadow-xs flex items-center gap-5">
-                      <div className="w-14 h-14 rounded-xs bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-                        <Clock className="w-7 h-7" />
-                      </div>
+                    <div className="p-4 sm:p-5 flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                          Total Hours Credited
+                        <div className="text-2xl font-semibold text-zinc-900 tracking-tight">
+                          {stats.totalHoursCredited}{" "}
+                          <span className="text-xs font-normal text-zinc-400">Hours</span>
                         </div>
-                        <div className="text-3xl font-black text-slate-950 font-mono mt-1">
-                          {stats.totalHoursCredited} <span className="text-xs font-normal text-slate-500">Hours</span>
-                        </div>
+                        <div className="text-xs text-zinc-400 mt-0.5">Total Hours Credited</div>
                       </div>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f8f8f7] border border-zinc-200/90 text-[11px] font-medium text-zinc-700">
+                        <span className="w-2 h-2 rounded-full bg-[#0090ff] ring-3 ring-sky-500/15" />
+                        <span>Work Time</span>
+                      </span>
                     </div>
 
-                    <div className="bg-white p-5 border border-slate-300 shadow-xs flex items-center gap-5">
-                      <div className="w-14 h-14 rounded-xs bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 shrink-0">
-                        <FolderGit2 className="w-7 h-7" />
-                      </div>
+                    <div className="p-4 sm:p-5 flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                          Active Assigned Projects
+                        <div className="text-2xl font-semibold text-zinc-900 tracking-tight">
+                          {stats.activeProjectsCount}{" "}
+                          <span className="text-xs font-normal text-zinc-400">Projects</span>
                         </div>
-                        <div className="text-3xl font-black text-slate-950 font-mono mt-1">
-                          {stats.activeProjectsCount} <span className="text-xs font-normal text-slate-500">Projects</span>
-                        </div>
+                        <div className="text-xs text-zinc-400 mt-0.5">Active Assigned Projects</div>
                       </div>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f8f8f7] border border-zinc-200/90 text-[11px] font-medium text-zinc-700">
+                        <span className="w-2 h-2 rounded-full bg-purple-500 ring-3 ring-purple-500/15" />
+                        <span>Studio WIP</span>
+                      </span>
                     </div>
                   </div>
 
-                  {/* Monthly Leave Quota & Absence Tracker Widget */}
-                  <div className="bg-white border border-slate-300 p-5 sm:p-6 space-y-4 shadow-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                      <div>
-                        <h3 className="font-black text-sm uppercase tracking-wider text-slate-950 flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-amber-600" />
-                          <span>Monthly Leave Quota & Absence Tracker</span>
-                          <span className="text-[11px] font-mono px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 font-bold">
-                            {computedLeaveStats.currentMonthLabel}
-                          </span>
+                  {/* 2. Monthly Leave Quota & Absence Schedule Row Card */}
+                  <div className="bg-white border border-zinc-200/90 rounded-xl overflow-hidden">
+                    <div className="px-5 py-3.5 bg-[#f8f8f7] border-b border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h3 className="font-semibold text-xs sm:text-sm text-zinc-900">
+                          Monthly Leave Quota &amp; Absence Schedule
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                          Company policy standard: 6 working days per month (excluding weekends).
-                        </p>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-zinc-800 border border-zinc-200/90 text-[11px] font-semibold shadow-2xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span>{computedLeaveStats.currentMonthLabel}</span>
+                        </span>
+                        <span className="text-[11px] text-zinc-400 hidden md:inline">
+                          • Standard allowance: 6 working days / month
+                        </span>
                       </div>
+
                       <button
                         onClick={() => handleSubTabChange("leaves")}
-                        className="text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 font-extrabold text-xs px-3.5 py-2 uppercase tracking-wide flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                        className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                       >
-                        <Calendar className="w-3.5 h-3.5 text-amber-700" />
                         <span>Manage Leave Requests ({filteredLeaveRequests.length})</span>
                         <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      {/* Card 1: Monthly Leave Quota */}
-                      <div className="p-4 bg-slate-50 border border-slate-200 relative overflow-hidden">
-                        <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                          Total Monthly Quota
+                    {/* Divided 4-Column Schedule Metrics Row (No Colored Rectangular Boxes) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70 bg-white">
+                      {/* Col 1: Monthly Quota */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-zinc-500">Total Monthly Quota</span>
+                          <span className="w-2 h-2 rounded-full bg-zinc-900" />
                         </div>
-                        <div className="text-2xl font-black font-mono text-slate-950 mt-1">
+                        <div className="text-2xl font-semibold text-zinc-900">
                           {computedLeaveStats.baseQuota}{" "}
-                          <span className="text-xs font-normal text-slate-500">Days / Month</span>
+                          <span className="text-xs font-normal text-zinc-400">Days / Month</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1 font-medium">
-                          <span>Work days in month:</span>
-                          <span className="font-mono font-bold text-slate-800">{computedLeaveStats.totalWorkDaysInMonth}</span>
+                        <div className="text-[11px] text-zinc-400">
+                          Work days in month: <strong className="text-zinc-800 font-semibold">{computedLeaveStats.totalWorkDaysInMonth}</strong>
                         </div>
                       </div>
 
-                      {/* Card 2: Approved Leaves Taken */}
-                      <div className="p-4 bg-emerald-50/80 border border-emerald-200 relative overflow-hidden">
-                        <div className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-800">
-                          Leaves Taken (Approved)
+                      {/* Col 2: Approved Leaves Taken */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-zinc-500">Leaves Taken (Approved)</span>
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 ring-3 ring-emerald-500/15" />
                         </div>
-                        <div className="text-2xl font-black font-mono text-emerald-800 mt-1">
+                        <div className="text-2xl font-semibold text-zinc-900">
                           {computedLeaveStats.takenDaysThisMonth}{" "}
-                          <span className="text-xs font-normal text-emerald-700">Days Taken</span>
+                          <span className="text-xs font-normal text-zinc-400">Days Taken</span>
                         </div>
-                        <div className="text-[11px] text-emerald-700 mt-1 flex items-center gap-1 font-medium">
-                          <span>All-time total:</span>
-                          <span className="font-mono font-bold">{computedLeaveStats.totalApprovedDaysAllTime} Days</span>
-                          <span className="text-emerald-500 text-[10px]">({computedLeaveStats.approvedCount} req)</span>
+                        <div className="text-[11px] text-zinc-400">
+                          All-time total: <strong className="text-zinc-800 font-semibold">{computedLeaveStats.totalApprovedDaysAllTime} Days</strong> ({computedLeaveStats.approvedCount} req)
                         </div>
                       </div>
 
-                      {/* Card 3: Remaining Leave Balance */}
-                      <div className={`p-4 border relative overflow-hidden ${
-                        computedLeaveStats.remainingDaysThisMonth > 0
-                          ? "bg-amber-50/80 border-amber-300"
-                          : "bg-slate-100 border-slate-300"
-                      }`}>
-                        <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-900">
-                          Remaining Leave Balance
+                      {/* Col 3: Remaining Leave Balance */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-zinc-500">Remaining Leave Balance</span>
+                          <span className="w-2 h-2 rounded-full bg-amber-500 ring-3 ring-amber-500/15" />
                         </div>
-                        <div className="text-2xl font-black font-mono text-amber-900 mt-1">
+                        <div className="text-2xl font-semibold text-zinc-900">
                           {computedLeaveStats.remainingDaysThisMonth}{" "}
-                          <span className="text-xs font-normal text-amber-800">Days Available</span>
+                          <span className="text-xs font-normal text-zinc-400">Days Available</span>
                         </div>
-                        <div className="text-[11px] text-amber-800 mt-1 flex items-center gap-1 font-medium">
-                          <span>Allowance left:</span>
-                          <span className="font-mono font-bold">{computedLeaveStats.remainingDaysThisMonth} of {computedLeaveStats.baseQuota} Days</span>
+                        <div className="text-[11px] text-zinc-400">
+                          Allowance left: <strong className="text-zinc-800 font-semibold">{computedLeaveStats.remainingDaysThisMonth} of {computedLeaveStats.baseQuota} Days</strong>
                         </div>
                       </div>
 
-                      {/* Card 4: Overdue & Unexpected Leaves */}
-                      <div className={`p-4 border relative overflow-hidden ${
-                        computedLeaveStats.unexpectedCount > 0 || computedLeaveStats.overdueQuotaExceededCount > 0
-                          ? "bg-rose-50 border-rose-300 shadow-2xs"
-                          : "bg-slate-50 border-slate-200"
-                      }`}>
-                        <div className="text-[10px] font-extrabold uppercase tracking-widest text-rose-700 flex items-center justify-between">
-                          <span>Overdue / Unexpected</span>
-                          {(computedLeaveStats.unexpectedCount > 0 || computedLeaveStats.overdueQuotaExceededCount > 0) && (
-                            <span className="px-1.5 py-0.2 bg-rose-200 text-rose-900 text-[9px] font-black rounded-xs">
-                              ALERT
-                            </span>
-                          )}
+                      {/* Col 4: Overdue / Unexpected */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-zinc-500">Overdue / Unexpected</span>
+                          <span className="w-2 h-2 rounded-full bg-rose-500 ring-3 ring-rose-500/15" />
                         </div>
-                        <div className="text-2xl font-black font-mono text-rose-900 mt-1">
+                        <div className="text-2xl font-semibold text-zinc-900">
                           {computedLeaveStats.totalUnexpectedDaysAllTime}{" "}
-                          <span className="text-xs font-normal text-rose-700">Days</span>
+                          <span className="text-xs font-normal text-zinc-400">Days</span>
                         </div>
-                        <div className="text-[11px] text-rose-700 mt-1 flex items-center gap-1 font-medium">
-                          <span>This month: {computedLeaveStats.unexpectedDaysThisMonth}d</span>
-                          <span>•</span>
-                          <span className="font-bold">{computedLeaveStats.unexpectedCount} unexcused</span>
+                        <div className="text-[11px] text-zinc-400">
+                          This month: <strong className="text-zinc-800 font-semibold">{computedLeaveStats.unexpectedDaysThisMonth}d</strong> •{" "}
+                          <span className={computedLeaveStats.unexpectedCount > 0 ? "text-rose-600 font-semibold" : "text-zinc-500"}>
+                            {computedLeaveStats.unexpectedCount} unexcused
+                          </span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Recent Attendance Activity */}
-                  <div className="bg-white border border-slate-300 p-6 space-y-4 shadow-xs">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                      <h3 className="font-black text-sm uppercase tracking-wider text-slate-950 flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-emerald-600" />
-                        <span>Recent Attendance Activity</span>
-                      </h3>
+                  {/* 3. Recent Attendance Activity Schedule Card */}
+                  <div className="bg-white border border-zinc-200/90 rounded-xl overflow-hidden">
+                    <div className="px-5 py-3.5 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-xs sm:text-sm text-zinc-900">
+                          Recent Attendance Activity
+                        </h3>
+                        <span className="text-xs text-zinc-400">{filteredAttendanceLogs.length}</span>
+                      </div>
                       <button
                         onClick={() => handleSubTabChange("attendance")}
-                        className="text-emerald-700 font-extrabold text-xs hover:underline uppercase flex items-center gap-1"
+                        className="px-3.5 py-1 rounded-full bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200/90 font-medium text-xs flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                       >
                         <span>View Full Logs</span>
-                        <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                        <ArrowLeft className="w-3 h-3 rotate-180" />
                       </button>
                     </div>
 
                     {filteredAttendanceLogs.length === 0 ? (
-                      <div className="text-center py-10 text-slate-400 font-mono text-xs bg-slate-50 border border-dashed border-slate-200">
+                      <div className="p-8 text-center text-zinc-400 text-xs">
                         No attendance records logged for the selected time range.
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs border-collapse">
-                          <thead className="bg-slate-100 text-slate-700 uppercase text-[10px] tracking-widest font-black">
-                            <tr>
-                              <th className="p-3">Work Date</th>
-                              <th className="p-3">Check-In</th>
-                              <th className="p-3">Check-Out</th>
-                              <th className="p-3">Net Work</th>
-                              <th className="p-3">Status</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-200 font-medium">
-                            {filteredAttendanceLogs.slice(0, 5).map((rec) => {
-                              const { netStr } = calculateNetHoursAndMinutes(rec);
-                              return (
-                                <tr key={rec.id || rec._id} className="hover:bg-slate-50">
-                                  <td className="p-3 font-bold font-mono text-slate-950">{rec.workDate}</td>
-                                  <td className="p-3 font-mono">{formatTime(rec.checkInTime)}</td>
-                                  <td className="p-3 font-mono">{formatTime(rec.checkOutTime)}</td>
-                                  <td className="p-3 font-bold font-mono text-emerald-700">{netStr}</td>
-                                  <td className="p-3">{getStatusBadge(rec.status)}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
+                      <div className="divide-y divide-zinc-200/70">
+                        {filteredAttendanceLogs.slice(0, 5).map((rec, idx) => {
+                          const { netStr } = calculateNetHoursAndMinutes(rec);
+                          return (
+                            <div
+                              key={rec.id || rec._id || idx}
+                              className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70 hover:bg-[#f8f8f7] transition-colors"
+                            >
+                              <div className="p-3.5">
+                                <div className="text-xs font-semibold text-zinc-900">{rec.workDate}</div>
+                                <div className="text-[10px] text-zinc-400">Work Date</div>
+                              </div>
+                              <div className="p-3.5">
+                                <div className="text-xs font-medium text-zinc-800">{formatTime(rec.checkInTime)}</div>
+                                <div className="text-[10px] text-zinc-400">Check-In</div>
+                              </div>
+                              <div className="p-3.5">
+                                <div className="text-xs font-medium text-zinc-800">{formatTime(rec.checkOutTime)}</div>
+                                <div className="text-[10px] text-zinc-400">Check-Out</div>
+                              </div>
+                              <div className="p-3.5">
+                                <div className="text-xs font-semibold text-zinc-900">{netStr}</div>
+                                <div className="text-[10px] text-zinc-400">Net Hours</div>
+                              </div>
+                              <div className="p-3.5 flex items-center sm:justify-end">
+                                {getStatusBadge(rec.status)}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
 
-                  {/* Assigned Ongoing Projects Preview */}
-                  <div className="bg-white border border-slate-300 p-6 space-y-4 shadow-xs">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                      <h3 className="font-black text-sm uppercase tracking-wider text-slate-950 flex items-center gap-2">
-                        <FolderGit2 className="w-4 h-4 text-purple-600" />
-                        <span>Assigned Ongoing Projects</span>
-                      </h3>
+                  {/* 4. Assigned Ongoing Projects Schedule Card */}
+                  <div className="bg-white border border-zinc-200/90 rounded-xl overflow-hidden">
+                    <div className="px-5 py-3.5 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-xs sm:text-sm text-zinc-900">
+                          Assigned Ongoing Projects
+                        </h3>
+                        <span className="text-xs text-zinc-400">{assignedProjects.length}</span>
+                      </div>
                       <button
                         onClick={() => handleSubTabChange("projects")}
-                        className="text-purple-700 font-extrabold text-xs hover:underline uppercase flex items-center gap-1"
+                        className="px-3.5 py-1 rounded-full bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200/90 font-medium text-xs flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
                       >
                         <span>View All Projects</span>
-                        <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                        <ArrowLeft className="w-3 h-3 rotate-180" />
                       </button>
                     </div>
 
                     {assignedProjects.length === 0 ? (
-                      <div className="text-center py-10 text-slate-400 font-mono text-xs bg-slate-50 border border-dashed border-slate-200">
+                      <div className="p-8 text-center text-zinc-400 text-xs">
                         No ongoing projects currently assigned to this employee.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {assignedProjects.slice(0, 4).map((proj) => (
-                          <div key={proj.id || proj._id} className="p-4 bg-slate-50 border border-slate-200 space-y-3">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="font-extrabold text-slate-950 text-sm">{proj.title}</div>
-                              <span className="px-2.5 py-1 bg-purple-100 text-purple-800 font-extrabold text-[10px] uppercase border border-purple-200 shrink-0">
-                                {proj.status}
-                              </span>
+                      <div className="divide-y divide-zinc-200/70">
+                        {assignedProjects.slice(0, 4).map((proj, idx) => (
+                          <div
+                            key={proj.id || proj._id || idx}
+                            className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70 hover:bg-[#f8f8f7]/60 transition-colors"
+                          >
+                            <div className="md:col-span-5 p-4">
+                              <div className="text-xs font-semibold text-zinc-900">{proj.title}</div>
+                              <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">
+                                {proj.description || "No description."}
+                              </p>
                             </div>
-                            <p className="text-xs text-slate-600 line-clamp-2">{proj.description || "No description."}</p>
-                            <div className="space-y-1 pt-1">
-                              <div className="flex justify-between text-[11px] font-bold text-slate-600">
-                                <span>Progress</span>
-                                <span className="font-mono">{proj.progress}%</span>
+                            <div className="md:col-span-4 p-4 flex flex-col justify-center">
+                              <div className="flex justify-between text-[11px] font-medium text-zinc-500 mb-1">
+                                <span>Completion</span>
+                                <span className="font-semibold text-zinc-900">{proj.progress}%</span>
                               </div>
-                              <div className="w-full bg-slate-200 h-2 overflow-hidden">
-                                <div className="bg-purple-600 h-2 transition-all" style={{ width: `${proj.progress}%` }} />
+                              <div className="w-full bg-zinc-200/80 h-1.5 rounded-full overflow-hidden">
+                                <div
+                                  className="bg-[#111111] h-1.5 rounded-full transition-all"
+                                  style={{ width: `${proj.progress}%` }}
+                                />
                               </div>
+                            </div>
+                            <div className="md:col-span-3 p-4 flex items-center md:justify-end">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-zinc-800 font-semibold text-[11px] border border-zinc-200/90 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                                <span>{proj.status}</span>
+                              </span>
                             </div>
                           </div>
                         ))}
@@ -1377,69 +1398,70 @@ export default function EmployeesSection({
               {/* TAB: DAILY WORK LOGS */}
               {activeTab === "worklogs" && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-emerald-50 p-4 border border-emerald-200">
-                    <div className="text-xs font-extrabold text-emerald-950 flex items-center gap-2 uppercase tracking-wider">
-                      <BookOpen className="w-4 h-4 text-emerald-700" />
-                      <span>DAILY WORK LOGS & BLOCKER REPORTS</span>
+                  <div className="flex items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl">
+                    <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-zinc-600" />
+                      <span>Daily Work Logs &amp; Blocker Reports</span>
                     </div>
-                    <div className="text-xs text-emerald-800 font-mono font-bold">
+                    <div className="text-xs text-zinc-500 font-medium">
                       {filteredWorkLogs.length} Total Logs
                     </div>
                   </div>
 
                   {filteredWorkLogs.length === 0 ? (
-                    <div className="bg-white border border-slate-300 py-16 text-center text-slate-400 font-mono text-xs shadow-xs">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl py-16 text-center text-zinc-400 text-xs">
                       No daily work logs recorded for the selected time range.
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {filteredWorkLogs.map((log) => (
-                        <div key={log.id || log._id} className="bg-white border border-slate-300 p-5 space-y-3 shadow-xs">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase border border-emerald-200">
-                                {log.projectName || "General Project"}
+                        <div key={log.id || log._id} className="bg-white border border-zinc-200/90 rounded-xl p-5 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-xs border border-emerald-200/70">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span>{log.projectName || "General Project"}</span>
                               </span>
                               {log.taskTitle && (
-                                <span className="font-bold text-xs text-slate-900">
+                                <span className="font-semibold text-xs text-zinc-900">
                                   Task: {log.taskTitle}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-3 text-xs font-mono text-slate-500">
-                              <span className="font-bold text-slate-800">{log.workDate}</span>
+                            <div className="flex items-center gap-2.5 text-xs text-zinc-500 flex-wrap">
+                              <span className="font-semibold text-zinc-800">{log.workDate}</span>
                               {log.startTime && log.endTime && (
-                                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-md font-sans text-xs flex items-center gap-1.5">
-                                  <span className="font-extrabold uppercase text-[10px] text-emerald-700">Work Interval:</span>
-                                  <span className="font-mono font-bold">{log.startTime} - {log.endTime}</span>
+                                <span className="px-3 py-1 bg-[#f8f8f7] text-zinc-800 border border-zinc-200/90 rounded-full text-xs flex items-center gap-1.5">
+                                  <span className="font-medium text-[11px] text-zinc-400">Work Interval:</span>
+                                  <span className="font-semibold">{log.startTime} - {log.endTime}</span>
                                   {log.durationMinutes ? (
-                                    <span className="text-[10px] text-emerald-600 font-bold">({Math.round(log.durationMinutes / 60)} hrs)</span>
+                                    <span className="text-[10px] text-emerald-600 font-semibold">({Math.round(log.durationMinutes / 60)} hrs)</span>
                                   ) : null}
                                 </span>
                               )}
                               {log.breakTime && (
-                                <span className="px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-md font-sans text-xs flex items-center gap-1.5">
-                                  <span className="font-extrabold uppercase text-[10px] text-amber-700">Break Time:</span>
-                                  <span className="font-mono font-bold">{log.breakTime}</span>
+                                <span className="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200/70 rounded-full text-xs flex items-center gap-1.5">
+                                  <span className="font-medium text-[11px] text-amber-700">Break:</span>
+                                  <span className="font-semibold">{log.breakTime}</span>
                                 </span>
                               )}
                             </div>
                           </div>
 
                           <div>
-                            <div className="text-[11px] font-extrabold uppercase text-slate-400 mb-1">Work Description</div>
-                            <p className="text-xs text-slate-800 font-medium leading-relaxed bg-slate-50 p-3 border border-slate-200">
+                            <div className="text-[11px] font-medium text-zinc-400 mb-1">Work Description</div>
+                            <p className="text-xs text-zinc-800 leading-relaxed bg-[#f8f8f7] p-3.5 rounded-xl border border-zinc-200/80">
                               {log.description}
                             </p>
                           </div>
 
                           {log.blockers && (
-                            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-900 space-y-1">
-                              <div className="text-[10px] font-black uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+                            <div className="p-3.5 bg-rose-50 border border-rose-200/80 rounded-xl text-rose-900 space-y-1">
+                              <div className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
                                 <AlertCircle className="w-3.5 h-3.5" />
                                 <span>Reported Blocker / Issue</span>
                               </div>
-                              <p className="text-xs font-semibold">{log.blockers}</p>
+                              <p className="text-xs font-medium">{log.blockers}</p>
                             </div>
                           )}
                         </div>
@@ -1453,31 +1475,31 @@ export default function EmployeesSection({
               {activeTab === "leaves" && (
                 <div className="space-y-5">
                   {/* Header Banner */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-amber-50 p-4 border border-amber-200 gap-3">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-amber-700" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-zinc-600" />
                       <div>
-                        <div className="text-xs font-black text-amber-950 uppercase tracking-wider">
-                          Employee Leave Quota, Balance & History
+                        <div className="text-xs font-semibold text-zinc-900">
+                          Employee Leave Quota, Balance &amp; History
                         </div>
-                        <div className="text-[11px] text-amber-800 font-medium">
+                        <div className="text-[11px] text-zinc-400">
                           Real-time breakdown of monthly allowance, approved leaves, balance and overdue/unexpected absences.
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                      <span className="px-2.5 py-1 bg-white text-slate-800 font-bold border border-amber-300 shadow-2xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-3 py-1 rounded-full bg-white text-zinc-800 font-semibold border border-zinc-200/90 shadow-2xs">
                         Quota: 6d/mo
                       </span>
-                      <span className="px-2.5 py-1 bg-emerald-100 text-emerald-900 font-bold border border-emerald-300 shadow-2xs">
+                      <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/70">
                         Taken: {computedLeaveStats.takenDaysThisMonth}d
                       </span>
-                      <span className="px-2.5 py-1 bg-amber-100 text-amber-900 font-bold border border-amber-300 shadow-2xs">
+                      <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold border border-amber-200/70">
                         Left: {computedLeaveStats.remainingDaysThisMonth}d
                       </span>
                       {computedLeaveStats.unexpectedCount > 0 && (
-                        <span className="px-2.5 py-1 bg-rose-100 text-rose-900 font-bold border border-rose-300 shadow-2xs flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3 text-rose-600 animate-pulse" />
+                        <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200/70 flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3 text-rose-600" />
                           <span>{computedLeaveStats.totalUnexpectedDaysAllTime}d Unexp</span>
                         </span>
                       )}
@@ -1487,96 +1509,92 @@ export default function EmployeesSection({
                   {/* 5-Card Analytics Summary Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
                     {/* 1. Monthly Quota */}
-                    <div className="bg-white p-4 border border-slate-300 shadow-2xs space-y-1 relative">
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                    <div className="bg-white p-4 border border-zinc-200/90 rounded-xl space-y-1">
+                      <div className="text-[11px] font-medium text-zinc-400">
                         Monthly Leave Quota
                       </div>
-                      <div className="text-2xl font-black font-mono text-slate-950">
-                        {computedLeaveStats.baseQuota} <span className="text-xs font-normal text-slate-500">Days / Mo</span>
+                      <div className="text-2xl font-semibold text-zinc-900">
+                        {computedLeaveStats.baseQuota} <span className="text-xs font-normal text-zinc-400">Days / Mo</span>
                       </div>
-                      <div className="text-[10px] text-slate-500 font-medium">
+                      <div className="text-[11px] text-zinc-400">
                         Standard company base (Mon-Fri)
                       </div>
                     </div>
 
                     {/* 2. Leaves Taken (Approved) */}
-                    <div className="bg-white p-4 border border-emerald-300 bg-emerald-50/30 shadow-2xs space-y-1 relative">
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">
+                    <div className="bg-white p-4 border border-zinc-200/90 rounded-xl space-y-1">
+                      <div className="text-[11px] font-medium text-emerald-700">
                         Leaves Taken (Approved)
                       </div>
-                      <div className="text-2xl font-black font-mono text-emerald-800">
-                        {computedLeaveStats.takenDaysThisMonth} <span className="text-xs font-normal text-emerald-600">Days Taken</span>
+                      <div className="text-2xl font-semibold text-zinc-900">
+                        {computedLeaveStats.takenDaysThisMonth} <span className="text-xs font-normal text-zinc-400">Days Taken</span>
                       </div>
-                      <div className="text-[10px] text-emerald-700 font-medium">
+                      <div className="text-[11px] text-zinc-400">
                         This month • {computedLeaveStats.totalApprovedDaysAllTime}d total ({computedLeaveStats.approvedCount} req)
                       </div>
                     </div>
 
                     {/* 3. Remaining Balance */}
-                    <div className={`p-4 border shadow-2xs space-y-1 relative ${
-                      computedLeaveStats.remainingDaysThisMonth > 0
-                        ? "bg-amber-50/40 border-amber-300"
-                        : "bg-slate-50 border-slate-300"
-                    }`}>
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-800">
+                    <div className="bg-white p-4 border border-zinc-200/90 rounded-xl space-y-1">
+                      <div className="text-[11px] font-medium text-amber-800">
                         Remaining Balance
                       </div>
-                      <div className="text-2xl font-black font-mono text-amber-900">
-                        {computedLeaveStats.remainingDaysThisMonth} <span className="text-xs font-normal text-amber-700">Days Left</span>
+                      <div className="text-2xl font-semibold text-zinc-900">
+                        {computedLeaveStats.remainingDaysThisMonth} <span className="text-xs font-normal text-zinc-400">Days Left</span>
                       </div>
-                      <div className="text-[10px] text-amber-700 font-medium">
+                      <div className="text-[11px] text-zinc-400">
                         For {computedLeaveStats.currentMonthLabel}
                       </div>
                     </div>
 
                     {/* 4. Overdue / Unexpected Absences */}
-                    <div className={`p-4 border shadow-2xs space-y-1 relative ${
+                    <div className={`p-4 border rounded-xl space-y-1 ${
                       computedLeaveStats.unexpectedCount > 0 || computedLeaveStats.overdueQuotaExceededCount > 0
-                        ? "bg-rose-50 border-rose-300"
-                        : "bg-white border-slate-300"
+                        ? "bg-rose-50/40 border-rose-200"
+                        : "bg-white border-zinc-200/90"
                     }`}>
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-rose-700 flex items-center justify-between">
+                      <div className="text-[11px] font-medium text-rose-700 flex items-center justify-between">
                         <span>Overdue / Unexpected</span>
                         {computedLeaveStats.unexpectedCount > 0 && (
-                          <span className="px-1.5 py-0.2 bg-rose-200 text-rose-900 text-[9px] font-black rounded-xs">
-                            ALERT
+                          <span className="px-2 py-0.5 bg-rose-100 text-rose-800 text-[9px] font-semibold rounded-full">
+                            Alert
                           </span>
                         )}
                       </div>
-                      <div className="text-2xl font-black font-mono text-rose-800">
-                        {computedLeaveStats.totalUnexpectedDaysAllTime} <span className="text-xs font-normal text-rose-600">Days</span>
+                      <div className="text-2xl font-semibold text-zinc-900">
+                        {computedLeaveStats.totalUnexpectedDaysAllTime} <span className="text-xs font-normal text-zinc-400">Days</span>
                       </div>
-                      <div className="text-[10px] text-rose-700 font-medium">
+                      <div className="text-[11px] text-zinc-500">
                         {computedLeaveStats.unexpectedCount} unexcused • {computedLeaveStats.overdueQuotaExceededCount} quota-exceeded
                       </div>
                     </div>
 
                     {/* 5. Pending & Rejected */}
-                    <div className="bg-white p-4 border border-slate-300 shadow-2xs space-y-1 relative">
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                    <div className="bg-white p-4 border border-zinc-200/90 rounded-xl space-y-1">
+                      <div className="text-[11px] font-medium text-zinc-400">
                         Pending / Rejected
                       </div>
-                      <div className="text-2xl font-black font-mono text-slate-950 flex items-baseline gap-1.5">
-                        <span className="text-amber-800">{computedLeaveStats.pendingCount}</span>
-                        <span className="text-xs font-normal text-slate-400">/</span>
-                        <span className="text-rose-700 text-lg">{computedLeaveStats.rejectedCount}</span>
-                        <span className="text-xs font-normal text-slate-500">Reqs</span>
+                      <div className="text-2xl font-semibold text-zinc-900 flex items-baseline gap-1.5">
+                        <span className="text-amber-700">{computedLeaveStats.pendingCount}</span>
+                        <span className="text-xs font-normal text-zinc-300">/</span>
+                        <span className="text-rose-600 text-lg">{computedLeaveStats.rejectedCount}</span>
+                        <span className="text-xs font-normal text-zinc-400">Reqs</span>
                       </div>
-                      <div className="text-[10px] text-slate-500 font-medium">
+                      <div className="text-[11px] text-zinc-400">
                         {computedLeaveStats.totalPendingDays}d pending admin review
                       </div>
                     </div>
                   </div>
 
                   {/* Filter Tabs for Leave Requests Table */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 border border-slate-300 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 border border-zinc-200/90 rounded-xl">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       <button
                         onClick={() => setLeaveStatusFilter("ALL")}
-                        className={`px-3 py-1.5 font-bold uppercase tracking-wide rounded-xs transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 font-medium rounded-full transition-all cursor-pointer ${
                           leaveStatusFilter === "ALL"
-                            ? "bg-slate-950 text-white shadow-xs"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                            ? "bg-[#111111] text-white"
+                            : "bg-[#f4f4f2] text-zinc-600 hover:bg-zinc-200/80"
                         }`}
                       >
                         All Records ({filteredLeaveRequests.length})
@@ -1584,78 +1602,78 @@ export default function EmployeesSection({
 
                       <button
                         onClick={() => setLeaveStatusFilter("APPROVED")}
-                        className={`px-3 py-1.5 font-bold uppercase tracking-wide rounded-xs transition-all cursor-pointer flex items-center gap-1 ${
+                        className={`px-3.5 py-1.5 font-medium rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
                           leaveStatusFilter === "APPROVED"
-                            ? "bg-emerald-700 text-white shadow-xs"
-                            : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
+                            ? "bg-[#111111] text-white"
+                            : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70 border border-emerald-200/70"
                         }`}
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span>Approved ({computedLeaveStats.approvedCount})</span>
                       </button>
 
                       <button
                         onClick={() => setLeaveStatusFilter("PENDING")}
-                        className={`px-3 py-1.5 font-bold uppercase tracking-wide rounded-xs transition-all cursor-pointer flex items-center gap-1 ${
+                        className={`px-3.5 py-1.5 font-medium rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
                           leaveStatusFilter === "PENDING"
-                            ? "bg-amber-600 text-white shadow-xs"
-                            : "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200"
+                            ? "bg-[#111111] text-white"
+                            : "bg-amber-50 text-amber-800 hover:bg-amber-100/70 border border-amber-200/70"
                         }`}
                       >
-                        <Clock className="w-3.5 h-3.5" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                         <span>Pending ({computedLeaveStats.pendingCount})</span>
                       </button>
 
                       <button
                         onClick={() => setLeaveStatusFilter("UNEXPECTED")}
-                        className={`px-3 py-1.5 font-bold uppercase tracking-wide rounded-xs transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 font-medium rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
                           leaveStatusFilter === "UNEXPECTED"
-                            ? "bg-rose-700 text-white shadow-xs"
-                            : "bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200"
+                            ? "bg-[#111111] text-white"
+                            : "bg-rose-50 text-rose-700 hover:bg-rose-100/70 border border-rose-200/70"
                         }`}
                       >
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                         <span>Overdue / Unexpected ({computedLeaveStats.unexpectedCount + computedLeaveStats.overdueQuotaExceededCount})</span>
                       </button>
 
                       <button
                         onClick={() => setLeaveStatusFilter("REJECTED")}
-                        className={`px-3 py-1.5 font-bold uppercase tracking-wide rounded-xs transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 font-medium rounded-full transition-all cursor-pointer ${
                           leaveStatusFilter === "REJECTED"
-                            ? "bg-slate-700 text-white shadow-xs"
-                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                            ? "bg-[#111111] text-white"
+                            : "bg-[#f4f4f2] text-zinc-600 hover:bg-zinc-200/80"
                         }`}
                       >
                         Rejected ({computedLeaveStats.rejectedCount})
                       </button>
                     </div>
 
-                    <div className="text-xs text-slate-500 font-mono">
+                    <div className="text-xs text-zinc-400">
                       Showing {displayedLeaveRequests.length} of {filteredLeaveRequests.length} records
                     </div>
                   </div>
 
                   {/* Leave Requests Table */}
                   {displayedLeaveRequests.length === 0 ? (
-                    <div className="bg-white border border-slate-300 p-16 text-center text-slate-400 font-mono text-xs shadow-xs">
-                      No leave records found matching the "{leaveStatusFilter}" filter for this employee.
+                    <div className="bg-white border border-zinc-200/90 rounded-xl p-16 text-center text-zinc-400 text-xs">
+                      No leave records found matching the &quot;{leaveStatusFilter}&quot; filter for this employee.
                     </div>
                   ) : (
-                    <div className="bg-white border border-slate-300 overflow-x-auto shadow-xs">
-                      <table className="w-full text-left text-xs text-slate-900 border-collapse">
-                        <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest font-black">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+                      <table className="w-full text-left text-xs text-zinc-800 border-collapse">
+                        <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
                           <tr>
                             <th className="p-3.5">Leave Type</th>
                             <th className="p-3.5">Duration</th>
                             <th className="p-3.5">Requested Dates</th>
                             <th className="p-3.5">Reason / Description</th>
                             <th className="p-3.5">Proof Doc</th>
-                            <th className="p-3.5">Status & Alerts</th>
+                            <th className="p-3.5">Status &amp; Alerts</th>
                             <th className="p-3.5">Applied / Date</th>
                             <th className="p-3.5">Admin Action</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 font-medium">
+                        <tbody className="divide-y divide-zinc-200/70">
                           {displayedLeaveRequests.map((req: any) => {
                             const reqId = req.id || req._id;
                             const isUnexp =
@@ -1670,42 +1688,53 @@ export default function EmployeesSection({
                             return (
                               <tr
                                 key={reqId}
-                                className={`hover:bg-slate-50 transition-colors ${
-                                  isUnexp ? "bg-rose-50/30" : isExceeded ? "bg-amber-50/20" : ""
+                                className={`hover:bg-[#f8f8f7] transition-colors ${
+                                  isUnexp ? "bg-rose-50/20" : isExceeded ? "bg-amber-50/15" : ""
                                 }`}
                               >
                                 {/* Leave Type */}
-                                <td className="p-3.5 font-bold text-slate-950">
+                                <td className="p-3.5">
                                   <span
-                                    className={`px-2 py-0.5 rounded-xs text-[10px] font-black uppercase border ${
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border shadow-2xs ${
                                       isUnexp
-                                        ? "bg-rose-100 text-rose-800 border-rose-300"
+                                        ? "bg-rose-50 text-rose-700 border-rose-200/70"
                                         : req.leaveType === "SICK"
-                                        ? "bg-blue-100 text-blue-800 border-blue-300"
+                                        ? "bg-sky-50 text-sky-700 border-sky-200/70"
                                         : req.leaveType === "CASUAL"
-                                        ? "bg-purple-100 text-purple-800 border-purple-300"
-                                        : "bg-slate-100 text-slate-800 border-slate-300"
+                                        ? "bg-purple-50 text-purple-700 border-purple-200/70"
+                                        : "bg-[#f8f8f7] text-zinc-800 border-zinc-200/90"
                                     }`}
                                   >
-                                    {isUnexp ? "UNEXPECTED LEAVE" : req.leaveType || "NORMAL"}
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full ${
+                                        isUnexp
+                                          ? "bg-rose-500"
+                                          : req.leaveType === "SICK"
+                                          ? "bg-sky-500"
+                                          : req.leaveType === "CASUAL"
+                                          ? "bg-purple-500"
+                                          : "bg-zinc-500"
+                                      }`}
+                                    />
+                                    <span>{isUnexp ? "Unexpected Leave" : req.leaveType || "Normal"}</span>
                                   </span>
                                 </td>
 
                                 {/* Duration in Working Days */}
                                 <td className="p-3.5 whitespace-nowrap">
-                                  <span className="px-2 py-0.5 bg-slate-100 border border-slate-300 font-mono font-bold text-slate-900 text-[11px] rounded-xs">
+                                  <span className="px-2.5 py-1 bg-[#f4f4f2] border border-zinc-200/80 font-semibold text-zinc-800 text-[11px] rounded-full">
                                     {durationDays} {durationDays === 1 ? "Day" : "Days"}
                                   </span>
                                 </td>
 
                                 {/* Requested Dates */}
-                                <td className="p-3.5 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                <td className="p-3.5 font-semibold text-zinc-900 whitespace-nowrap">
                                   {req.startDate} &rarr; {req.endDate}
                                 </td>
 
                                 {/* Reason */}
                                 <td className="p-3.5 max-w-xs">
-                                  <p className="text-slate-800 font-medium line-clamp-2">
+                                  <p className="text-zinc-700 line-clamp-2">
                                     {req.reason || (isUnexp ? "Unexcused absence flagged by system." : "No reason provided.")}
                                   </p>
                                 </td>
@@ -1717,13 +1746,13 @@ export default function EmployeesSection({
                                       href={req.driveUrl.trim().startsWith("http") ? req.driveUrl.trim() : `https://${req.driveUrl.trim()}`}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-xs text-[11px] font-bold transition-all"
+                                      className="inline-flex items-center gap-1 px-3 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/70 rounded-full text-[11px] font-semibold transition-all"
                                     >
                                       <ExternalLink className="w-3 h-3" />
                                       <span>View Proof</span>
                                     </a>
                                   ) : (
-                                    <span className="text-slate-400 font-mono text-[11px]">N/A</span>
+                                    <span className="text-zinc-400 text-[11px]">N/A</span>
                                   )}
                                 </td>
 
@@ -1731,37 +1760,41 @@ export default function EmployeesSection({
                                 <td className="p-3.5 whitespace-nowrap">
                                   <div className="flex flex-col gap-1 items-start">
                                     <span
-                                      className={`px-2.5 py-0.5 border text-[10px] font-extrabold uppercase rounded-xs ${
+                                      className={`inline-flex items-center gap-1.5 px-3 py-1 border text-[11px] font-semibold rounded-full ${
                                         req.status === "APPROVED"
-                                          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                                          ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
                                           : req.status === "REJECTED"
-                                          ? "bg-rose-100 text-rose-800 border-rose-300"
+                                          ? "bg-rose-50 text-rose-700 border-rose-200/70"
                                           : isUnexp
-                                          ? "bg-rose-100 text-rose-800 border-rose-300 font-black"
-                                          : "bg-amber-100 text-amber-800 border-amber-300 animate-pulse"
+                                          ? "bg-purple-50 text-purple-700 border-purple-200/70"
+                                          : "bg-amber-50 text-amber-800 border-amber-200/70"
                                       }`}
                                     >
-                                      {isUnexp ? "UNEXPECTED" : req.status}
+                                      <span
+                                        className={`w-1.5 h-1.5 rounded-full ${
+                                          req.status === "APPROVED"
+                                            ? "bg-emerald-500"
+                                            : req.status === "REJECTED"
+                                            ? "bg-rose-500"
+                                            : isUnexp
+                                            ? "bg-purple-500"
+                                            : "bg-amber-500"
+                                        }`}
+                                      />
+                                      <span>{isUnexp ? "Unexpected" : req.status}</span>
                                     </span>
 
                                     {isExceeded && (
-                                      <span className="px-1.5 py-0.2 bg-amber-100 text-amber-900 border border-amber-300 text-[9px] font-bold rounded-xs flex items-center gap-0.5">
+                                      <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-medium rounded-full flex items-center gap-1">
                                         <AlertTriangle className="w-2.5 h-2.5 text-amber-600" />
                                         <span>Quota Exceeded</span>
-                                      </span>
-                                    )}
-
-                                    {isUnexp && (
-                                      <span className="px-1.5 py-0.2 bg-rose-100 text-rose-900 border border-rose-300 text-[9px] font-bold rounded-xs flex items-center gap-0.5">
-                                        <AlertCircle className="w-2.5 h-2.5 text-rose-600" />
-                                        <span>Unexcused</span>
                                       </span>
                                     )}
                                   </div>
                                 </td>
 
                                 {/* Applied On */}
-                                <td className="p-3.5 font-mono text-slate-500 text-[11px] whitespace-nowrap">
+                                <td className="p-3.5 text-zinc-500 text-[11px] whitespace-nowrap">
                                   {req.appliedAt
                                     ? new Date(req.appliedAt).toLocaleDateString()
                                     : req.createdAt
@@ -1776,7 +1809,7 @@ export default function EmployeesSection({
                                       <button
                                         onClick={() => handleUpdateLeaveStatus(reqId, "APPROVED")}
                                         disabled={isLoading}
-                                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xs text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                        className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white rounded-full text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                       >
                                         <Check className="w-3 h-3" />
                                         <span>Approve</span>
@@ -1784,7 +1817,7 @@ export default function EmployeesSection({
                                       <button
                                         onClick={() => handleUpdateLeaveStatus(reqId, "REJECTED")}
                                         disabled={isLoading}
-                                        className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-xs text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                        className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 rounded-full text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                       >
                                         <X className="w-3 h-3" />
                                         <span>Reject</span>
@@ -1795,7 +1828,7 @@ export default function EmployeesSection({
                                       <button
                                         onClick={() => handleUpdateLeaveStatus(reqId, "APPROVED")}
                                         disabled={isLoading}
-                                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xs text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 shadow-2xs"
+                                        className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white rounded-full text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                         title="Approve this unexpected absence as an excused leave"
                                       >
                                         <Check className="w-3 h-3" />
@@ -1804,7 +1837,7 @@ export default function EmployeesSection({
                                       <button
                                         onClick={() => handleUpdateLeaveStatus(reqId, "REJECTED")}
                                         disabled={isLoading}
-                                        className="px-2.5 py-1 bg-slate-700 hover:bg-slate-800 text-white rounded-xs text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                        className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 rounded-full text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                         title="Keep as unexcused / penalize"
                                       >
                                         <X className="w-3 h-3" />
@@ -1813,15 +1846,12 @@ export default function EmployeesSection({
                                     </div>
                                   ) : (
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-slate-400 font-mono text-[11px] mr-1">
-                                        {req.status}
-                                      </span>
                                       <button
                                         onClick={() => handleUpdateLeaveStatus(reqId, req.status === "APPROVED" ? "REJECTED" : "APPROVED")}
                                         disabled={isLoading}
-                                        className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xs text-[9px] font-bold uppercase transition-all cursor-pointer disabled:opacity-50"
+                                        className="px-3 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 border border-zinc-200/80 rounded-full text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
                                       >
-                                        Switch
+                                        Switch Status
                                       </button>
                                     </div>
                                   )}
@@ -1839,52 +1869,48 @@ export default function EmployeesSection({
               {/* TAB: GIT COMMITS & PRS */}
               {activeTab === "commits" && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-indigo-50 p-4 border border-indigo-200">
-                    <div className="text-xs font-extrabold text-indigo-950 flex items-center gap-2 uppercase tracking-wider">
-                      <FolderGit2 className="w-4 h-4 text-indigo-700" />
-                      <span>GIT COMMIT SHAS & PULL REQUEST LOGS</span>
+                  <div className="flex items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl">
+                    <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                      <FolderGit2 className="w-4 h-4 text-zinc-600" />
+                      <span>Git Commit SHAs &amp; Pull Request Logs</span>
                     </div>
-                    <div className="text-xs text-indigo-800 font-mono font-bold">
+                    <div className="text-xs text-zinc-500 font-medium">
                       {filteredCommitLogs.length} Total Commits
                     </div>
                   </div>
 
                   {filteredCommitLogs.length === 0 ? (
-                    <div className="bg-white border border-slate-300 py-16 text-center text-slate-400 font-mono text-xs shadow-xs">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl py-16 text-center text-zinc-400 text-xs">
                       No git commits or PR logs submitted for the selected time range.
                     </div>
                   ) : (
-                    <div className="bg-white border border-slate-300 shadow-xs overflow-x-auto">
-                      <table className="w-full text-left text-xs font-sans">
-                        <thead className="bg-slate-100 text-slate-700 font-black uppercase text-[10px] tracking-wider border-b border-slate-300">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
                           <tr>
                             <th className="p-3.5">Repository / Project</th>
                             <th className="p-3.5">Task</th>
                             <th className="p-3.5">Commit SHA / Link</th>
                             <th className="p-3.5">Commit Message / Work Summary</th>
-                            <th className="p-3.5">Date & Time</th>
+                            <th className="p-3.5">Date &amp; Time</th>
                             <th className="p-3.5">Verification</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 font-medium text-slate-700">
+                        <tbody className="divide-y divide-zinc-200/70 text-zinc-700">
                           {filteredCommitLogs.map((cmt) => (
-                            <tr key={cmt.id || cmt._id} className="hover:bg-slate-50">
+                            <tr key={cmt.id || cmt._id} className="hover:bg-[#f8f8f7]">
                               <td className="p-3.5">
-                                <div className="font-extrabold text-slate-900">{cmt.repository}</div>
-                                <div className="text-[10px] text-slate-500 font-mono">{cmt.projectName || "--"}</div>
-                                {cmt.taskName && (
-                                  <div className="mt-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 inline-block">
-                                    Task: {cmt.taskName}
-                                  </div>
-                                )}
+                                <div className="font-semibold text-zinc-900">{cmt.repository}</div>
+                                <div className="text-[11px] text-zinc-400">{cmt.projectName || "--"}</div>
                               </td>
-                              <td className="p-3.5 text-slate-800 font-bold">
+                              <td className="p-3.5">
                                 {cmt.taskName ? (
-                                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded text-[11px] font-bold">
-                                    {cmt.taskName}
+                                  <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-3 py-1 rounded-full text-[11px] font-semibold">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    <span>{cmt.taskName}</span>
                                   </span>
                                 ) : (
-                                  <span className="text-slate-400 text-xs font-normal">--</span>
+                                  <span className="text-zinc-400 text-xs">--</span>
                                 )}
                               </td>
                               <td className="p-3.5">
@@ -1893,27 +1919,28 @@ export default function EmployeesSection({
                                     href={cmt.commitUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 font-mono font-bold text-indigo-700 hover:underline bg-indigo-50 px-2 py-1 border border-indigo-200 rounded-xs text-[11px]"
+                                    className="inline-flex items-center gap-1 font-mono font-semibold text-[#0090ff] hover:underline bg-sky-50 px-3 py-1 border border-sky-200/70 rounded-full text-[11px]"
                                   >
                                     <span>{cmt.commitSha ? cmt.commitSha.substring(0, 7) : "View Commit"}</span>
                                     <ExternalLink className="w-3 h-3" />
                                   </a>
                                 ) : (
-                                  <span className="font-mono text-slate-800 bg-slate-100 px-2 py-1 border border-slate-200 rounded-xs font-bold">
+                                  <span className="font-mono text-zinc-800 bg-[#f4f4f2] px-3 py-1 border border-zinc-200/80 rounded-full font-semibold">
                                     {cmt.commitSha || "--"}
                                   </span>
                                 )}
                               </td>
                               <td className="p-3.5">
-                                <p className="text-slate-800 font-medium line-clamp-2 max-w-md">{cmt.commitMessage || "No commit message."}</p>
+                                <p className="text-zinc-800 line-clamp-2 max-w-md">{cmt.commitMessage || "No commit message."}</p>
                               </td>
-                              <td className="p-3.5 font-mono text-slate-600">
+                              <td className="p-3.5 text-zinc-600">
                                 <div>{cmt.workDate}</div>
-                                <div className="text-[10px] text-slate-400">{cmt.commitTime || "--"}</div>
+                                <div className="text-[10px] text-zinc-400">{cmt.commitTime || "--"}</div>
                               </td>
                               <td className="p-3.5">
-                                <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px] uppercase">
-                                  {cmt.verificationStatus || "Verified"}
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold text-[11px]">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                  <span>{cmt.verificationStatus || "Verified"}</span>
                                 </span>
                               </td>
                             </tr>
@@ -1928,24 +1955,24 @@ export default function EmployeesSection({
               {/* TAB: DIVIDED SUB-TASKS */}
               {activeTab === "tasks" && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-emerald-50 p-4 border border-emerald-200">
-                    <div className="text-xs font-extrabold text-emerald-950 flex items-center gap-2 uppercase tracking-wider">
-                      <CheckSquare className="w-4 h-4 text-emerald-700" />
-                      <span>SUB-TASKS DIVIDED & LOGGED BY EMPLOYEE</span>
+                  <div className="flex items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl">
+                    <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                      <CheckSquare className="w-4 h-4 text-zinc-600" />
+                      <span>Sub-Tasks Divided &amp; Logged by Employee</span>
                     </div>
-                    <div className="text-xs text-emerald-800 font-mono font-bold">
+                    <div className="text-xs text-zinc-500 font-medium">
                       {filteredTasks.length} Total Sub-Tasks
                     </div>
                   </div>
 
                   {filteredTasks.length === 0 ? (
-                    <div className="bg-white border border-slate-300 py-16 text-center text-slate-400 font-mono text-xs shadow-xs">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl py-16 text-center text-zinc-400 text-xs">
                       No divided sub-tasks found for this employee within the selected time range.
                     </div>
                   ) : (
-                    <div className="bg-white border border-slate-300 shadow-xs overflow-x-auto">
-                      <table className="w-full text-left text-xs font-sans">
-                        <thead className="bg-slate-100 text-slate-700 font-black uppercase text-[10px] tracking-wider border-b border-slate-300">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
                           <tr>
                             <th className="p-3.5">Sub-Task Title</th>
                             <th className="p-3.5">Assigned Project</th>
@@ -1955,47 +1982,58 @@ export default function EmployeesSection({
                             <th className="p-3.5">Due Date</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 font-medium text-slate-700">
+                        <tbody className="divide-y divide-zinc-200/70 text-zinc-700">
                           {filteredTasks.map((st) => (
-                            <tr key={st.id || st._id} className="hover:bg-slate-50">
-                              <td className="p-3.5 font-bold text-slate-950">
+                            <tr key={st.id || st._id} className="hover:bg-[#f8f8f7]">
+                              <td className="p-3.5 font-semibold text-zinc-900">
                                 {st.title}
                               </td>
-                              <td className="p-3.5 text-indigo-700 font-bold">
+                              <td className="p-3.5 text-zinc-800 font-medium">
                                 {st.projectName || "General Project"}
                               </td>
-                              <td className="p-3.5 text-slate-600">
+                              <td className="p-3.5 text-zinc-600">
                                 {st.mainTaskTitle ? (
-                                  <span className="px-2 py-0.5 bg-slate-100 border border-slate-300 font-bold text-[10px] rounded">
+                                  <span className="px-3 py-1 bg-[#f8f8f7] border border-zinc-200/90 font-medium text-[11px] rounded-full">
                                     {st.mainTaskTitle}
                                   </span>
                                 ) : (
-                                  <span className="text-slate-400 text-[10px] italic">General Sub-task</span>
+                                  <span className="text-zinc-400 text-[11px]">General Sub-task</span>
                                 )}
                               </td>
                               <td className="p-3.5">
-                                <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded ${
+                                <span className={`px-3 py-1 text-[11px] font-semibold rounded-full border ${
                                   st.priority === "High"
-                                    ? "bg-rose-100 text-rose-800"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200/70"
                                     : st.priority === "Medium"
-                                    ? "bg-amber-100 text-amber-800"
-                                    : "bg-slate-100 text-slate-700"
+                                    ? "bg-amber-50 text-amber-800 border-amber-200/70"
+                                    : "bg-[#f4f4f2] text-zinc-700 border-zinc-200/80"
                                 }`}>
                                   {st.priority || "Medium"}
                                 </span>
                               </td>
                               <td className="p-3.5">
-                                <span className={`px-2.5 py-1 text-[10px] font-extrabold uppercase rounded ${
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-full border ${
                                   st.status === "Done"
-                                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                                    : st.status === "In Progress"
-                                    ? "bg-amber-100 text-amber-800 border border-amber-300"
-                                    : "bg-slate-100 text-slate-700 border border-slate-300"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                                    : st.status === "Doing" || st.status === "In Progress"
+                                    ? "bg-purple-50 text-purple-700 border-purple-200/70"
+                                    : st.status === "Blocked"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200/70"
+                                    : "bg-amber-50 text-amber-800 border-amber-200/70"
                                 }`}>
-                                  {st.status || "To Do"}
+                                  <span className={`w-1.5 h-1.5 rounded-full ${
+                                    st.status === "Done"
+                                      ? "bg-emerald-500"
+                                      : st.status === "Doing" || st.status === "In Progress"
+                                      ? "bg-purple-500"
+                                      : st.status === "Blocked"
+                                      ? "bg-rose-500"
+                                      : "bg-amber-500"
+                                  }`} />
+                                  <span>{st.status || "To Do"}</span>
                                 </span>
                               </td>
-                              <td className="p-3.5 font-mono text-slate-600">
+                              <td className="p-3.5 text-zinc-500">
                                 {st.dueDate || "No Due Date"}
                               </td>
                             </tr>
@@ -2010,24 +2048,24 @@ export default function EmployeesSection({
               {/* TAB 2: ATTENDANCE HISTORY */}
               {activeTab === "attendance" && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-slate-100 p-4 border border-slate-300">
-                    <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2 uppercase tracking-wider">
-                      <Clock className="w-4 h-4 text-emerald-600" />
-                      <span>ATTENDANCE LOGS & WORK HOURS REPORT</span>
+                  <div className="flex items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl">
+                    <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-zinc-600" />
+                      <span>Attendance Logs &amp; Work Hours Report</span>
                     </div>
-                    <div className="text-xs text-slate-600 font-mono">
-                      Schedule: <span className="font-bold text-slate-950">10:00 - 17:00 (Asia/Colombo)</span>
+                    <div className="text-xs text-zinc-500">
+                      Schedule: <span className="font-semibold text-zinc-900">10:00 - 17:00 (Asia/Colombo)</span>
                     </div>
                   </div>
 
                   {filteredAttendanceLogs.length === 0 ? (
-                    <div className="bg-white border border-slate-300 p-16 text-center text-slate-400 font-mono text-xs">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl p-16 text-center text-zinc-400 text-xs">
                       No attendance history recorded for the selected time range.
                     </div>
                   ) : (
-                    <div className="bg-white border border-slate-300 overflow-x-auto shadow-xs">
-                      <table className="w-full text-left text-xs text-slate-900 border-collapse">
-                        <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+                      <table className="w-full text-left text-xs text-zinc-800 border-collapse">
+                        <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
                           <tr>
                             <th className="p-4">Work Date</th>
                             <th className="p-4">Check-In</th>
@@ -2038,41 +2076,41 @@ export default function EmployeesSection({
                             <th className="p-4">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 font-medium">
+                        <tbody className="divide-y divide-zinc-200/70">
                           {filteredAttendanceLogs.map((rec) => {
                             const { netStr } = calculateNetHoursAndMinutes(rec);
                             const breakCount = rec.breaks ? rec.breaks.length : 0;
                             return (
-                              <tr key={rec.id || rec._id} className="hover:bg-slate-50 transition-colors">
-                                <td className="p-4 font-bold font-mono text-slate-950 flex items-center gap-2">
-                                  <Calendar className="w-4 h-4 text-slate-400" />
+                              <tr key={rec.id || rec._id} className="hover:bg-[#f8f8f7] transition-colors">
+                                <td className="p-4 font-semibold text-zinc-900 flex items-center gap-2">
+                                  <Calendar className="w-4 h-4 text-zinc-400" />
                                   <span>{rec.workDate}</span>
                                 </td>
 
-                                <td className="p-4 font-mono text-slate-800">
+                                <td className="p-4 text-zinc-700">
                                   {formatTime(rec.checkInTime)}
                                 </td>
 
-                                <td className="p-4 font-mono text-slate-800">
+                                <td className="p-4 text-zinc-700">
                                   {formatTime(rec.checkOutTime)}
                                 </td>
 
-                                <td className="p-4 font-mono text-slate-600">
+                                <td className="p-4 text-zinc-600">
                                   {breakCount > 0 ? (
-                                    <span className="flex items-center gap-1.5 text-slate-800">
+                                    <span className="flex items-center gap-1.5 text-zinc-800">
                                       <Coffee className="w-3.5 h-3.5 text-amber-600" />
                                       <span>{breakCount} session(s)</span>
                                     </span>
                                   ) : (
-                                    <span className="text-slate-400">None</span>
+                                    <span className="text-zinc-400">None</span>
                                   )}
                                 </td>
 
-                                <td className="p-4 font-mono font-extrabold text-emerald-700">
+                                <td className="p-4 font-semibold text-emerald-700">
                                   {netStr}
                                 </td>
 
-                                <td className="p-4 font-mono text-indigo-700 font-bold">
+                                <td className="p-4 text-zinc-700 font-medium">
                                   {rec.approvedSelfStudyMinutes ? `${rec.approvedSelfStudyMinutes} mins` : "0 mins"}
                                 </td>
 
@@ -2092,74 +2130,75 @@ export default function EmployeesSection({
               {/* TAB 3: ASSIGNED PROJECTS */}
               {activeTab === "projects" && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-slate-100 p-4 border border-slate-300">
-                    <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2 uppercase tracking-wider">
-                      <FolderGit2 className="w-4 h-4 text-purple-600" />
-                      <span>ASSIGNED ONGOING PROJECTS & MILESTONES</span>
+                  <div className="flex items-center justify-between bg-[#f8f8f7] p-4 border border-zinc-200/90 rounded-xl">
+                    <div className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                      <FolderGit2 className="w-4 h-4 text-zinc-600" />
+                      <span>Assigned Ongoing Projects &amp; Milestones</span>
                     </div>
-                    <div className="text-xs text-slate-600 font-mono">
-                      Total Projects: <span className="font-bold text-slate-950">{assignedProjects.length}</span>
+                    <div className="text-xs text-zinc-500">
+                      Total Projects: <span className="font-semibold text-zinc-900">{assignedProjects.length}</span>
                     </div>
                   </div>
 
                   {assignedProjects.length === 0 ? (
-                    <div className="bg-white border border-slate-300 p-16 text-center text-slate-400 font-mono text-xs">
+                    <div className="bg-white border border-zinc-200/90 rounded-xl p-16 text-center text-zinc-400 text-xs">
                       No ongoing projects assigned to this employee. You can assign projects in the Ongoing Projects section.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {assignedProjects.map((proj) => (
-                        <div key={proj.id || proj._id} className="bg-white border border-slate-300 p-6 shadow-xs space-y-4">
+                        <div key={proj.id || proj._id} className="bg-white border border-zinc-200/90 rounded-xl p-5 space-y-4">
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h4 className="font-black text-base text-slate-950 uppercase tracking-tight">
+                              <h4 className="font-semibold text-base text-zinc-900">
                                 {proj.title}
                               </h4>
-                              <div className="text-xs text-slate-500 font-bold mt-0.5">
-                                Role: <span className="text-slate-900">{proj.myRole || "Developer"}</span>
+                              <div className="text-xs text-zinc-500 mt-0.5">
+                                Role: <span className="text-zinc-900 font-medium">{proj.myRole || "Developer"}</span>
                               </div>
                             </div>
-                            <span className="px-3 py-1 bg-purple-100 text-purple-800 font-extrabold text-xs uppercase border border-purple-200">
-                              {proj.status}
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-semibold text-xs border border-purple-200/70">
+                              <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                              <span>{proj.status}</span>
                             </span>
                           </div>
 
-                          <p className="text-xs text-slate-600 leading-relaxed">
+                          <p className="text-xs text-zinc-500 leading-relaxed">
                             {proj.description || "No project overview specified."}
                           </p>
 
                           {/* Progress bar */}
-                          <div className="space-y-1.5 pt-2">
-                            <div className="flex items-center justify-between text-xs font-bold">
-                              <span className="text-slate-500 uppercase text-[10px]">Progress Status</span>
-                              <span className="text-slate-950 font-mono">{proj.progress}%</span>
+                          <div className="space-y-1.5 pt-1">
+                            <div className="flex items-center justify-between text-xs font-medium">
+                              <span className="text-zinc-400 text-[11px]">Progress Status</span>
+                              <span className="text-zinc-900 font-semibold">{proj.progress}%</span>
                             </div>
-                            <div className="w-full bg-slate-200 h-2.5 overflow-hidden">
-                              <div className="bg-purple-600 h-2.5 transition-all" style={{ width: `${proj.progress}%` }} />
+                            <div className="w-full bg-zinc-200/80 h-2 rounded-full overflow-hidden">
+                              <div className="bg-[#111111] h-2 rounded-full transition-all" style={{ width: `${proj.progress}%` }} />
                             </div>
                           </div>
 
                           {/* Milestones & Repo */}
-                          <div className="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3 text-xs">
+                          <div className="pt-3 border-t border-zinc-100 grid grid-cols-2 gap-3 text-xs">
                             <div>
-                              <div className="text-slate-400 font-bold uppercase text-[9px]">Next Milestone</div>
-                              <div className="font-extrabold text-slate-800 truncate">{proj.nextMilestone || "N/A"}</div>
+                              <div className="text-zinc-400 text-[10px]">Next Milestone</div>
+                              <div className="font-semibold text-zinc-800 truncate">{proj.nextMilestone || "N/A"}</div>
                             </div>
                             <div>
-                              <div className="text-slate-400 font-bold uppercase text-[9px]">Milestone Date</div>
-                              <div className="font-mono font-bold text-slate-800">{proj.milestoneDate || "TBD"}</div>
+                              <div className="text-zinc-400 text-[10px]">Milestone Date</div>
+                              <div className="font-semibold text-zinc-800">{proj.milestoneDate || "TBD"}</div>
                             </div>
                           </div>
 
                           {proj.githubRepo && (
-                            <div className="pt-2">
+                            <div className="pt-1">
                               <a
                                 href={proj.githubRepo}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-xs font-mono font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5"
+                                className="text-xs font-medium text-[#0090ff] hover:underline flex items-center gap-1.5"
                               >
-                                <ExternalLink className="w-4 h-4" />
+                                <ExternalLink className="w-3.5 h-3.5" />
                                 <span className="truncate">{proj.githubRepo}</span>
                               </a>
                             </div>
@@ -2174,75 +2213,73 @@ export default function EmployeesSection({
               {/* TAB 4: PERSONAL & INSTITUTE */}
               {activeTab === "personal" && (
                 <div className="space-y-4">
-                  <div className="bg-white border border-slate-300 p-8 space-y-6 shadow-xs">
-                    <div className="border-b border-slate-200 pb-4">
-                      <h3 className="font-black text-sm uppercase tracking-wider text-slate-950 flex items-center gap-2">
-                        <Shield className="w-4 h-4 text-emerald-600" />
-                        <span>Institutional & Personal Credentials</span>
+                  <div className="bg-white border border-zinc-200/90 rounded-xl p-6 sm:p-8 space-y-6">
+                    <div className="border-b border-zinc-200/80 pb-4">
+                      <h3 className="font-semibold text-sm text-zinc-900 flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-zinc-600" />
+                        <span>Institutional &amp; Personal Credentials</span>
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div className="p-4 bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                          <Mail className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1">
+                        <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                          <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                           <span>Kaishi Employee Email</span>
                         </div>
-                        <div className="font-extrabold text-slate-950 break-all font-mono text-sm">
+                        <div className="font-semibold text-zinc-900 break-all text-sm">
                           {selectedEmployee.email}
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                          <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div className="p-4 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1">
+                        <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                          <UserCheck className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                           <span>Age</span>
                         </div>
-                        <div className="font-extrabold text-slate-950 text-sm">
+                        <div className="font-semibold text-zinc-900 text-sm">
                           {selectedEmployee.age} years old
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                          <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                      <div className="p-4 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1">
+                        <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                          <Building2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                           <span>Institute / University</span>
                         </div>
-                        <div className="font-extrabold text-slate-950 text-sm">
+                        <div className="font-semibold text-zinc-900 text-sm">
                           {selectedEmployee.institute}
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                          <Mail className="w-4 h-4 text-purple-600 shrink-0" />
+                      <div className="p-4 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1">
+                        <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                          <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                           <span>Institutional Email</span>
                         </div>
-                        <div className="font-extrabold text-slate-950 break-all font-mono text-sm">
+                        <div className="font-semibold text-zinc-900 break-all text-sm">
                           {selectedEmployee.instituteEmail}
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                          <Briefcase className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div className="p-4 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1">
+                        <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                          <Briefcase className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                           <span>Position</span>
                         </div>
-                        <div className="font-extrabold text-slate-950 text-sm">
+                        <div className="font-semibold text-zinc-900 text-sm">
                           {selectedEmployee.position}
                         </div>
                       </div>
-
-
                     </div>
 
                     {/* Address */}
-                    <div className="p-5 bg-slate-50 border border-slate-200 space-y-2">
-                      <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase text-[10px]">
-                        <MapPin className="w-4 h-4 text-rose-600 shrink-0" />
+                    <div className="p-5 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
+                        <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                         <span>Residential Address</span>
                       </div>
-                      <div className="font-bold text-slate-900 text-xs sm:text-sm leading-relaxed">
+                      <div className="font-medium text-zinc-900 text-xs sm:text-sm leading-relaxed">
                         {selectedEmployee.address || "No residential address provided"}
                       </div>
                     </div>
@@ -2259,30 +2296,54 @@ export default function EmployeesSection({
 
   // DEFAULT VIEW: EMPLOYEE DIRECTORY & MANAGEMENT TABLE
   return (
-    <div className="space-y-6">
-      {/* Header and Add Button */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-slate-950">
-            Employee Directory & Management
-          </h2>
-          <p className="text-xs text-slate-500 font-medium">
-            Manage company employees, positions, institutional affiliations, view attendance logs, and track assigned projects.
-          </p>
+    <div className="space-y-5">
+      {/* Sub-header tabs & action bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/80 pb-2.5">
+        <div className="flex items-center gap-6">
+          <button
+            onClick={() => setCategoryFilter("ALL")}
+            className={`text-xs transition-all cursor-pointer pb-2.5 -mb-3 ${
+              categoryFilter === "ALL"
+                ? "border-b-2 border-zinc-900 font-semibold text-zinc-900"
+                : "text-zinc-400 hover:text-zinc-700 font-medium"
+            }`}
+          >
+            Summary ({employees.length})
+          </button>
+          <button
+            onClick={() => setCategoryFilter("DEVELOPMENT")}
+            className={`text-xs transition-all cursor-pointer pb-2.5 -mb-3 ${
+              categoryFilter === "DEVELOPMENT"
+                ? "border-b-2 border-zinc-900 font-semibold text-zinc-900"
+                : "text-zinc-400 hover:text-zinc-700 font-medium"
+            }`}
+          >
+            Development ({employees.filter((e) => e.category !== "NON_DEVELOPMENT").length})
+          </button>
+          <button
+            onClick={() => setCategoryFilter("NON_DEVELOPMENT")}
+            className={`text-xs transition-all cursor-pointer pb-2.5 -mb-3 ${
+              categoryFilter === "NON_DEVELOPMENT"
+                ? "border-b-2 border-zinc-900 font-semibold text-zinc-900"
+                : "text-zinc-400 hover:text-zinc-700 font-medium"
+            }`}
+          >
+            Non-Development ({employees.filter((e) => e.category === "NON_DEVELOPMENT").length})
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-stretch sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => {
               setInitialModalEmployees(tableSelectedEmployees);
               setIsBroadcastModalOpen(true);
             }}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 flex items-center gap-2 cursor-pointer shadow-md transition-all flex-1 sm:flex-initial justify-center"
+            className="bg-[#0090ff] hover:bg-[#007ce0] text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Mail className="w-4 h-4 text-emerald-200" />
-            <span>Send Custom / Broadcast Mail</span>
+            <Mail className="w-3.5 h-3.5" />
+            <span>Broadcast Mail</span>
             {tableSelectedEmployees.length > 0 && (
-              <span className="bg-white text-emerald-900 text-[10px] font-black px-1.5 py-0.5 rounded-xs ml-0.5">
+              <span className="bg-white text-[#0090ff] text-[10px] font-semibold px-1.5 py-0.2 rounded-full ml-0.5">
                 {tableSelectedEmployees.length}
               </span>
             )}
@@ -2290,74 +2351,66 @@ export default function EmployeesSection({
 
           <button
             onClick={openAddModal}
-            className="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider px-5 py-2.5 flex items-center gap-2 cursor-pointer shadow-md transition-all flex-1 sm:flex-initial justify-center"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <UserPlus className="w-4 h-4 text-emerald-400" />
+            <UserPlus className="w-3.5 h-3.5" />
             <span>Add New Employee</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 border border-slate-300 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by name, email, position, institute..."
-              className="w-full pl-9 pr-4 py-2 border border-slate-300 text-xs bg-slate-50 focus:border-slate-950 outline-none font-medium"
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
-            <button
-              onClick={() => setCategoryFilter("ALL")}
-              className={`px-3 py-1.5 text-[11px] font-bold uppercase transition-all cursor-pointer ${
-                categoryFilter === "ALL"
-                  ? "bg-slate-950 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-300"
-              }`}
-            >
-              All Track ({employees.length})
-            </button>
-            <button
-              onClick={() => setCategoryFilter("DEVELOPMENT")}
-              className={`px-3 py-1.5 text-[11px] font-bold uppercase transition-all cursor-pointer ${
-                categoryFilter === "DEVELOPMENT"
-                  ? "bg-emerald-700 text-white shadow-xs"
-                  : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
-              }`}
-            >
-              Development ({employees.filter((e) => e.category !== "NON_DEVELOPMENT").length})
-            </button>
-            <button
-              onClick={() => setCategoryFilter("NON_DEVELOPMENT")}
-              className={`px-3 py-1.5 text-[11px] font-bold uppercase transition-all cursor-pointer ${
-                categoryFilter === "NON_DEVELOPMENT"
-                  ? "bg-purple-700 text-white shadow-xs"
-                  : "bg-purple-50 text-purple-800 hover:bg-purple-100 border border-purple-200"
-              }`}
-            >
-              Non-Development ({employees.filter((e) => e.category === "NON_DEVELOPMENT").length})
-            </button>
-          </div>
+      <div className="bg-[#f8f8f7] p-3.5 border border-zinc-200/80 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by name, email, position, institute..."
+            className="w-full pl-8 pr-4 py-2 border border-zinc-200 rounded-lg text-xs bg-white focus:border-zinc-900 outline-none"
+          />
         </div>
 
-        <div className="text-xs text-slate-500 font-mono font-bold self-end sm:self-center">
-          SHOWING:{" "}
-          <span className="text-slate-950 font-black">{filteredEmployees.length}</span>
+        <div className="flex items-center gap-3 self-end sm:self-center flex-wrap">
+          {tableSelectedEmployees.length > 0 && (
+            <div className="flex items-center gap-2 bg-white border border-zinc-200/90 px-3 py-1 rounded-full shadow-2xs">
+              <span className="text-xs font-semibold text-zinc-900">
+                {tableSelectedEmployees.length} selected
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setInitialModalEmployees(tableSelectedEmployees);
+                  setIsBroadcastModalOpen(true);
+                }}
+                className="px-3 py-1 bg-[#0090ff] hover:bg-[#007ce0] text-white text-[11px] font-medium rounded-full flex items-center gap-1 cursor-pointer transition-all"
+              >
+                <Mail className="w-3 h-3" />
+                <span>Send Mail</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTableSelectedEmployees([])}
+                className="text-[11px] text-zinc-400 hover:text-zinc-900 font-medium cursor-pointer px-1"
+                title="Clear Selection"
+              >
+                Clear
+              </button>
+            </div>
+          )}
+          <div className="text-xs text-zinc-400">
+            Showing <span className="text-zinc-900 font-semibold">{filteredEmployees.length}</span> team members
+          </div>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-slate-300 shadow-sm overflow-x-auto">
-        <table className="w-full min-w-[900px] text-left text-xs text-slate-900 border-collapse">
-          <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
+      <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+        <table className="w-full min-w-[880px] text-left text-xs text-zinc-800 border-collapse">
+          <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
             <tr>
-              <th className="p-4 w-10 text-center">
+              <th className="py-3 px-4 w-10 text-center">
                 <input
                   type="checkbox"
                   title="Select All Filtered"
@@ -2379,20 +2432,20 @@ export default function EmployeesSection({
                       );
                     }
                   }}
-                  className="h-4 w-4 text-emerald-600 rounded-xs border-slate-300 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                  className="h-3.5 w-3.5 accent-zinc-900 rounded border-zinc-300 cursor-pointer"
                 />
               </th>
-              <th className="p-4 whitespace-nowrap">Employee Name</th>
-              <th className="p-4 whitespace-nowrap">Contact & Institute</th>
-              <th className="p-4 whitespace-nowrap">Position & Track</th>
-              <th className="p-4 whitespace-nowrap">Age / Location</th>
-              <th className="p-4 text-right whitespace-nowrap">Actions</th>
+              <th className="py-3 px-4 whitespace-nowrap">Employee Name</th>
+              <th className="py-3 px-4 whitespace-nowrap">Contact &amp; Institute</th>
+              <th className="py-3 px-4 whitespace-nowrap">Position &amp; Track</th>
+              <th className="py-3 px-4 whitespace-nowrap">Age / Location</th>
+              <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-zinc-200/70">
             {filteredEmployees.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-400 font-mono">
+                <td colSpan={6} className="p-10 text-center text-zinc-400">
                   No employees found matching your search or category filter.
                 </td>
               </tr>
@@ -2409,11 +2462,11 @@ export default function EmployeesSection({
                         handleOpenEmployeeDashboard(emp);
                       }
                     }}
-                    className={`hover:bg-slate-100/90 cursor-pointer transition-colors font-medium group ${
-                      isChecked ? "bg-emerald-50/60" : ""
+                    className={`hover:bg-[#f8f8f7]/80 cursor-pointer transition-colors group ${
+                      isChecked ? "bg-emerald-50/40" : ""
                     }`}
                   >
-                    <td className="p-4 w-10 text-center" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-3.5 px-4 w-10 text-center" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -2427,66 +2480,63 @@ export default function EmployeesSection({
                             );
                           }
                         }}
-                        className="h-4 w-4 text-emerald-600 rounded-xs border-slate-300 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                        className="h-3.5 w-3.5 accent-zinc-900 rounded border-zinc-300 cursor-pointer"
                       />
                     </td>
 
-                    <td className="p-4">
-                      <div className="font-extrabold text-slate-950 text-sm group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                        <span>{emp.name}</span>
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold text-zinc-900 text-[13px] group-hover:underline transition-colors">
+                        {emp.name}
                       </div>
-                      <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                        <Mail className="w-3 h-3 text-slate-400" />
-                        <span>{emp.email}</span>
-                      </div>
-                    </td>
-
-                    <td className="p-4">
-                      <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                        <span>{emp.institute}</span>
-                      </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        Inst. Mail: <span className="font-mono text-slate-700">{emp.instituteEmail}</span>
+                      <div className="text-[11px] text-zinc-400 mt-0.5">
+                        {emp.email}
                       </div>
                     </td>
 
-                    <td className="p-4">
-                      <div className="flex items-center gap-1 font-extrabold text-slate-900">
-                        <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{emp.position}</span>
+                    <td className="py-3.5 px-4">
+                      <div className="font-medium text-zinc-900 text-[13px]">
+                        {emp.institute || "-"}
                       </div>
-                      <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                      <div className="text-[11px] text-zinc-400 mt-0.5">
+                        {emp.instituteEmail || "Institute"}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="font-medium text-zinc-900 text-[13px]">
+                        {emp.position}
+                      </div>
+                      <div className="mt-1">
                         {emp.category === "NON_DEVELOPMENT" ? (
-                          <span className="px-2 py-0.5 bg-purple-100 border border-purple-300 font-extrabold uppercase text-[9px] text-purple-900">
-                            Non-Dev Track
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white border border-zinc-200/90 rounded-full font-semibold text-[10px] text-zinc-800 shadow-2xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-purple-500 ring-3 ring-purple-500/15" />
+                            <span>Non-Dev Track</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 bg-emerald-100 border border-emerald-300 font-extrabold uppercase text-[9px] text-emerald-900">
-                            Dev Track
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white border border-zinc-200/90 rounded-full font-semibold text-[10px] text-zinc-800 shadow-2xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 ring-3 ring-emerald-500/15" />
+                            <span>Dev Track</span>
                           </span>
                         )}
                       </div>
                     </td>
 
-                    <td className="p-4">
-                      <div className="text-slate-800 font-bold">Age: {emp.age} yrs</div>
-                      <div className="text-[11px] text-slate-500 truncate max-w-[160px] flex items-center gap-1 mt-0.5" title={emp.address}>
-                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span className="truncate">{emp.address}</span>
+                    <td className="py-3.5 px-4">
+                      <div className="text-zinc-900 font-medium text-[13px]">{emp.age} yrs</div>
+                      <div className="text-[11px] text-zinc-400 truncate max-w-[160px] mt-0.5" title={emp.address}>
+                        {emp.address}
                       </div>
                     </td>
 
-                    <td className="p-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1.5">
-                        {/* Direct Send Custom Email Button */}
                         <button
                           onClick={() => {
                             setInitialModalEmployees([emp]);
                             setIsBroadcastModalOpen(true);
                           }}
                           title="Send Custom Email to Employee"
-                          className="p-1.5 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 transition-all cursor-pointer shrink-0"
+                          className="p-1.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 border border-zinc-200/80 rounded-full transition-all cursor-pointer shrink-0"
                         >
                           <Mail className="w-3.5 h-3.5" />
                         </button>
@@ -2502,26 +2552,24 @@ export default function EmployeesSection({
                             <button
                               onClick={() => handleOpenEmployeeDashboard(emp)}
                               title="View Employee Dashboard Preview"
-                              className="px-2.5 py-1.5 bg-slate-950 hover:bg-emerald-600 text-white border border-slate-950 hover:border-emerald-600 font-bold text-[10px] uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1"
+                              className="px-3.5 py-1 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-[11px] rounded-full transition-all cursor-pointer flex items-center gap-1"
                             >
-                              <Eye className="w-3.5 h-3.5" />
                               <span>Dashboard</span>
                             </button>
                           ) : (
                             <button
                               onClick={() => openEditModal(emp)}
                               title="View & Edit Non-Dev Profile"
-                              className="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 font-bold text-[10px] uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1"
+                              className="px-3.5 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 font-medium text-[11px] rounded-full transition-all cursor-pointer flex items-center gap-1"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>View Details</span>
+                              <span>Details</span>
                             </button>
                           );
                         })()}
                         <button
                           onClick={() => openEditModal(emp)}
                           title="Edit Employee"
-                          className="p-1.5 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 transition-all cursor-pointer"
+                          className="p-1.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 border border-zinc-200/80 rounded-full transition-all cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -2533,14 +2581,14 @@ export default function EmployeesSection({
                             setResetPassModalOpen(true);
                           }}
                           title="Reset Password"
-                          className="p-1.5 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-700 border border-amber-200 transition-all cursor-pointer"
+                          className="p-1.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 border border-zinc-200/80 rounded-full transition-all cursor-pointer"
                         >
                           <Shield className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteEmployee(emp.id || emp._id)}
                           title="Delete Employee"
-                          className="p-1.5 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 transition-all cursor-pointer"
+                          className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-all cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

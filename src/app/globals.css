@@ -3,14 +3,412 @@
 @tailwind utilities;
 
 :root {
-  --background: #f4f4f3;
-  --foreground: #09090b;
+  --background: #ffffff;
+  --sidebar-bg: #f4f4f2;
+  --surface-muted: #f8f8f7;
+  --border-subtle: #e6e6e3;
+  --foreground: #111111;
+  color-scheme: light;
+}
+
+html.dark {
+  --background: #121215;
+  --sidebar-bg: #0b0b0e;
+  --surface-muted: #18181c;
+  --border-subtle: #27272d;
+  --foreground: #f4f4f6;
+  color-scheme: dark;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* ============================================================================
+   MODERN STUDIO CAPSULE BADGE SYSTEM (REPLACES BOXY RECTANGULAR BADGES)
+   ============================================================================ */
+
+/* Transform all rectangular status, role, priority & tag badge spans into sleek elevated capsule pills */
+span.rounded-md.bg-emerald-50,
+span.rounded-md.bg-purple-50,
+span.rounded-md.bg-amber-50,
+span.rounded-md.bg-rose-50,
+span.rounded-md.bg-sky-50,
+span.rounded-md.bg-blue-50,
+span.rounded-md.bg-zinc-100,
+span.rounded-md.bg-zinc-200\/80,
+span.rounded-md.bg-\[\#f4f4f2\],
+span.rounded.bg-emerald-50,
+span.rounded.bg-purple-50,
+span.rounded.bg-amber-50,
+span.rounded.bg-rose-50,
+span.rounded.bg-sky-50,
+span.rounded.bg-blue-50,
+span.rounded.bg-zinc-100,
+span.rounded.bg-\[\#f4f4f2\],
+span.rounded-xs {
+  border-radius: 9999px !important;
+  padding-left: 0.7rem !important;
+  padding-right: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Elevated soft gradient surfaces & glowing dot halos for light mode badges */
+html:not(.dark) span.bg-emerald-50 {
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+  color: #065f46 !important;
+}
+html:not(.dark) span.bg-emerald-50 > span.rounded-full {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+html:not(.dark) span.bg-purple-50 {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%) !important;
+  border-color: rgba(139, 92, 246, 0.28) !important;
+  color: #5b21b6 !important;
+}
+html:not(.dark) span.bg-purple-50 > span.rounded-full {
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+html:not(.dark) span.bg-amber-50 {
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%) !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  color: #92400e !important;
+}
+html:not(.dark) span.bg-amber-50 > span.rounded-full {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+html:not(.dark) span.bg-rose-50 {
+  background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%) !important;
+  border-color: rgba(244, 63, 94, 0.28) !important;
+  color: #9f1239 !important;
+}
+html:not(.dark) span.bg-rose-50 > span.rounded-full {
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+}
+
+html:not(.dark) span.bg-sky-50,
+html:not(.dark) span.bg-blue-50 {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border-color: rgba(14, 165, 233, 0.28) !important;
+  color: #075985 !important;
+}
+html:not(.dark) span.bg-sky-50 > span.rounded-full,
+html:not(.dark) span.bg-blue-50 > span.rounded-full {
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+/* ============================================================================
+   STUDIO DARK MODE THEME ENGINE (100% COVERAGE FOR ALL SURFACES & COMPONENTS)
+   ============================================================================ */
+
+/* 1. Core Studio Surfaces */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #141418 !important;
+}
+
+html.dark .bg-\[\#f4f4f2\] {
+  background-color: #0b0b0e !important;
+}
+
+html.dark .bg-\[\#f8f8f7\],
+html.dark .bg-\[\#f8f8f7\]\/90,
+html.dark .bg-\[\#f8f8f7\]\/80,
+html.dark .bg-\[\#f8f8f7\]\/70,
+html.dark .bg-\[\#f8f8f7\]\/60,
+html.dark .bg-\[\#f8f8f7\]\/50,
+html.dark .bg-zinc-50,
+html.dark .bg-zinc-50\/80,
+html.dark .bg-zinc-50\/50,
+html.dark .bg-slate-50 {
+  background-color: #1b1b20 !important;
+}
+
+html.dark .bg-\[\#e6e6e3\],
+html.dark .bg-zinc-100,
+html.dark .bg-zinc-200\/80,
+html.dark .bg-zinc-200\/70,
+html.dark .bg-zinc-200\/60,
+html.dark .bg-zinc-200\/50,
+html.dark .bg-zinc-200,
+html.dark .bg-slate-100 {
+  background-color: #25252c !important;
+}
+
+html.dark .bg-zinc-300\/90 {
+  background-color: #32323b !important;
+}
+
+/* Hover Surface Transitions in Dark Mode */
+html.dark .hover\:bg-\[\#f8f8f7\]:hover,
+html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-zinc-100:hover,
+html.dark .hover\:bg-zinc-200\/80:hover,
+html.dark .hover\:bg-zinc-200\/70:hover,
+html.dark .hover\:bg-zinc-200\/60:hover,
+html.dark .hover\:bg-zinc-200\/50:hover,
+html.dark .hover\:bg-zinc-200:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: #27272f !important;
+}
+
+/* 2. High-Contrast Primary Pill Buttons & Square Studio Badges (#111111 -> Crisp Platinum in Dark Mode) */
+html.dark .bg-\[\#111111\],
+html.dark .bg-zinc-900 {
+  background-color: #f4f4f6 !important;
+  color: #111111 !important;
+}
+
+html.dark .bg-\[\#111111\] *,
+html.dark .bg-zinc-900 * {
+  color: inherit;
+}
+
+html.dark .hover\:bg-zinc-800:hover,
+html.dark .hover\:bg-zinc-900:hover {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+
+/* 3. Studio Typography Hierarchy */
+html.dark .text-zinc-950,
+html.dark .text-zinc-900,
+html.dark .text-slate-950,
+html.dark .text-slate-900 {
+  color: #f4f4f6 !important;
+}
+
+html.dark .text-zinc-800,
+html.dark .text-zinc-700,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #d4d4dc !important;
+}
+
+html.dark .text-zinc-600,
+html.dark .text-zinc-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #9e9ea9 !important;
+}
+
+html.dark .text-zinc-400,
+html.dark .text-zinc-300,
+html.dark .text-slate-400 {
+  color: #71717d !important;
+}
+
+html.dark .hover\:text-zinc-950:hover,
+html.dark .hover\:text-zinc-900:hover,
+html.dark .hover\:text-zinc-800:hover,
+html.dark .hover\:text-zinc-700:hover {
+  color: #ffffff !important;
+}
+
+/* 4. Borders & Dividers */
+html.dark .border-zinc-100,
+html.dark .border-zinc-200,
+html.dark .border-zinc-200\/90,
+html.dark .border-zinc-200\/80,
+html.dark .border-zinc-200\/70,
+html.dark .border-zinc-200\/60,
+html.dark .border-zinc-300,
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #27272f !important;
+}
+
+html.dark .border-zinc-900 {
+  border-color: #f4f4f6 !important;
+}
+
+html.dark .hover\:border-zinc-300:hover,
+html.dark .hover\:border-zinc-400:hover,
+html.dark .hover\:border-zinc-900:hover,
+html.dark .focus\:border-zinc-900:focus {
+  border-color: #52525e !important;
+}
+
+html.dark .divide-zinc-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-zinc-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-zinc-200\/80 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-zinc-200\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #27272f !important;
+}
+
+/* 5. Form Inputs, Selects, Textareas & Focus States */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #1b1b20 !important;
+  color: #f4f4f6 !important;
+  border-color: #2c2c35 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"])::placeholder,
+html.dark textarea::placeholder {
+  color: #6e6e7a !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  background-color: #141418 !important;
+  border-color: #a1a1aa !important;
+}
+
+html.dark select option {
+  background-color: #18181d;
+  color: #f4f4f6;
+}
+
+/* 6. Pastel Status Badges Adapted for Studio Dark Mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/30,
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-200\/70,
+html.dark .border-emerald-200\/60,
+html.dark .border-emerald-100 {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/30,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.dark .text-amber-800,
+html.dark .text-amber-700,
+html.dark .text-amber-900 {
+  color: #fcd34d !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/70,
+html.dark .border-amber-200\/60,
+html.dark .border-amber-100 {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/30,
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+}
+html.dark .text-rose-950,
+html.dark .text-rose-900,
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-rose-200\/70,
+html.dark .border-rose-200\/60,
+html.dark .border-rose-300,
+html.dark .border-rose-100 {
+  border-color: rgba(244, 63, 94, 0.3) !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-purple-50\/60,
+html.dark .bg-purple-50\/40,
+html.dark .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.15) !important;
+}
+html.dark .text-purple-800,
+html.dark .text-purple-700,
+html.dark .text-purple-600 {
+  color: #d8b4fe !important;
+}
+html.dark .border-purple-200,
+html.dark .border-purple-200\/80,
+html.dark .border-purple-200\/70,
+html.dark .border-purple-200\/60,
+html.dark .border-purple-100 {
+  border-color: rgba(168, 85, 247, 0.32) !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/60,
+html.dark .bg-sky-50\/40,
+html.dark .bg-blue-50 {
+  background-color: rgba(14, 165, 233, 0.14) !important;
+}
+html.dark .text-sky-800,
+html.dark .text-sky-700,
+html.dark .text-blue-700 {
+  color: #7dd3fc !important;
+}
+html.dark .border-sky-200,
+html.dark .border-sky-200\/80,
+html.dark .border-sky-200\/70,
+html.dark .border-sky-100,
+html.dark .border-blue-200 {
+  border-color: rgba(14, 165, 233, 0.3) !important;
+}
+
+/* 7. Quill Rich Text Editor Dark Mode Adaptation */
+html.dark .ql-toolbar.ql-snow {
+  background-color: #1b1b20 !important;
+  border-color: #27272f !important;
+}
+html.dark .ql-container.ql-snow {
+  background-color: #141418 !important;
+  border-color: #27272f !important;
+  color: #f4f4f6 !important;
+}
+html.dark .ql-editor.ql-blank::before {
+  color: #6e6e7a !important;
+}
+html.dark .ql-snow .ql-stroke {
+  stroke: #d4d4dc !important;
+}
+html.dark .ql-snow .ql-fill {
+  fill: #d4d4dc !important;
+}
+html.dark .ql-snow .ql-picker {
+  color: #d4d4dc !important;
+}
+html.dark .ql-snow .ql-picker-options {
+  background-color: #1b1b20 !important;
+  border-color: #27272f !important;
 }
 
 /* Custom Sleek Scrollbars */
@@ -24,15 +422,15 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.3);
+  background: rgba(161, 161, 170, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.5);
+  background: rgba(161, 161, 170, 0.55);
 }
 
-/* Dark Sidebar Custom Scrollbar */
+/* Light Sidebar Custom Scrollbar */
 .custom-sidebar-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
@@ -42,12 +440,12 @@ body {
 }
 
 .custom-sidebar-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.12);
   border-radius: 9999px;
 }
 
 .custom-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
 }
 
 /* Hide Scrollbar Utility */
@@ -59,4 +457,3 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-

@@ -79,10 +79,10 @@ export default function UiDesignModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 my-8">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px] overflow-y-auto">
+      <div className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden my-8">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80">
+          <h3 className="text-sm sm:text-base font-semibold text-zinc-900">
             {editingUiDesignId ? "Edit UI Design Showcase" : "Add New UI Design Showcase"}
           </h3>
           <button
@@ -90,17 +90,17 @@ export default function UiDesignModal({
               setErrors({});
               setShowUiDesignModal(false);
             }}
-            className="text-slate-400 hover:text-slate-950 p-1 cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-900 p-1 rounded-lg hover:bg-zinc-200/60 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 text-left text-xs max-h-[75vh] overflow-y-auto pr-1">
+        <form onSubmit={onSubmit} noValidate className="p-6 space-y-4 text-left text-xs max-h-[78vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Title *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Title <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -112,14 +112,14 @@ export default function UiDesignModal({
                 }}
                 onBlur={(e) => validateField("title", e.target.value)}
                 placeholder="e.g. HealthCare Mobile Portal"
-                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                   errors.title
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.title && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.title}</span>
                 </p>
@@ -127,8 +127,8 @@ export default function UiDesignModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Subtitle *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Subtitle <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -140,14 +140,14 @@ export default function UiDesignModal({
                 }}
                 onBlur={(e) => validateField("subtitle", e.target.value)}
                 placeholder="e.g. Telemedicine & Appointments App UI"
-                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                   errors.subtitle
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.subtitle && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.subtitle}</span>
                 </p>
@@ -157,15 +157,15 @@ export default function UiDesignModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Category *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Category <span className="text-rose-500">*</span>
               </label>
               <select
                 value={uiDesignForm.category}
                 onChange={(e) =>
                   setUiDesignForm({ ...uiDesignForm, category: e.target.value })
                 }
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-medium"
               >
                 <option value="Mobile UI">Mobile UI</option>
                 <option value="Dashboard UI">Dashboard UI</option>
@@ -176,7 +176,7 @@ export default function UiDesignModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
+              <label className="block font-medium text-zinc-700 mb-1">
                 Tags (Comma Separated)
               </label>
               <input
@@ -186,13 +186,13 @@ export default function UiDesignModal({
                   setUiDesignForm({ ...uiDesignForm, tagsInput: e.target.value })
                 }
                 placeholder="Mobile UI, Figma, iOS / Android"
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
+            <label className="block font-medium text-zinc-700 mb-1">
               Design Link / URL
             </label>
             <input
@@ -204,14 +204,14 @@ export default function UiDesignModal({
               }}
               onBlur={(e) => validateField("link", e.target.value)}
               placeholder="https://www.figma.com/file/..."
-              className={`w-full p-3 border outline-none font-medium transition-colors ${
+              className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                 errors.link
-                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                  ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
               }`}
             />
             {errors.link && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.link}</span>
               </p>
@@ -219,7 +219,7 @@ export default function UiDesignModal({
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
+            <label className="block font-medium text-zinc-700 mb-1">
               Description
             </label>
             <textarea
@@ -229,13 +229,13 @@ export default function UiDesignModal({
                 setUiDesignForm({ ...uiDesignForm, description: e.target.value })
               }
               placeholder="Minimalist patient booking flow, medical records visualizer..."
-              className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium resize-none"
+              className="w-full p-3.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal resize-none"
             />
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
-              UI Design Preview Image {!editingUiDesignId && "*"}
+            <label className="block font-medium text-zinc-700 mb-1">
+              UI Design Preview Image {!editingUiDesignId && <span className="text-rose-500">*</span>}
             </label>
             <input
               type="file"
@@ -260,16 +260,16 @@ export default function UiDesignModal({
                   setUiDesignImagePreview(URL.createObjectURL(file));
                 }
               }}
-              className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-900 text-xs font-semibold"
+              className="w-full p-1.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] text-zinc-700 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#111111] file:text-white hover:file:bg-zinc-800 cursor-pointer"
             />
             {errors.image && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.image}</span>
               </p>
             )}
             {uiDesignImagePreview && (
-              <div className="mt-3 relative w-full h-40 bg-slate-900 border border-slate-300 overflow-hidden">
+              <div className="mt-3 relative w-full h-40 bg-[#f4f4f2] border border-zinc-200 rounded-lg overflow-hidden">
                 <img
                   src={uiDesignImagePreview}
                   alt="Preview"
@@ -279,21 +279,21 @@ export default function UiDesignModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-200/80">
             <button
               type="button"
               onClick={() => {
                 setErrors({});
                 setShowUiDesignModal(false);
               }}
-              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px] cursor-pointer hover:bg-slate-100"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 font-medium text-xs cursor-pointer hover:bg-zinc-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={uiDesignSubmitting}
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold uppercase text-[11px] shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full shadow-2xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               {uiDesignSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{uiDesignSubmitting ? "Uploading..." : editingUiDesignId ? "Save & Update UI Design" : "Create UI Design"}</span>

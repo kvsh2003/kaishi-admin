@@ -3,11 +3,8 @@
 import React from "react";
 import {
   Search,
-  Mail,
-  Phone,
-  MessageSquare,
-  Eye,
   Trash2,
+  ChevronRight,
 } from "lucide-react";
 
 interface ContactsSectionProps {
@@ -36,165 +33,191 @@ export default function ContactsSection({
   handleDeleteContact,
 }: ContactsSectionProps) {
   return (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex items-center justify-between border-b border-zinc-200/80">
+        <div className="flex items-center gap-6">
+          <span className="border-b-2 border-zinc-900 pb-2.5 text-xs font-semibold text-zinc-900">
+            Summary
+          </span>
+          <span className="pb-2.5 text-xs font-medium text-zinc-400">
+            Consultations
+          </span>
+        </div>
+      </div>
+
+      {/* FILTER BAR FOR CONTACTS */}
+      <div className="bg-[#f8f8f7] border border-zinc-200/80 p-3.5 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div className="relative">
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Search Client Name / Email / Details
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              value={contactSearchQuery}
+              onChange={(e) => setContactSearchQuery(e.target.value)}
+              placeholder="Type client name, email or message..."
+              className="w-full pl-8 pr-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 rounded-lg outline-none"
+            />
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Filter by Requested Service
+          </label>
+          <select
+            value={contactServiceFilter}
+            onChange={(e) => setContactServiceFilter(e.target.value)}
+            className="w-full px-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 rounded-lg outline-none cursor-pointer font-medium"
+          >
+            <option value="ALL">
+              All Requested Services ({uniqueContactServices.length})
+            </option>
+            {uniqueContactServices.map((srv) => (
+              <option key={srv} value={srv}>
+                {srv}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Group Title */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Client Consultation Inquiries{" "}
+          <span className="text-zinc-400 font-normal ml-1">
+            {filteredContacts.length}
+          </span>
+        </h2>
+      </div>
+
+      {/* Schedule Row Cards */}
+      <div className="space-y-2.5">
+        {filteredContacts.map((c, idx) => (
+          <div
+            key={c._id}
+            className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70"
+          >
+            {/* Col 1: Client Name & Code */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between">
               <div>
-                <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950">
-                  Client Consultation Inquiries
-                </h2>
-                <p className="text-xs text-slate-500 font-medium">
-                  Showing {filteredContacts.length} of {contacts.length} client
-                  inquiries from Kaishi Website Contact Form
-                </p>
+                <div
+                  onClick={() => setSelectedContact(c)}
+                  className="text-[13px] font-semibold text-zinc-900 hover:underline cursor-pointer"
+                >
+                  {c.firstName} {c.lastName}
+                </div>
+                <div className="text-[11px] text-zinc-400">{c.phone || "No phone"}</div>
+              </div>
+              <div className="text-xs font-semibold text-zinc-800 pt-2">
+                INQ-{String(idx + 1).padStart(2, "0")}
               </div>
             </div>
 
-            {/* FILTER BAR FOR CONTACTS */}
-            <div className="bg-white border border-slate-300 p-4 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-semibold">
-              <div className="relative">
-                <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-                  Search Client Name / Email / Phone / Details
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={contactSearchQuery}
-                    onChange={(e) => setContactSearchQuery(e.target.value)}
-                    placeholder="Type client name, email or message..."
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 bg-slate-50 text-slate-950 focus:border-slate-950 outline-none"
-                  />
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                </div>
-              </div>
-
+            {/* Col 2: Email & Service */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
               <div>
-                <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-                  Filter by Requested Service
-                </label>
-                <div className="relative">
-                  <select
-                    value={contactServiceFilter}
-                    onChange={(e) => setContactServiceFilter(e.target.value)}
-                    className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-950 focus:border-slate-950 outline-none cursor-pointer font-bold"
+                <div className="text-[13px] font-medium text-zinc-900 truncate">
+                  {c.email}
+                </div>
+                <div className="text-[11px] text-zinc-400">Client Email</div>
+              </div>
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">
+                  {c.service}
+                </div>
+                <div className="text-[11px] text-zinc-400">Requested Service</div>
+              </div>
+            </div>
+
+            {/* Col 3: Newsletter & Date */}
+            <div className="md:col-span-3 p-3.5 grid grid-cols-2 gap-2">
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">
+                  {c.newsletter ? "Subscribed" : "No"}
+                </div>
+                <div className="text-[11px] text-zinc-400">Newsletter</div>
+              </div>
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">
+                  {new Date(c.createdAt).toLocaleDateString()}
+                </div>
+                <div className="text-[11px] text-zinc-400">Date</div>
+              </div>
+            </div>
+
+            {/* Col 4: Status Badge & Actions */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <select
+                  value={c.status}
+                  onChange={(e) => handleUpdateContactStatus(c._id, e.target.value)}
+                  className="bg-[#f8f8f7] border border-zinc-200 text-zinc-800 text-[11px] font-medium px-2.5 py-1 rounded-md focus:outline-none cursor-pointer"
+                >
+                  <option value="New">New</option>
+                  <option value="Contacted">Mark Contacted</option>
+                  <option value="Resolved">Mark Resolved</option>
+                </select>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleDeleteContact(c._id)}
+                    className="p-1 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-all cursor-pointer"
                   >
-                    <option value="ALL">
-                      All Requested Services ({uniqueContactServices.length})
-                    </option>
-                    {uniqueContactServices.map((srv) => (
-                      <option key={srv} value={srv}>
-                        {srv}
-                      </option>
-                    ))}
-                  </select>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setSelectedContact(c)}
+                    className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-            </div>
 
-            {/* Contacts Submissions Table */}
-            <div className="bg-white border border-slate-300 shadow-sm overflow-x-auto w-full">
-              <table className="w-full min-w-[760px] text-left text-xs text-slate-900 border-collapse">
-                <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
-                  <tr>
-                    <th className="p-4 whitespace-nowrap">Client Name & Phone</th>
-                    <th className="p-4 whitespace-nowrap">Email</th>
-                    <th className="p-4 whitespace-nowrap">Requested Service</th>
-                    <th className="p-4 whitespace-nowrap">Newsletter</th>
-                    <th className="p-4 whitespace-nowrap">Date</th>
-                    <th className="p-4 whitespace-nowrap">Status</th>
-                    <th className="p-4 text-right whitespace-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {filteredContacts.map((c) => (
-                    <tr key={c._id} className="hover:bg-slate-50 font-medium">
-                      <td className="p-4">
-                        <div className="font-bold text-slate-950 text-sm">
-                          {c.firstName} {c.lastName}
-                        </div>
-                        {c.phone && (
-                          <div className="text-indigo-700 text-[11px] font-bold mt-0.5 flex items-center gap-1">
-                            <Phone className="w-3 h-3" />
-                            <span>{c.phone}</span>
-                          </div>
-                        )}
-                      </td>
-                      <td className="p-4 text-slate-800 font-semibold">
-                        {c.email}
-                      </td>
-                      <td className="p-4">
-                        <span className="px-2.5 py-1 bg-slate-100 border border-slate-300 font-bold uppercase text-[10px]">
-                          {c.service}
-                        </span>
-                      </td>
-                      <td className="p-4">
-                        {c.newsletter ? (
-                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase">
-                            Yes
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 text-[10px]">No</span>
-                        )}
-                      </td>
-                      <td className="p-4 text-slate-600">
-                        {new Date(c.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="p-4">
-                        <span
-                          className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
-                            c.status === "New"
-                              ? "bg-amber-100 text-amber-800 border border-amber-300"
-                              : c.status === "Contacted"
-                                ? "bg-blue-100 text-blue-800 border border-blue-300"
-                                : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          }`}
-                        >
-                          {c.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          onClick={() => setSelectedContact(c)}
-                          className="px-3 py-1 bg-slate-950 text-white hover:bg-slate-800 text-[10px] font-bold uppercase transition-all inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Eye className="w-3 h-3" />
-                          <span>View Message</span>
-                        </button>
+              <div className="flex items-center justify-between pt-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${
+                    c.status === "New"
+                      ? "bg-amber-50 text-amber-800 border-amber-200/60"
+                      : c.status === "Contacted"
+                      ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                      : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      c.status === "New"
+                        ? "bg-amber-500"
+                        : c.status === "Contacted"
+                        ? "bg-purple-500"
+                        : "bg-emerald-500"
+                    }`}
+                  />
+                  <span>{c.status}</span>
+                </span>
 
-                        <select
-                          value={c.status}
-                          onChange={(e) =>
-                            handleUpdateContactStatus(c._id, e.target.value)
-                          }
-                          className="bg-slate-50 border border-slate-300 text-slate-950 text-[11px] font-bold p-1 focus:outline-none cursor-pointer"
-                        >
-                          <option value="New">New</option>
-                          <option value="Contacted">Mark Contacted</option>
-                          <option value="Resolved">Mark Resolved</option>
-                        </select>
-
-                        <button
-                          onClick={() => handleDeleteContact(c._id)}
-                          className="p-1 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 transition-all cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredContacts.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="p-8 text-center text-slate-500 uppercase font-bold"
-                      >
-                        No client inquiries found matching your filters.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                <button
+                  onClick={() => setSelectedContact(c)}
+                  className="px-3.5 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer"
+                >
+                  Message
+                </button>
+              </div>
             </div>
           </div>
-        
+        ))}
+
+        {filteredContacts.length === 0 && (
+          <div className="p-10 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl text-center text-zinc-400 text-xs">
+            No client inquiries found matching your filters.
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

@@ -2,18 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  Bell,
   Clock,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
   Send,
-  UserCheck,
   Calendar,
-  Layers,
-  Sparkles,
-  ShieldCheck,
-  Mail,
   Loader2,
   Sun,
 } from "lucide-react";
@@ -116,58 +110,50 @@ export default function ShiftRemindersSection() {
   };
 
   return (
-    <div className="space-y-6">
-      
-      {/* HEADER BAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-mono text-[10px] font-black uppercase rounded-xs tracking-wider">
-              Shift Operations
-            </span>
-            <span className="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-black uppercase rounded-xs tracking-wider">
-              Weekdays Only (Mon – Fri)
-            </span>
-          </div>
-          <h1 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2 mt-2">
-            <Bell className="w-5 h-5 text-indigo-400" />
-            <span>Shift Reminders & Development Team Live Checker</span>
-          </h1>
-          <p className="text-xs text-slate-400 font-mono mt-1">
-            Automated 9:00 AM & 4:00 PM shift reminders and real-time development attendance / log tracking hub.
-          </p>
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex items-center justify-between border-b border-zinc-200/80">
+        <div className="flex items-center gap-6">
+          <span className="border-b-2 border-zinc-900 pb-2.5 text-xs font-semibold text-zinc-900">
+            Summary
+          </span>
+          <span className="pb-2.5 text-xs font-medium text-zinc-400">
+            Shift Schedule ({shiftSchedule.operatingDays})
+          </span>
         </div>
 
-        <button
-          onClick={fetchStatus}
-          disabled={loading}
-          className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-2 border border-slate-700 transition-all cursor-pointer shrink-0"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-400" : ""}`} />
-          <span>Refresh Work Status</span>
-        </button>
+        <div className="pb-2">
+          <button
+            onClick={fetchStatus}
+            disabled={loading}
+            className="px-4 py-1.5 bg-[#111111] hover:bg-zinc-800 text-white text-xs font-medium rounded-full flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh Work Status</span>
+          </button>
+        </div>
       </div>
 
       {/* STATUS NOTIFICATION ALERT */}
       {statusMessage && (
         <div
-          className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs font-mono transition-all ${
+          className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs transition-all ${
             statusMessage.isError
-              ? "bg-rose-950/40 border-rose-800/80 text-rose-300"
-              : "bg-emerald-950/40 border-emerald-800/80 text-emerald-300"
+              ? "bg-rose-50 border-rose-200 text-rose-700"
+              : "bg-emerald-50 border-emerald-200 text-emerald-700"
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {statusMessage.isError ? (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
             )}
-            <span className="font-semibold">{statusMessage.text}</span>
+            <span className="font-medium">{statusMessage.text}</span>
           </div>
           <button
             onClick={() => setStatusMessage(null)}
-            className="text-slate-400 hover:text-white font-black text-sm"
+            className="text-zinc-400 hover:text-zinc-900 font-semibold text-sm"
           >
             ×
           </button>
@@ -175,31 +161,31 @@ export default function ShiftRemindersSection() {
       )}
 
       {/* SHIFT REMINDERS CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* CARD 1: MORNING 9:00 AM REMINDER */}
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative overflow-hidden shadow-lg space-y-4">
+        <div className="bg-white border border-zinc-200/90 p-5 rounded-xl space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl">
-                <Clock className="w-5 h-5" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-[#f4f4f2] border border-zinc-200/80 text-zinc-800 rounded-lg flex items-center justify-center">
+                <Sun className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-white uppercase tracking-wider">Morning Shift Reminder</h3>
-                <p className="text-[11px] text-slate-400 font-mono">Dispatched at 9:00 AM (Work starts 10:00 AM)</p>
+                <h3 className="text-sm font-semibold text-zinc-900">Morning Shift Reminder</h3>
+                <p className="text-[11px] text-zinc-400">Dispatched at 9:00 AM (Work starts 10:00 AM)</p>
               </div>
             </div>
-            <span className="px-2.5 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold rounded-md uppercase">
-              9:00 AM
+            <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 text-[11px] font-medium rounded-md inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+              <span>9:00 AM</span>
             </span>
           </div>
 
-          <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-xs text-slate-300 space-y-1 font-sans">
-            <div className="font-bold text-white flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-blue-400" />
+          <div className="p-3.5 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-xs text-zinc-600 space-y-1">
+            <div className="font-medium text-zinc-900 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
               <span>Shift Window: 10:00 AM – 05:00 PM (Mon – Fri)</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-zinc-500 leading-relaxed">
               Sends an automated morning email to development employees reminding them to prepare for their shift and sign attendance check-in between 10:00 AM – 12:00 PM.
             </p>
           </div>
@@ -207,16 +193,16 @@ export default function ShiftRemindersSection() {
           <button
             onClick={() => handleSendGroupReminder("MORNING_9AM")}
             disabled={sendingReminder === "MORNING_9AM"}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50"
+            className="w-full py-2.5 bg-[#111111] hover:bg-zinc-800 text-white text-xs font-medium rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
           >
             {sendingReminder === "MORNING_9AM" ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>Sending 9:00 AM Reminders...</span>
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" />
+                <Send className="w-3.5 h-3.5" />
                 <span>Send 9:00 AM Morning Reminder Now</span>
               </>
             )}
@@ -224,28 +210,29 @@ export default function ShiftRemindersSection() {
         </div>
 
         {/* CARD 2: EVENING 4:00 PM WRAP-UP */}
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl relative overflow-hidden shadow-lg space-y-4">
+        <div className="bg-white border border-zinc-200/90 p-5 rounded-xl space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl">
-                <Clock className="w-5 h-5" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-[#f4f4f2] border border-zinc-200/80 text-zinc-800 rounded-lg flex items-center justify-center">
+                <Clock className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-white uppercase tracking-wider">Evening Shift Wrap-Up</h3>
-                <p className="text-[11px] text-slate-400 font-mono">Dispatched at 4:00 PM (Work ends 5:00 PM)</p>
+                <h3 className="text-sm font-semibold text-zinc-900">Evening Shift Wrap-Up</h3>
+                <p className="text-[11px] text-zinc-400">Dispatched at 4:00 PM (Work ends 5:00 PM)</p>
               </div>
             </div>
-            <span className="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold rounded-md uppercase">
-              4:00 PM
+            <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 text-[11px] font-medium rounded-md inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span>4:00 PM</span>
             </span>
           </div>
 
-          <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-xs text-slate-300 space-y-1 font-sans">
-            <div className="font-bold text-white flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-amber-400" />
+          <div className="p-3.5 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-xs text-zinc-600 space-y-1">
+            <div className="font-medium text-zinc-900 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
               <span>Off-Time Wrap-Up: 04:00 PM – 05:00 PM</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-zinc-500 leading-relaxed">
               Reminds employees to log daily work commits, record work logs, finish assigned sub-tasks, and complete check-out attendance before 5:00 PM.
             </p>
           </div>
@@ -253,163 +240,161 @@ export default function ShiftRemindersSection() {
           <button
             onClick={() => handleSendGroupReminder("EVENING_4PM")}
             disabled={sendingReminder === "EVENING_4PM"}
-            className="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50"
+            className="w-full py-2.5 bg-[#111111] hover:bg-zinc-800 text-white text-xs font-medium rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
           >
             {sendingReminder === "EVENING_4PM" ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>Sending 4:00 PM Reminders...</span>
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" />
+                <Send className="w-3.5 h-3.5" />
                 <span>Send 4:00 PM Evening Wrap-Up Reminder Now</span>
               </>
             )}
           </button>
         </div>
-
       </div>
 
-      {/* DEVELOPMENT TEAM LIVE WORK STATUS CHECKER TABLE */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-950/40">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span>Development Team Today's Work Status</span>
-              </h2>
-              <span className="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[9px] font-mono font-bold rounded-xs uppercase">
-                {todayDate || "TODAY"}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">
-              Live inspection of developer attendance check-in, daily work log count, and git commits logged today.
-            </p>
+      {/* DEVELOPMENT TEAM LIVE WORK STATUS CHECKER */}
+      <div className="space-y-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-zinc-900">
+              Development Team Today&apos;s Work Status{" "}
+              <span className="text-zinc-400 font-normal ml-1">{devStatusList.length}</span>
+            </h2>
+            <span className="px-2 py-0.5 bg-[#f4f4f2] text-zinc-600 border border-zinc-200/80 text-[10px] font-medium rounded-md">
+              {todayDate || "TODAY"}
+            </span>
           </div>
 
           {!isWeekday && (
-            <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[10px] font-bold uppercase rounded-md">
+            <span className="px-2.5 py-0.5 bg-amber-50 border border-amber-200/60 text-amber-800 text-[11px] font-medium rounded-md">
               Weekend / Non-Working Day
             </span>
           )}
         </div>
 
-        <div className="overflow-x-auto scrollbar-none">
-          <table className="w-full text-left text-xs font-sans border-collapse">
-            <thead className="bg-slate-950 text-slate-400 uppercase font-mono text-[10px] tracking-wider border-b border-slate-800">
-              <tr>
-                <th className="p-4 whitespace-nowrap">Employee Name</th>
-                <th className="p-4 whitespace-nowrap">Position / Dept</th>
-                <th className="p-4 whitespace-nowrap">Attendance Check-In</th>
-                <th className="p-4 whitespace-nowrap">Work Logs Today</th>
-                <th className="p-4 whitespace-nowrap">Commits Today</th>
-                <th className="p-4 whitespace-nowrap">Working Status</th>
-                <th className="p-4 text-right whitespace-nowrap">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300 font-medium">
-              {devStatusList.length > 0 ? (
-                devStatusList.map((emp) => {
-                  return (
-                    <tr key={emp.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="p-4 whitespace-nowrap">
-                        <div className="font-bold text-white text-xs">{emp.name}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{emp.email}</div>
-                      </td>
-                      <td className="p-4 whitespace-nowrap">
-                        <span className="inline-block px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-300 rounded-md text-[11px] font-mono whitespace-nowrap">
-                          {emp.position || "Developer"}
-                        </span>
-                      </td>
-                      <td className="p-4 whitespace-nowrap">
-                        {emp.isCheckedIn ? (
-                          <span className="text-emerald-400 font-mono font-bold flex items-center gap-1.5 whitespace-nowrap">
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>{emp.checkInTime ? new Date(emp.checkInTime).toLocaleTimeString("en-US", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit" }) : "Checked-In"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-rose-400 font-mono font-bold flex items-center gap-1.5 whitespace-nowrap">
-                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>Not Checked In</span>
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-4 whitespace-nowrap">
-                        <span className={`inline-block px-2.5 py-1 rounded-md font-mono text-[10px] font-bold whitespace-nowrap ${emp.workLogsCount > 0 ? "bg-purple-500/20 text-purple-300 border border-purple-500/30" : "bg-slate-800 text-slate-400"}`}>
-                          {emp.workLogsCount} logs
-                        </span>
-                      </td>
-                      <td className="p-4 whitespace-nowrap">
-                        <span className={`inline-block px-2.5 py-1 rounded-md font-mono text-[10px] font-bold whitespace-nowrap ${emp.commitsCount > 0 ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-slate-800 text-slate-400"}`}>
-                          {emp.commitsCount} commits
-                        </span>
-                      </td>
-                      <td className="p-4 whitespace-nowrap">
-                        {emp.checkOutTime ? (
-                          <span className="inline-block px-2.5 py-1 bg-slate-800 text-slate-400 border border-slate-700 rounded-md font-mono text-[10px] font-bold uppercase whitespace-nowrap">
-                            Shift Completed / Off
-                          </span>
-                        ) : emp.isWorkingNow ? (
-                          <span className="inline-block px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-md font-mono text-[10px] font-bold uppercase flex items-center gap-1.5 w-fit whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                            <span>Active Now</span>
-                          </span>
-                        ) : (
-                          <span className="inline-block px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-md font-mono text-[10px] font-bold uppercase whitespace-nowrap">
-                            Pending Check-In
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-2">
-                          {/* ON-TIME (MORNING 9:00 AM) REMINDER */}
-                          <button
-                            onClick={() => handleSendIndividualReminder(emp.id, emp.name, "MORNING_9AM")}
-                            disabled={sendingIndividual === `${emp.id}_MORNING_9AM`}
-                            className="px-2.5 py-1.5 bg-blue-950/60 hover:bg-blue-900/80 text-blue-300 border border-blue-800/80 rounded-lg text-[10px] font-mono font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                            title="Send Morning 9:00 AM On-Time Shift Reminder Email"
-                          >
-                            {sendingIndividual === `${emp.id}_MORNING_9AM` ? (
-                              <Loader2 className="w-3 h-3 animate-spin text-blue-400 shrink-0" />
-                            ) : (
-                              <Sun className="w-3 h-3 text-blue-400 shrink-0" />
-                            )}
-                            <span>Remind On</span>
-                          </button>
+        <div className="space-y-2.5">
+          {devStatusList.length > 0 ? (
+            devStatusList.map((emp) => (
+              <div
+                key={emp.id}
+                className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70"
+              >
+                {/* Col 1: Employee */}
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-between">
+                  <div>
+                    <div className="font-semibold text-zinc-900 text-[13px]">{emp.name}</div>
+                    <div className="text-[11px] text-zinc-400 truncate">{emp.email}</div>
+                  </div>
+                  <div className="text-[11px] font-medium text-zinc-700 pt-1.5">
+                    {emp.position || "Developer"}
+                  </div>
+                </div>
 
-                          {/* OFF-TIME (EVENING 4:00 PM) REMINDER */}
-                          <button
-                            onClick={() => handleSendIndividualReminder(emp.id, emp.name, "EVENING_4PM")}
-                            disabled={sendingIndividual === `${emp.id}_EVENING_4PM`}
-                            className="px-2.5 py-1.5 bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-800/80 rounded-lg text-[10px] font-mono font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                            title="Send Evening 4:00 PM Off-Time Wrap-Up Reminder Email"
-                          >
-                            {sendingIndividual === `${emp.id}_EVENING_4PM` ? (
-                              <Loader2 className="w-3 h-3 animate-spin text-amber-400 shrink-0" />
-                            ) : (
-                              <Clock className="w-3 h-3 text-amber-400 shrink-0" />
-                            )}
-                            <span>Remind Off</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400 font-mono text-xs">
-                    No development team members registered yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                {/* Col 2: Check-In */}
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-center">
+                  {emp.isCheckedIn ? (
+                    <div className="text-[13px] font-medium text-emerald-700 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {emp.checkInTime
+                          ? new Date(emp.checkInTime).toLocaleTimeString("en-US", {
+                              timeZone: "Asia/Colombo",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : "Checked-In"}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="text-[13px] font-medium text-rose-600 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>Not Checked In</span>
+                    </div>
+                  )}
+                  <div className="text-[11px] text-zinc-400 mt-0.5">Attendance Check-In</div>
+                </div>
+
+                {/* Col 3: Logs & Commits */}
+                <div className="md:col-span-3 p-3.5 grid grid-cols-2 gap-2 items-center">
+                  <div>
+                    <div className="text-[13px] font-medium text-zinc-900">
+                      {emp.workLogsCount}
+                    </div>
+                    <div className="text-[11px] text-zinc-400">Work Logs Today</div>
+                  </div>
+                  <div>
+                    <div className="text-[13px] font-medium text-zinc-900">
+                      {emp.commitsCount}
+                    </div>
+                    <div className="text-[11px] text-zinc-400">Commits Today</div>
+                  </div>
+                </div>
+
+                {/* Col 4: Status Badge & Remind Buttons */}
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between">
+                    {emp.checkOutTime ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+                        <span>Shift Completed</span>
+                      </span>
+                    ) : emp.isWorkingNow ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>Active Now</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/60">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        <span>In Review</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1.5 pt-1">
+                    <button
+                      onClick={() => handleSendIndividualReminder(emp.id, emp.name, "MORNING_9AM")}
+                      disabled={sendingIndividual === `${emp.id}_MORNING_9AM`}
+                      className="px-3 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 rounded-full text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                      title="Send Morning 9:00 AM Shift Reminder Email"
+                    >
+                      {sendingIndividual === `${emp.id}_MORNING_9AM` ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Sun className="w-3 h-3" />
+                      )}
+                      <span>Remind On</span>
+                    </button>
+
+                    <button
+                      onClick={() => handleSendIndividualReminder(emp.id, emp.name, "EVENING_4PM")}
+                      disabled={sendingIndividual === `${emp.id}_EVENING_4PM`}
+                      className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white rounded-full text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                      title="Send Evening 4:00 PM Wrap-Up Reminder Email"
+                    >
+                      {sendingIndividual === `${emp.id}_EVENING_4PM` ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Clock className="w-3 h-3" />
+                      )}
+                      <span>Remind Off</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl text-center text-zinc-400 text-xs">
+              No development team members registered yet.
+            </div>
+          )}
         </div>
       </div>
-
     </div>
   );
 }

@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   ExternalLink,
   Search,
   Download,
   Trash2,
-  Eye,
-  Phone,
-  Briefcase,
-  Calendar,
+  ChevronRight,
+  Link2,
+  LayoutGrid,
+  List,
+  Table2,
 } from "lucide-react";
 
 interface ApplicationsSectionProps {
@@ -49,100 +50,114 @@ export default function ApplicationsSection({
   setStatusFilter,
   uniquePositions,
   selectedAppIds,
-  setSelectedAppIds,
   handleSelectAllApps,
   handleSelectApp,
   handleBulkDeleteApplications,
-  handleExportSelectedToCSV,
   handleExportToCSV,
   setSelectedApplicant,
   openEmailModal,
   handleDeleteApplication,
 }: ApplicationsSectionProps) {
+  const [viewMode, setViewMode] = useState<"schedule" | "grid" | "table">("schedule");
+
   const uniqueExperiences: string[] = Array.from(
     new Set(applications.map((app: any) => app.experience))
   ).filter(Boolean) as string[];
 
+  const renderStatusPill = (st: string) => (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap shrink-0 ${
+        st === "Shortlisted"
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+          : st === "Rejected"
+          ? "bg-rose-50 text-rose-700 border-rose-200/60"
+          : st === "Reviewed"
+          ? "bg-purple-50 text-purple-700 border-purple-200/60"
+          : "bg-amber-50 text-amber-800 border-amber-200/60"
+      }`}
+    >
+      <span
+        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+          st === "Shortlisted"
+            ? "bg-emerald-500"
+            : st === "Rejected"
+            ? "bg-rose-500"
+            : st === "Reviewed"
+            ? "bg-purple-500"
+            : "bg-amber-500"
+        }`}
+      />
+      <span>{st}</span>
+    </span>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950 flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-indigo-600" />
-            <span>Received Job Applications</span>
-          </h2>
-          <p className="text-xs text-slate-500 font-medium">
-            Showing <span className="font-bold text-slate-950">{filteredApplications.length}</span> of{" "}
-            <span className="font-bold text-slate-950">{applications.length}</span> total applications
-          </p>
+    <div className="space-y-5">
+      {/* Sub-header tabs & action bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/80 pb-2.5">
+        <div className="flex items-center gap-6">
+          {["ALL", "Pending", "Reviewed", "Shortlisted", "Rejected"].map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`text-xs transition-all cursor-pointer pb-1 -mb-3 ${
+                statusFilter === st
+                  ? "border-b-2 border-zinc-900 font-semibold text-zinc-900"
+                  : "text-zinc-400 hover:text-zinc-700 font-medium"
+              }`}
+            >
+              {st === "ALL" ? "Summary" : st}
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {selectedAppIds.length > 0 && (
             <button
               onClick={handleBulkDeleteApplications}
-              className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+              className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-medium text-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer transition-all"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Selected ({selectedAppIds.length})</span>
             </button>
           )}
 
-          {applications.length > 0 && (
-            <button
-              onClick={handleBulkDeleteApplications}
-              className="bg-rose-950 hover:bg-rose-900 text-rose-100 border border-rose-800 font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
-            >
-              <Trash2 className="w-4 h-4 text-rose-400" />
-              <span>Delete All ({applications.length})</span>
-            </button>
-          )}
-
           <button
             onClick={handleExportToCSV}
-            className="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Download className="w-4 h-4 text-emerald-400" />
-            <span>Download Filtered ({filteredApplications.length})</span>
-          </button>
-
-          <button
-            onClick={handleExportToCSV}
-            className="bg-white hover:bg-slate-100 text-slate-950 border border-slate-300 font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
-          >
-            <Download className="w-4 h-4 text-slate-600" />
-            <span>Download All ({applications.length})</span>
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV ({filteredApplications.length})</span>
           </button>
         </div>
       </div>
 
       {/* FILTER BAR */}
-      <div className="bg-white border border-slate-300 p-4 rounded-xl shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-semibold">
+      <div className="bg-[#f8f8f7] border border-zinc-200/80 p-3.5 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
-          <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-            Search Applicant / Email / Phone
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Search Applicant
           </label>
           <div className="relative">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Type name, email or phone..."
-              className="w-full pl-9 pr-3 py-2 border border-slate-300 bg-slate-50 text-slate-950 focus:bg-white focus:border-slate-950 outline-none rounded-lg font-medium"
+              placeholder="Name, email or phone..."
+              className="w-full pl-8 pr-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 outline-none rounded-lg"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
         <div>
-          <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-            Filter by Job Position
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Job Position
           </label>
           <select
             value={positionFilter}
             onChange={(e) => setPositionFilter(e.target.value)}
-            className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-950 focus:bg-white focus:border-slate-950 outline-none cursor-pointer font-bold rounded-lg"
+            className="w-full px-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 outline-none cursor-pointer font-medium rounded-lg"
           >
             <option value="ALL">All Job Positions ({uniquePositions.length})</option>
             {uniquePositions.map((pos) => (
@@ -154,13 +169,13 @@ export default function ApplicationsSection({
         </div>
 
         <div>
-          <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-            Filter by Work Experience
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Work Experience
           </label>
           <select
             value={experienceFilter}
             onChange={(e) => setExperienceFilter(e.target.value)}
-            className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-950 focus:bg-white focus:border-slate-950 outline-none cursor-pointer font-bold rounded-lg"
+            className="w-full px-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 outline-none cursor-pointer font-medium rounded-lg"
           >
             <option value="ALL">All Experience Levels</option>
             {uniqueExperiences.map((exp) => (
@@ -172,13 +187,13 @@ export default function ApplicationsSection({
         </div>
 
         <div>
-          <label className="block text-[10px] uppercase font-extrabold text-slate-400 mb-1">
-            Filter by CV / Application Status
+          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+            Application Status
           </label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-950 focus:bg-white focus:border-slate-950 outline-none cursor-pointer font-bold rounded-lg"
+            className="w-full px-3 py-2 border border-zinc-200 bg-white text-zinc-900 focus:border-zinc-900 outline-none cursor-pointer font-medium rounded-lg"
           >
             <option value="ALL">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -189,13 +204,358 @@ export default function ApplicationsSection({
         </div>
       </div>
 
-      {/* Applications Table */}
-      <div className="bg-white border border-slate-300 shadow-sm rounded-xl overflow-hidden">
-        <div className="overflow-x-auto w-full">
-          <table className="w-full min-w-[850px] text-left text-xs text-slate-900 border-collapse">
-            <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest font-black">
+      {/* Section Title, View Switcher & Select All */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold text-zinc-900">
+            Candidate Applications{" "}
+            <span className="text-zinc-400 font-normal ml-1">
+              {filteredApplications.length}
+            </span>
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* View Mode Switcher: Schedule Rows | Grid Cards | Table */}
+          <div className="inline-flex items-center p-0.5 rounded-full bg-[#f4f4f2] border border-zinc-200/80 text-[11px] font-medium">
+            <button
+              type="button"
+              onClick={() => setViewMode("schedule")}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                viewMode === "schedule"
+                  ? "bg-[#111111] text-white shadow-2xs"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+              title="Schedule Rows View"
+            >
+              <List className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Schedule</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                viewMode === "grid"
+                  ? "bg-[#111111] text-white shadow-2xs"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+              title="Grid Cards View"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Grid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-[#111111] text-white shadow-2xs"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
+              title="Compact Table View"
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Table</span>
+            </button>
+          </div>
+
+          <label className="flex items-center gap-2 text-xs text-zinc-500 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={
+                filteredApplications.length > 0 &&
+                selectedAppIds.length === filteredApplications.length
+              }
+              onChange={(e) => handleSelectAllApps(e)}
+              className="w-3.5 h-3.5 accent-zinc-900 cursor-pointer rounded"
+            />
+            <span>Select All</span>
+          </label>
+        </div>
+      </div>
+
+      {/* EMPTY STATE */}
+      {filteredApplications.length === 0 ? (
+        <div className="p-12 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl text-center text-zinc-400 text-xs">
+          No job applications matched your filter criteria.
+        </div>
+      ) : viewMode === "schedule" ? (
+        /* VIEW 1: SCHEDULE ROW CARDS */
+        <div className="space-y-2.5">
+          {filteredApplications.map((app, idx) => {
+            const st = app.status || "Pending";
+            return (
+              <div
+                key={app._id}
+                className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70"
+              >
+                {/* Col 1: Checkbox + Candidate Name & Code */}
+                <div className="md:col-span-3 p-3.5 flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectedAppIds.includes(app._id)}
+                    onChange={() => handleSelectApp(app._id)}
+                    className="w-3.5 h-3.5 mt-1 accent-zinc-900 cursor-pointer rounded shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
+                    <div>
+                      <div
+                        onClick={() => setSelectedApplicant(app)}
+                        className="text-[13px] font-semibold text-zinc-900 hover:underline cursor-pointer truncate"
+                      >
+                        {app.fullName}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 truncate">
+                        {app.department || "General"}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2">
+                      <span className="text-xs font-semibold text-zinc-800">
+                        AP-{String(idx + 1).padStart(2, "0")}
+                      </span>
+                      {app.cvDriveLink && (
+                        <a
+                          href={app.cvDriveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-zinc-400 hover:text-zinc-900 transition-colors"
+                          title="Open Google Drive Resume"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Col 2: Role & Contact */}
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+                  <div>
+                    <div className="text-[13px] font-medium text-zinc-900 truncate">
+                      {app.jobTitle}
+                    </div>
+                    <div className="text-[11px] text-zinc-400">Applied Position</div>
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-medium text-zinc-800 truncate">
+                      {app.email}
+                    </div>
+                    <div className="text-[11px] text-zinc-400">Email Address</div>
+                  </div>
+                </div>
+
+                {/* Col 3: Experience, Phone, Resume */}
+                <div className="md:col-span-3 p-3.5 grid grid-cols-2 gap-2">
+                  <div className="flex flex-col justify-between">
+                    <div>
+                      <div className="text-[13px] font-medium text-zinc-900">
+                        {app.experience || "Entry"}
+                      </div>
+                      <div className="text-[11px] text-zinc-400">Experience</div>
+                    </div>
+                    <div className="pt-2">
+                      <div className="text-[12px] font-medium text-zinc-900">
+                        {app.phone || "-"}
+                      </div>
+                      <div className="text-[11px] text-zinc-400">Phone</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between">
+                    <div>
+                      {app.cvDriveLink ? (
+                        <a
+                          href={app.cvDriveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] font-medium text-[#0090ff] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Drive CV</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <div className="text-[12px] text-zinc-400">None</div>
+                      )}
+                      <div className="text-[11px] text-zinc-400">Resume</div>
+                    </div>
+                    <div className="pt-2">
+                      <div className="text-[12px] font-medium text-zinc-900">
+                        {app.createdAt
+                          ? new Date(app.createdAt).toLocaleDateString()
+                          : "-"}
+                      </div>
+                      <div className="text-[11px] text-zinc-400">Applied Date</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Col 4: Status Badge & Action Button */}
+                <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <select
+                      value={st}
+                      onChange={(e) => openEmailModal(app, e.target.value)}
+                      className="bg-[#f8f8f7] border border-zinc-200 text-zinc-800 text-[11px] font-medium px-2.5 py-1 rounded-md focus:outline-none focus:border-zinc-900 cursor-pointer"
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Reviewed">Reviewed &amp; Email</option>
+                      <option value="Shortlisted">Shortlist &amp; Email</option>
+                      <option value="Rejected">Reject &amp; Email</option>
+                    </select>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleDeleteApplication(app._id)}
+                        className="p-1 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
+                        title="Delete Applicant"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => setSelectedApplicant(app)}
+                        className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                        title="View Full Details"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    {renderStatusPill(st)}
+
+                    <button
+                      onClick={() => setSelectedApplicant(app)}
+                      className="px-3.5 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : viewMode === "grid" ? (
+        /* VIEW 2: GRID CARDS VIEW */
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredApplications.map((app, idx) => {
+            const st = app.status || "Pending";
+            const isSelected = selectedAppIds.includes(app._id);
+            return (
+              <div
+                key={app._id}
+                className={`bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 transition-all hover:border-zinc-300 ${
+                  isSelected ? "border-zinc-900 ring-1 ring-zinc-900" : "border-zinc-200/90"
+                }`}
+              >
+                {/* Card Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleSelectApp(app._id)}
+                      className="w-3.5 h-3.5 mt-1 accent-zinc-900 cursor-pointer rounded shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div
+                        onClick={() => setSelectedApplicant(app)}
+                        className="text-sm font-semibold text-zinc-900 hover:underline cursor-pointer truncate"
+                      >
+                        {app.fullName}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                        AP-{String(idx + 1).padStart(2, "0")} • {app.department || "General"}
+                      </div>
+                    </div>
+                  </div>
+
+                  {renderStatusPill(st)}
+                </div>
+
+                {/* Card Details Grid */}
+                <div className="grid grid-cols-2 gap-3 p-3 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-xs">
+                  <div className="col-span-2 min-w-0">
+                    <div className="text-[10px] text-zinc-400">Applied Position</div>
+                    <div className="font-medium text-zinc-900 truncate">{app.jobTitle}</div>
+                  </div>
+                  <div className="col-span-2 min-w-0">
+                    <div className="text-[10px] text-zinc-400">Email</div>
+                    <div className="font-medium text-zinc-800 truncate">{app.email}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-400">Experience</div>
+                    <div className="font-medium text-zinc-900">{app.experience || "Entry"}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-400">Phone</div>
+                    <div className="font-medium text-zinc-900 truncate">{app.phone || "-"}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-400">Applied Date</div>
+                    <div className="font-medium text-zinc-900">
+                      {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : "-"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-400">Resume</div>
+                    {app.cvDriveLink ? (
+                      <a
+                        href={app.cvDriveLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#0090ff] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Drive CV</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <span className="text-zinc-400">None</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Footer */}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+                  <select
+                    value={st}
+                    onChange={(e) => openEmailModal(app, e.target.value)}
+                    className="bg-[#f8f8f7] border border-zinc-200 text-zinc-800 text-[11px] font-medium px-2.5 py-1 rounded-md focus:outline-none focus:border-zinc-900 cursor-pointer"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Reviewed">Reviewed &amp; Email</option>
+                    <option value="Shortlisted">Shortlist &amp; Email</option>
+                    <option value="Rejected">Reject &amp; Email</option>
+                  </select>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => handleDeleteApplication(app._id)}
+                      className="p-1.5 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
+                      title="Delete Applicant"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setSelectedApplicant(app)}
+                      className="px-3.5 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* VIEW 3: COMPACT DATA TABLE VIEW */
+        <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">
+          <table className="w-full min-w-[920px] text-left text-xs text-zinc-800 border-collapse">
+            <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
               <tr>
-                <th className="p-4 w-12 text-center align-middle whitespace-nowrap">
+                <th className="py-3 px-4 w-10 text-center">
                   <input
                     type="checkbox"
                     checked={
@@ -203,137 +563,119 @@ export default function ApplicationsSection({
                       selectedAppIds.length === filteredApplications.length
                     }
                     onChange={(e) => handleSelectAllApps(e)}
-                    className="w-4 h-4 accent-indigo-600 cursor-pointer rounded"
-                    title="Select / Deselect All Filtered"
+                    className="w-3.5 h-3.5 accent-zinc-900 cursor-pointer rounded"
                   />
                 </th>
-                <th className="p-4 align-middle whitespace-nowrap">Applicant Name & Contact</th>
-                <th className="p-4 align-middle whitespace-nowrap">Applied Role & Dept</th>
-                <th className="p-4 align-middle whitespace-nowrap">Experience Level</th>
-                <th className="p-4 align-middle whitespace-nowrap">Google Drive Resume</th>
-                <th className="p-4 align-middle whitespace-nowrap">Current Status</th>
-                <th className="p-4 text-right align-middle whitespace-nowrap">Actions & Notify</th>
+                <th className="py-3 px-3 whitespace-nowrap">Code</th>
+                <th className="py-3 px-4 whitespace-nowrap">Applicant</th>
+                <th className="py-3 px-4 whitespace-nowrap">Position</th>
+                <th className="py-3 px-4 whitespace-nowrap">Contact</th>
+                <th className="py-3 px-4 whitespace-nowrap">Experience</th>
+                <th className="py-3 px-4 whitespace-nowrap">Resume</th>
+                <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 font-medium">
-              {filteredApplications.map((app) => (
-                <tr key={app._id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="p-4 text-center align-middle">
-                    <input
-                      type="checkbox"
-                      checked={selectedAppIds.includes(app._id)}
-                      onChange={() => handleSelectApp(app._id)}
-                      className="w-4 h-4 accent-indigo-600 cursor-pointer rounded"
-                    />
-                  </td>
-
-                  <td className="p-4 align-middle min-w-[220px]">
-                    <div className="font-extrabold text-slate-950 text-sm">
-                      {app.fullName}
-                    </div>
-                    <div className="text-slate-500 text-[11px] font-mono">
-                      {app.email}
-                    </div>
-                    {app.phone && (
-                      <div className="text-indigo-700 text-[11px] font-bold mt-0.5 flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-indigo-500 shrink-0" />
-                        <span>{app.phone}</span>
-                      </div>
-                    )}
-                  </td>
-
-                  <td className="p-4 align-middle min-w-[200px]">
-                    <div className="font-extrabold text-slate-950">{app.jobTitle}</div>
-                    <div className="text-slate-500 text-[11px] font-semibold">
-                      {app.department || "General"}
-                    </div>
-                  </td>
-
-                  <td className="p-4 align-middle whitespace-nowrap">
-                    <span className="inline-block px-3 py-1 bg-slate-100 text-slate-800 border border-slate-300 font-bold text-[11px] rounded-md shadow-2xs">
-                      {app.experience || "No experience"}
-                    </span>
-                  </td>
-
-                  <td className="p-4 align-middle whitespace-nowrap">
-                    {app.cvDriveLink ? (
-                      <a
-                        href={app.cvDriveLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-950 hover:text-white text-slate-900 px-3 py-1.5 border border-slate-300 font-bold text-[11px] uppercase rounded-md transition-all shadow-2xs cursor-pointer"
-                      >
-                        <span>Open Drive</span>
-                        <ExternalLink className="w-3 h-3 text-indigo-600" />
-                      </a>
-                    ) : (
-                      <span className="text-slate-400 text-xs italic">No Link</span>
-                    )}
-                  </td>
-
-                  <td className="p-4 align-middle whitespace-nowrap">
-                    <span
-                      className={`inline-block px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border ${
-                        app.status === "Pending"
-                          ? "bg-amber-100 text-amber-800 border-amber-300"
-                          : app.status === "Shortlisted"
-                          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                          : app.status === "Rejected"
-                          ? "bg-rose-100 text-rose-800 border-rose-300"
-                          : "bg-slate-100 text-slate-800 border-slate-300"
-                      }`}
-                    >
-                      ● {app.status || "Pending"}
-                    </span>
-                  </td>
-
-                  <td className="p-4 text-right align-middle whitespace-nowrap">
-                    <div className="inline-flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => setSelectedApplicant(app)}
-                        className="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-bold uppercase rounded-md transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Full Details</span>
-                      </button>
-
-                      <select
-                        value={app.status || "Pending"}
-                        onChange={(e) => openEmailModal(app, e.target.value)}
-                        className="bg-white border border-slate-300 text-slate-950 text-[11px] font-bold px-2.5 py-1.5 rounded-md focus:outline-none focus:border-slate-950 cursor-pointer shadow-2xs"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Reviewed">Reviewed & Email</option>
-                        <option value="Shortlisted">Shortlist & Email</option>
-                        <option value="Rejected">Reject & Email</option>
-                      </select>
-
-                      <button
-                        onClick={() => handleDeleteApplication(app._id)}
-                        className="p-1.5 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 rounded-md transition-all cursor-pointer inline-flex items-center justify-center shrink-0"
-                        title="Delete Applicant"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredApplications.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="p-12 text-center text-slate-400 font-bold uppercase tracking-wider text-xs"
+            <tbody className="divide-y divide-zinc-200/70">
+              {filteredApplications.map((app, idx) => {
+                const st = app.status || "Pending";
+                const isSelected = selectedAppIds.includes(app._id);
+                return (
+                  <tr
+                    key={app._id}
+                    className={`hover:bg-[#f8f8f7] transition-colors ${
+                      isSelected ? "bg-emerald-50/30" : ""
+                    }`}
                   >
-                    No job applications matched your filter criteria.
-                  </td>
-                </tr>
-              )}
+                    <td className="py-3 px-4 text-center">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleSelectApp(app._id)}
+                        className="w-3.5 h-3.5 accent-zinc-900 cursor-pointer rounded"
+                      />
+                    </td>
+                    <td className="py-3 px-3 font-semibold text-zinc-500 whitespace-nowrap">
+                      AP-{String(idx + 1).padStart(2, "0")}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div
+                        onClick={() => setSelectedApplicant(app)}
+                        className="font-semibold text-zinc-900 hover:underline cursor-pointer"
+                      >
+                        {app.fullName}
+                      </div>
+                      <div className="text-[11px] text-zinc-400">
+                        {app.department || "General"}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 font-medium text-zinc-900">
+                      {app.jobTitle}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="text-zinc-800">{app.email}</div>
+                      <div className="text-[11px] text-zinc-400">{app.phone || "-"}</div>
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <div className="font-medium text-zinc-900">{app.experience || "Entry"}</div>
+                      <div className="text-[11px] text-zinc-400">
+                        {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : "-"}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      {app.cvDriveLink ? (
+                        <a
+                          href={app.cvDriveLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#0090ff] hover:underline font-medium inline-flex items-center gap-1"
+                        >
+                          <span>Drive CV</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <span className="text-zinc-400">None</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        {renderStatusPill(st)}
+                        <select
+                          value={st}
+                          onChange={(e) => openEmailModal(app, e.target.value)}
+                          className="bg-[#f8f8f7] border border-zinc-200 text-zinc-800 text-[11px] font-medium px-2 py-1 rounded-md focus:outline-none focus:border-zinc-900 cursor-pointer"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Reviewed">Reviewed</option>
+                          <option value="Shortlisted">Shortlist</option>
+                          <option value="Rejected">Reject</option>
+                        </select>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setSelectedApplicant(app)}
+                          className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer"
+                        >
+                          Details
+                        </button>
+                        <button
+                          onClick={() => handleDeleteApplication(app._id)}
+                          className="p-1.5 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
+                          title="Delete Applicant"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-      </div>
+      )}
     </div>
   );
 }

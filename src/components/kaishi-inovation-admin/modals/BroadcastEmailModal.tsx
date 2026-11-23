@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   X,
   Mail,
@@ -98,6 +98,20 @@ export default function BroadcastEmailModal({
   const [selectedEmails, setSelectedEmails] = useState<Set<string>>(() => {
     return new Set(initialSelectedEmployees.map((e) => e.email.toLowerCase()));
   });
+
+  // Sync selected employees whenever the modal opens with pre-selected table/row employees
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedEmails(
+        new Set(
+          (initialSelectedEmployees || [])
+            .map((e) => e?.email?.toLowerCase())
+            .filter(Boolean) as string[]
+        )
+      );
+      setResultMsg(null);
+    }
+  }, [isOpen, initialSelectedEmployees]);
 
   // Custom External Emails
   const [customEmails, setCustomEmails] = useState<string[]>([]);
@@ -363,24 +377,24 @@ export default function BroadcastEmailModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-6xl max-h-[92vh] bg-white border border-slate-300 shadow-2xl flex flex-col overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/30 backdrop-blur-[1px] overflow-y-auto">
+      <div className="relative w-full max-w-6xl max-h-[92vh] bg-white border border-zinc-200/90 rounded-2xl shadow-xl flex flex-col overflow-hidden my-auto">
         {/* HEADER BAR */}
-        <div className="bg-slate-950 text-white px-5 sm:px-7 py-4.5 flex items-center justify-between border-b-4 border-emerald-500 shrink-0">
+        <div className="bg-[#f8f8f7] text-zinc-900 px-5 sm:px-6 py-4 flex items-center justify-between border-b border-zinc-200/80 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xs bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-              <Mail className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-lg bg-[#111111] flex items-center justify-center text-white">
+              <Mail className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-white">
+                <h2 className="text-sm sm:text-base font-semibold text-zinc-900">
                   Send Custom / Broadcast Email
                 </h2>
-                <span className="bg-emerald-500 text-slate-950 font-black text-[10px] uppercase px-2 py-0.5 rounded-xs tracking-wider">
-                  TEAM COMMUNICATIONS
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-medium text-[10px] px-2 py-0.5 rounded-md">
+                  Team Communications
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-zinc-500">
                 Filter employees by assigned project, position, or select individually &amp; add custom emails to send simultaneously.
               </p>
             </div>
@@ -388,20 +402,20 @@ export default function BroadcastEmailModal({
 
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xs hover:bg-slate-800 transition-colors cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-900 p-1.5 rounded-lg hover:bg-zinc-200/60 transition-colors cursor-pointer"
             title="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* STATUS MESSAGE BANNER */}
         {resultMsg && (
           <div
-            className={`px-6 py-3 text-xs font-bold flex items-center justify-between ${
+            className={`px-6 py-3 text-xs font-medium flex items-center justify-between ${
               resultMsg.type === "success"
-                ? "bg-emerald-50 border-b border-emerald-200 text-emerald-900"
-                : "bg-rose-50 border-b border-rose-200 text-rose-900"
+                ? "bg-emerald-50 border-b border-emerald-200 text-emerald-800"
+                : "bg-rose-50 border-b border-rose-200 text-rose-800"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -414,7 +428,7 @@ export default function BroadcastEmailModal({
             </div>
             <button
               onClick={() => setResultMsg(null)}
-              className="text-slate-400 hover:text-slate-700 cursor-pointer text-xs"
+              className="text-zinc-400 hover:text-zinc-700 cursor-pointer text-xs"
             >
               &times;
             </button>
@@ -422,37 +436,37 @@ export default function BroadcastEmailModal({
         )}
 
         {/* MAIN BODY: 2 COLUMN LAYOUT (RECIPIENT FILTER ON LEFT, COMPOSE ON RIGHT) */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200/80">
           
           {/* ================= LEFT COLUMN: RECIPIENT SELECTION & FILTERS (5 Cols) ================= */}
-          <div className="lg:col-span-5 p-4 sm:p-5 bg-slate-50 flex flex-col space-y-4 overflow-y-auto">
+          <div className="lg:col-span-5 p-4 sm:p-5 bg-[#f8f8f7] flex flex-col space-y-4 overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-black uppercase text-slate-900 tracking-wider flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-emerald-600" />
-                  Target Recipients &amp; Filters
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>Target Recipients &amp; Filters</span>
                 </span>
-                <span className="text-xs font-black font-mono px-2 py-0.5 bg-slate-950 text-white rounded-xs">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 bg-[#111111] text-white rounded-full">
                   {totalRecipientCount} Selected
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-zinc-400">
                 Filter employees below and check boxes to select recipients.
               </p>
             </div>
 
             {/* FILTERS PANEL */}
-            <div className="bg-white p-3.5 border border-slate-300 space-y-2.5 shadow-xs">
+            <div className="bg-white p-3.5 border border-zinc-200/90 rounded-xl space-y-2.5">
               {/* Filter 1: Assigned Project */}
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-slate-700 mb-1 flex items-center gap-1">
-                  <FolderKanban className="w-3 h-3 text-emerald-600" />
-                  Filter by Assigned Project
+                <label className="block text-[11px] font-medium text-zinc-600 mb-1 flex items-center gap-1">
+                  <FolderKanban className="w-3 h-3 text-zinc-400" />
+                  <span>Filter by Assigned Project</span>
                 </label>
                 <select
                   value={selectedProject}
                   onChange={(e) => setSelectedProject(e.target.value)}
-                  className="w-full p-2 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-950"
+                  className="w-full p-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                 >
                   <option value="ALL">All Projects ({ongoingProjects.length} active)</option>
                   {ongoingProjects.map((p) => {
@@ -469,14 +483,14 @@ export default function BroadcastEmailModal({
               {/* Filter 2: Position */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-slate-700 mb-1 flex items-center gap-1">
-                    <Briefcase className="w-3 h-3 text-blue-600" />
-                    Position / Role
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1 flex items-center gap-1">
+                    <Briefcase className="w-3 h-3 text-zinc-400" />
+                    <span>Position / Role</span>
                   </label>
                   <select
                     value={selectedPosition}
                     onChange={(e) => setSelectedPosition(e.target.value)}
-                    className="w-full p-2 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-950"
+                    className="w-full p-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                   >
                     <option value="ALL">All Positions</option>
                     {positionsList.map((pos) => (
@@ -489,13 +503,13 @@ export default function BroadcastEmailModal({
 
                 {/* Filter 3: Track */}
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-slate-700 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1">
                     Track &amp; Type
                   </label>
                   <select
                     value={selectedTrack}
                     onChange={(e) => setSelectedTrack(e.target.value)}
-                    className="w-full p-2 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-950"
+                    className="w-full p-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                   >
                     <option value="ALL">All Tracks</option>
                     <option value="DEVELOPMENT">Development Track</option>
@@ -506,33 +520,33 @@ export default function BroadcastEmailModal({
 
               {/* Search Keyword */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   placeholder="Search by name, email, or university..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-950"
+                  className="w-full pl-8 pr-3 py-1.5 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                 />
               </div>
 
               {/* Quick Select Buttons */}
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200">
-                <div className="text-[10px] text-slate-500 font-bold">
-                  Matches: <span className="text-slate-950">{filteredEmployees.length}</span>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+                <div className="text-[11px] text-zinc-500 font-medium">
+                  Matches: <span className="text-zinc-900 font-semibold">{filteredEmployees.length}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={selectAllFiltered}
-                    className="text-[10px] font-extrabold uppercase px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer"
+                    className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 cursor-pointer"
                   >
                     Select All ({filteredEmployees.length})
                   </button>
                   <button
                     type="button"
                     onClick={deselectAllFiltered}
-                    className="text-[10px] font-extrabold uppercase px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 cursor-pointer"
+                    className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-600 border border-zinc-200/80 cursor-pointer"
                   >
                     Deselect
                   </button>
@@ -540,7 +554,7 @@ export default function BroadcastEmailModal({
                     <button
                       type="button"
                       onClick={clearAllSelected}
-                      className="text-[10px] font-extrabold uppercase px-2 py-1 text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer"
+                      className="text-[10px] font-medium px-2.5 py-1 rounded-full text-rose-600 hover:bg-rose-50 border border-rose-200/70 cursor-pointer"
                       title="Clear all selected"
                     >
                       Clear
@@ -551,9 +565,9 @@ export default function BroadcastEmailModal({
             </div>
 
             {/* SCROLLABLE EMPLOYEES CHECKLIST */}
-            <div className="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto border border-slate-300 bg-white divide-y divide-slate-100">
+            <div className="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto border border-zinc-200/90 rounded-xl bg-white divide-y divide-zinc-100">
               {filteredEmployees.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-400 font-mono">
+                <div className="p-6 text-center text-xs text-zinc-400">
                   No employees match the current filters.
                 </div>
               ) : (
@@ -565,7 +579,7 @@ export default function BroadcastEmailModal({
                       key={emp.id || emp._id || emp.email}
                       onClick={() => toggleEmployee(emp.email)}
                       className={`p-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                        isChecked ? "bg-emerald-50/70 hover:bg-emerald-100/70" : "hover:bg-slate-50"
+                        isChecked ? "bg-emerald-50/50 hover:bg-emerald-50" : "hover:bg-[#f8f8f7]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -580,26 +594,26 @@ export default function BroadcastEmailModal({
                           {isChecked ? (
                             <CheckSquare className="w-4 h-4 text-emerald-600" />
                           ) : (
-                            <Square className="w-4 h-4 text-slate-400" />
+                            <Square className="w-4 h-4 text-zinc-300" />
                           )}
                         </button>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
+                          <div className="text-xs font-semibold text-zinc-900 truncate flex items-center gap-1.5">
                             <span>{emp.name}</span>
                             {emp.employmentType === "INTERN" && (
-                              <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 bg-purple-100 text-purple-700 rounded-xs">
+                              <span className="text-[9px] font-semibold px-2 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/70 rounded-full">
                                 Intern
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-500 font-mono truncate">
+                          <div className="text-[10px] text-zinc-400 truncate">
                             {emp.email}
                           </div>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="text-[10px] font-semibold text-slate-600 block truncate max-w-[120px]">
+                        <span className="text-[10px] font-medium text-zinc-500 block truncate max-w-[120px]">
                           {emp.position || emp.role}
                         </span>
                       </div>
@@ -610,10 +624,10 @@ export default function BroadcastEmailModal({
             </div>
 
             {/* CUSTOM EMAIL INPUT SECTION */}
-            <div className="bg-white p-3 border border-slate-300 space-y-2">
-              <label className="block text-[10px] font-extrabold uppercase text-slate-700 flex items-center justify-between">
+            <div className="bg-white p-3.5 border border-zinc-200/90 rounded-xl space-y-2">
+              <label className="block text-[11px] font-medium text-zinc-700 flex items-center justify-between">
                 <span>Add Custom External Email</span>
-                <span className="text-slate-400 font-normal">Press Enter to add</span>
+                <span className="text-zinc-400 font-normal">Press Enter to add</span>
               </label>
 
               <div className="flex items-center gap-1.5">
@@ -628,12 +642,12 @@ export default function BroadcastEmailModal({
                     }
                   }}
                   placeholder="e.g. mentor@domain.com"
-                  className="flex-1 p-2 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-950 font-mono"
+                  className="flex-1 p-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomEmail}
-                  className="px-3 py-2 bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase cursor-pointer shrink-0 flex items-center gap-1"
+                  className="px-3.5 py-2 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full cursor-pointer shrink-0 flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -641,7 +655,7 @@ export default function BroadcastEmailModal({
               </div>
 
               {customEmailError && (
-                <div className="text-[11px] text-rose-600 font-bold flex items-center gap-1">
+                <div className="text-[11px] text-rose-600 font-medium flex items-center gap-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{customEmailError}</span>
                 </div>
@@ -653,7 +667,7 @@ export default function BroadcastEmailModal({
                   {customEmails.map((cEmail) => (
                     <span
                       key={cEmail}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-mono rounded-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-800 border border-sky-200/70 text-[10px] font-medium rounded-full"
                     >
                       <span>{cEmail}</span>
                       <button
@@ -671,22 +685,22 @@ export default function BroadcastEmailModal({
 
             {/* SELECTED RECIPIENTS PREVIEW CHIPS */}
             {totalRecipientCount > 0 && (
-              <div className="bg-slate-100 p-2.5 border border-slate-300 rounded-xs space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-extrabold uppercase text-slate-700">
+              <div className="bg-white p-3 border border-zinc-200/90 rounded-xl space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-medium text-zinc-700">
                   <span>Selected List ({totalRecipientCount})</span>
-                  <span className="text-emerald-700 font-bold">Ready to Receive</span>
+                  <span className="text-emerald-700 font-semibold">Ready to Receive</span>
                 </div>
                 <div className="max-h-20 overflow-y-auto flex flex-wrap gap-1">
                   {Array.from(selectedEmails).map((e) => (
                     <span
                       key={e}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100/90 text-emerald-900 text-[10px] font-mono border border-emerald-300 rounded-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-800 text-[10px] font-medium border border-emerald-200/70 rounded-full"
                     >
                       <span className="truncate max-w-[140px]">{e}</span>
                       <button
                         type="button"
                         onClick={() => toggleEmployee(e)}
-                        className="text-emerald-700 hover:text-rose-700 font-bold cursor-pointer"
+                        className="text-emerald-700 hover:text-rose-700 font-semibold cursor-pointer"
                       >
                         &times;
                       </button>
@@ -695,13 +709,13 @@ export default function BroadcastEmailModal({
                   {customEmails.map((e) => (
                     <span
                       key={e}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-sky-100 text-sky-900 text-[10px] font-mono border border-sky-300 rounded-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-800 text-[10px] font-medium border border-sky-200/70 rounded-full"
                     >
                       <span className="truncate max-w-[140px]">{e}</span>
                       <button
                         type="button"
                         onClick={() => removeCustomEmail(e)}
-                        className="text-sky-700 hover:text-rose-700 font-bold cursor-pointer"
+                        className="text-sky-700 hover:text-rose-700 font-semibold cursor-pointer"
                       >
                         &times;
                       </button>
@@ -715,46 +729,46 @@ export default function BroadcastEmailModal({
           {/* ================= RIGHT COLUMN: EMAIL COMPOSER & PREVIEW (7 Cols) ================= */}
           <div className="lg:col-span-7 p-4 sm:p-6 bg-white flex flex-col space-y-4 overflow-y-auto">
             {/* Top Toolbar: View Mode & Quick Templates */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-              <div className="flex items-center gap-1 bg-slate-100 p-1 border border-slate-300 rounded-xs">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200/80">
+              <div className="flex items-center gap-1 bg-[#f4f4f2] p-1 border border-zinc-200/80 rounded-full">
                 <button
                   type="button"
                   onClick={() => setViewMode("compose")}
-                  className={`px-3 py-1 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer flex items-center gap-1.5 ${
                     viewMode === "compose"
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-600 hover:text-slate-950"
+                      ? "bg-[#111111] text-white shadow-2xs"
+                      : "text-zinc-600 hover:text-zinc-900"
                   }`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-emerald-600" />
+                  <Edit3 className="w-3.5 h-3.5" />
                   <span>Compose</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("preview")}
-                  className={`px-3 py-1 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer flex items-center gap-1.5 ${
                     viewMode === "preview"
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-600 hover:text-slate-950"
+                      ? "bg-[#111111] text-white shadow-2xs"
+                      : "text-zinc-600 hover:text-zinc-900"
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5 text-sky-600" />
+                  <Eye className="w-3.5 h-3.5" />
                   <span>Email Preview</span>
                 </button>
               </div>
 
               {/* Quick Template Presets */}
-              <div className="flex items-center gap-1 flex-wrap">
-                <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1 mr-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] font-medium text-zinc-400 flex items-center gap-1 mr-1">
                   <Sparkles className="w-3 h-3 text-amber-500" />
-                  Presets:
+                  <span>Presets:</span>
                 </span>
                 {TEMPLATES.map((tmpl) => (
                   <button
                     key={tmpl.name}
                     type="button"
                     onClick={() => applyTemplate(tmpl)}
-                    className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold uppercase border border-slate-300 rounded-xs cursor-pointer transition-colors"
+                    className="px-2.5 py-0.5 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 text-[10px] font-medium border border-zinc-200/80 rounded-full cursor-pointer transition-colors"
                   >
                     {tmpl.name}
                   </button>
@@ -766,7 +780,7 @@ export default function BroadcastEmailModal({
               <div className="space-y-4">
                 {/* Category Selector */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-800 mb-1.5">
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1.5">
                     Email Category / Header Badge
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -777,10 +791,10 @@ export default function BroadcastEmailModal({
                           key={cat.label}
                           type="button"
                           onClick={() => setCategory(cat.label)}
-                          className={`px-2.5 py-1 text-[10px] font-extrabold uppercase border rounded-xs cursor-pointer transition-all ${
+                          className={`px-3 py-1 text-[10px] font-semibold border rounded-full cursor-pointer transition-all ${
                             isSelected
-                              ? "ring-2 ring-slate-950 shadow-xs text-white"
-                              : "text-slate-700 hover:bg-slate-100"
+                              ? "ring-2 ring-zinc-900 shadow-2xs text-white"
+                              : "text-zinc-700 hover:bg-zinc-100"
                           }`}
                           style={{
                             backgroundColor: isSelected ? cat.color : cat.bg,
@@ -797,7 +811,7 @@ export default function BroadcastEmailModal({
 
                 {/* Subject */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-800 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1">
                     Email Subject Line <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -806,30 +820,30 @@ export default function BroadcastEmailModal({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="e.g. Sprint Review & Architecture Sync Meeting"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-950 focus:outline-none focus:border-slate-950"
+                    className="w-full p-2.5 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                   />
                 </div>
 
                 {/* Heading (Optional Title inside email body) */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-800 mb-1 flex items-center justify-between">
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1 flex items-center justify-between">
                     <span>Email Body Heading (Optional)</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Defaults to Subject if blank</span>
+                    <span className="text-[10px] text-zinc-400 font-normal">Defaults to Subject if blank</span>
                   </label>
                   <input
                     type="text"
                     value={heading}
                     onChange={(e) => setHeading(e.target.value)}
                     placeholder="Defaults to subject line above..."
-                    className="w-full p-2 bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-slate-950"
+                    className="w-full p-2 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg text-xs text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
                   />
                 </div>
 
                 {/* Message Body */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-800 mb-1 flex items-center justify-between">
+                  <label className="block text-[11px] font-medium text-zinc-600 mb-1 flex items-center justify-between">
                     <span>Message Body <span className="text-rose-500">*</span></span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-zinc-400">
                       {message.length} characters
                     </span>
                   </label>
@@ -839,26 +853,26 @@ export default function BroadcastEmailModal({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Type your official announcement, task notice, or instructions here. Line breaks are preserved..."
-                    className="w-full p-3 bg-slate-50 border border-slate-300 text-xs font-sans text-slate-950 focus:outline-none focus:border-slate-950 leading-relaxed font-normal"
+                    className="w-full p-3 bg-[#f8f8f7] border border-zinc-200/90 rounded-xl text-xs text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white leading-relaxed"
                   />
                 </div>
 
                 {/* DO NOT REPLY Checkbox */}
-                <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xs">
+                <div className="p-3.5 bg-rose-50/60 border border-rose-200/80 rounded-xl">
                   <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isDoNotReply}
                       onChange={(e) => setIsDoNotReply(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 text-rose-600 rounded-xs border-slate-300 focus:ring-rose-500 cursor-pointer"
+                      className="mt-0.5 h-4 w-4 accent-rose-600 rounded border-zinc-300 cursor-pointer"
                     />
                     <div className="text-xs">
-                      <span className="font-extrabold uppercase text-rose-900 flex items-center gap-1.5">
+                      <span className="font-semibold text-rose-900 flex items-center gap-1.5">
                         <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                        Mark as "DO NOT REPLY" Automated Notification (Recommended)
+                        <span>Mark as &quot;DO NOT REPLY&quot; Automated Notification (Recommended)</span>
                       </span>
                       <p className="text-[11px] text-rose-700 mt-0.5 leading-normal">
-                        Email will prominently feature red "DO NOT REPLY" warning banners, unmonitored mailbox disclaimers, and subject tag.
+                        Email will prominently feature red &quot;DO NOT REPLY&quot; warning banners, unmonitored mailbox disclaimers, and subject tag.
                       </p>
                     </div>
                   </label>
@@ -867,25 +881,25 @@ export default function BroadcastEmailModal({
             ) : (
               /* LIVE PREVIEW OF EMAIL */
               <div className="space-y-4">
-                <div className="text-xs text-slate-500 font-medium">
+                <div className="text-xs text-zinc-500">
                   This is an exact preview of the email template that each selected recipient will receive in their inbox:
                 </div>
 
                 {/* Email Mock Container */}
-                <div className="border border-slate-300 rounded-xs bg-[#f4f5f7] p-4 sm:p-6 shadow-inner">
-                  <div className="max-w-xl mx-auto bg-white border border-slate-300 rounded-lg overflow-hidden shadow-sm">
+                <div className="border border-zinc-200/90 rounded-xl bg-[#f8f8f7] p-4 sm:p-6">
+                  <div className="max-w-xl mx-auto bg-white border border-zinc-200/90 rounded-xl overflow-hidden shadow-xs">
                     {/* Header */}
-                    <div className="bg-[#090d16] p-6 border-b-4 border-emerald-500 flex items-center justify-between">
+                    <div className="bg-[#111111] p-6 border-b-4 border-emerald-500 flex items-center justify-between">
                       <div>
-                        <div className="text-white font-black text-sm uppercase tracking-widest">
+                        <div className="text-white font-semibold text-sm uppercase tracking-wider">
                           KAISHI INNOVATIONS
                         </div>
-                        <div className="text-sky-400 text-[10px] font-bold uppercase tracking-wider mt-0.5">
+                        <div className="text-sky-400 text-[10px] font-medium uppercase tracking-wider mt-0.5">
                           {category}
                         </div>
                       </div>
                       <span
-                        className="text-[9px] font-black uppercase px-2.5 py-1 rounded-xs tracking-wider text-white"
+                        className="text-[10px] font-semibold uppercase px-3 py-1 rounded-full tracking-wider text-white"
                         style={{ backgroundColor: currentCategoryObj.color }}
                       >
                         {currentCategoryObj.label}
@@ -895,7 +909,7 @@ export default function BroadcastEmailModal({
                     {/* Body */}
                     <div className="p-6">
                       {isDoNotReply && (
-                        <div className="bg-rose-50 border border-rose-300 rounded-md p-3 mb-5 flex items-start gap-2.5">
+                        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 mb-5 flex items-start gap-2.5">
                           <span className="text-base leading-none">⚠️</span>
                           <div className="text-[11px] text-rose-900 leading-snug">
                             <strong>AUTOMATED NOTIFICATION &bull; PLEASE DO NOT REPLY</strong>
@@ -906,23 +920,23 @@ export default function BroadcastEmailModal({
                         </div>
                       )}
 
-                      <h1 className="text-base font-black text-slate-950 mb-3 leading-snug">
+                      <h1 className="text-base font-semibold text-zinc-900 mb-3 leading-snug">
                         {heading || subject || "Your Email Subject Here"}
                       </h1>
 
-                      <p className="text-xs font-bold text-slate-800 mb-3">
+                      <p className="text-xs font-semibold text-zinc-800 mb-3">
                         Dear Team Member,
                       </p>
 
-                      <div className="text-xs leading-relaxed text-slate-700 whitespace-pre-line border-l-2 border-slate-200 pl-3 my-3">
+                      <div className="text-xs leading-relaxed text-zinc-700 whitespace-pre-line border-l-2 border-zinc-200 pl-3 my-3">
                         {cleanPreviewMessage || "Your message body content will appear here..."}
                       </div>
                     </div>
 
                     {/* Footer */}
-                    <div className="bg-slate-50 p-4 border-t border-slate-200 text-center text-[10px] text-slate-500">
+                    <div className="bg-[#f8f8f7] p-4 border-t border-zinc-200/80 text-center text-[10px] text-zinc-500">
                       <strong>KAISHI INNOVATIONS INC. &bull; GLOBAL OPERATIONS</strong>
-                      <div className="text-[9px] text-slate-400 mt-0.5">
+                      <div className="text-[9px] text-zinc-400 mt-0.5">
                         Automated Broadcast Service &bull; Internal Work Document
                       </div>
                     </div>
@@ -934,9 +948,9 @@ export default function BroadcastEmailModal({
         </div>
 
         {/* FOOTER ACTIONS */}
-        <div className="bg-slate-100 px-6 py-4 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="text-xs text-slate-600 font-medium flex items-center gap-2">
-            <span className="font-bold text-slate-900 font-mono text-sm">
+        <div className="bg-[#f8f8f7] px-6 py-3.5 border-t border-zinc-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+          <div className="text-xs text-zinc-500 flex items-center gap-1.5">
+            <span className="font-semibold text-zinc-900">
               {totalRecipientCount}
             </span>
             <span>Total Recipient(s) will receive this email</span>
@@ -947,7 +961,7 @@ export default function BroadcastEmailModal({
               type="button"
               onClick={onClose}
               disabled={sending}
-              className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-200 font-bold uppercase text-xs cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 hover:bg-zinc-100 font-medium text-xs cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -955,17 +969,17 @@ export default function BroadcastEmailModal({
               type="button"
               onClick={handleSendBroadcast}
               disabled={sending || totalRecipientCount === 0 || !subject.trim() || !message.trim()}
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold uppercase text-xs tracking-wider flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               {sending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   <span>Sending ({totalRecipientCount})...</span>
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4 text-emerald-200" />
-                  <span>Send Email to {totalRecipientCount} Recipients</span>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send Email ({totalRecipientCount})</span>
                 </>
               )}
             </button>

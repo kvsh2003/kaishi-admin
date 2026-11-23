@@ -84,10 +84,10 @@ export default function ProjectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 my-8">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px] overflow-y-auto">
+      <div className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden my-8">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80">
+          <h3 className="text-sm sm:text-base font-semibold text-zinc-900">
             {editingProjectId ? "Edit Project Details" : "Add New Showcase Project"}
           </h3>
           <button
@@ -95,17 +95,17 @@ export default function ProjectModal({
               setErrors({});
               setShowProjectModal(false);
             }}
-            className="text-slate-400 hover:text-slate-950 p-1 cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-900 p-1 rounded-lg hover:bg-zinc-200/60 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 text-left text-xs max-h-[75vh] overflow-y-auto pr-1">
+        <form onSubmit={onSubmit} noValidate className="p-6 space-y-4 text-left text-xs max-h-[78vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Title *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Title <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -117,14 +117,14 @@ export default function ProjectModal({
                 }}
                 onBlur={(e) => validateField("title", e.target.value)}
                 placeholder="e.g. Remedy"
-                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                   errors.title
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.title && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.title}</span>
                 </p>
@@ -132,8 +132,8 @@ export default function ProjectModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Subtitle *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Subtitle <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -145,14 +145,14 @@ export default function ProjectModal({
                 }}
                 onBlur={(e) => validateField("subtitle", e.target.value)}
                 placeholder="e.g. Clothing Brand"
-                className={`w-full p-3 border outline-none font-medium transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                   errors.subtitle
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.subtitle && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.subtitle}</span>
                 </p>
@@ -162,7 +162,7 @@ export default function ProjectModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
+              <label className="block font-medium text-zinc-700 mb-1">
                 Categories (Comma Separated)
               </label>
               <input
@@ -172,13 +172,13 @@ export default function ProjectModal({
                   setProjectForm({ ...projectForm, categoriesInput: e.target.value })
                 }
                 placeholder="Web Development, E-Commerce"
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal"
               />
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Date *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Date <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
@@ -189,14 +189,14 @@ export default function ProjectModal({
                   if (errors.date) validateField("date", e.target.value);
                 }}
                 onBlur={(e) => validateField("date", e.target.value)}
-                className={`w-full p-3 border outline-none font-bold transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                   errors.date
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.date && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.date}</span>
                 </p>
@@ -206,7 +206,7 @@ export default function ProjectModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
+              <label className="block font-medium text-zinc-700 mb-1">
                 Tag Label
               </label>
               <input
@@ -216,12 +216,12 @@ export default function ProjectModal({
                   setProjectForm({ ...projectForm, tagLabel: e.target.value })
                 }
                 placeholder="e.g. Retail"
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal"
               />
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
+              <label className="block font-medium text-zinc-700 mb-1">
                 Tag Color (Tailwind Classes)
               </label>
               <input
@@ -231,13 +231,13 @@ export default function ProjectModal({
                   setProjectForm({ ...projectForm, tagColor: e.target.value })
                 }
                 placeholder="text-purple-600 bg-purple-50 border border-purple-100"
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-mono text-[11px]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-mono text-[11px]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
+            <label className="block font-medium text-zinc-700 mb-1">
               Project Link / URL
             </label>
             <input
@@ -249,14 +249,14 @@ export default function ProjectModal({
               }}
               onBlur={(e) => validateField("link", e.target.value)}
               placeholder="https://remedy-nu.vercel.app/"
-              className={`w-full p-3 border outline-none font-medium transition-colors ${
+              className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                 errors.link
-                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                  ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
               }`}
             />
             {errors.link && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.link}</span>
               </p>
@@ -264,7 +264,7 @@ export default function ProjectModal({
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
+            <label className="block font-medium text-zinc-700 mb-1">
               Description
             </label>
             <textarea
@@ -274,13 +274,13 @@ export default function ProjectModal({
                 setProjectForm({ ...projectForm, description: e.target.value })
               }
               placeholder="A stylish and responsive e-commerce platform..."
-              className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium resize-none"
+              className="w-full p-3.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal resize-none"
             />
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Project Cover Image {!editingProjectId && "*"}
+            <label className="block font-medium text-zinc-700 mb-1">
+              Project Cover Image {!editingProjectId && <span className="text-rose-500">*</span>}
             </label>
             <input
               type="file"
@@ -305,16 +305,16 @@ export default function ProjectModal({
                   setProjectImagePreview(URL.createObjectURL(file));
                 }
               }}
-              className="w-full p-2 border border-slate-300 bg-slate-50 text-slate-900 text-xs font-semibold"
+              className="w-full p-1.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] text-zinc-700 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#111111] file:text-white hover:file:bg-zinc-800 cursor-pointer"
             />
             {errors.image && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.image}</span>
               </p>
             )}
             {projectImagePreview && (
-              <div className="mt-3 relative w-full h-40 bg-slate-900 border border-slate-300 overflow-hidden">
+              <div className="mt-3 relative w-full h-40 bg-[#f4f4f2] border border-zinc-200 rounded-lg overflow-hidden">
                 <img
                   src={projectImagePreview}
                   alt="Preview"
@@ -324,21 +324,21 @@ export default function ProjectModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-200/80">
             <button
               type="button"
               onClick={() => {
                 setErrors({});
                 setShowProjectModal(false);
               }}
-              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px] cursor-pointer hover:bg-slate-100"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 font-medium text-xs cursor-pointer hover:bg-zinc-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={projectSubmitting}
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold uppercase text-[11px] shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full shadow-2xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               {projectSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{projectSubmitting ? "Uploading..." : editingProjectId ? "Save & Update Project" : "Create Project"}</span>
@@ -349,4 +349,3 @@ export default function ProjectModal({
     </div>
   );
 }
-

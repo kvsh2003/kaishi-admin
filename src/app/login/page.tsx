@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, Loader2, RefreshCw, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { validateEmail, validatePassword, validateOTP } from "@/lib/validation";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("example@gmail.com");
@@ -156,27 +157,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#f4f4f3] overflow-hidden">
-      {/* Background Architectural Lines */}
-      <div className="absolute inset-0 pointer-events-none flex justify-between w-full opacity-30 z-0">
-        <div className="w-px h-full bg-slate-400" />
-        <div className="w-px h-full bg-slate-400" />
-        <div className="w-px h-full bg-slate-400" />
-        <div className="w-px h-full bg-slate-400" />
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#f4f4f2] overflow-hidden">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeToggle variant="pill" />
       </div>
-
-      <div className="relative z-10 w-full max-w-md bg-white border border-slate-300 p-8 sm:p-10 shadow-2xl space-y-8">
+      <div className="relative z-10 w-full max-w-md bg-white border border-zinc-200/90 rounded-2xl p-8 sm:p-10 shadow-sm space-y-7">
         <div className="space-y-2 text-center">
-          <div className="w-12 h-12 bg-slate-950 text-white flex items-center justify-center mx-auto mb-4 border border-slate-800 shadow-md">
-            <ShieldCheck className="w-6 h-6" />
+          <div className="w-11 h-11 bg-[#111111] text-white rounded-lg flex items-center justify-center mx-auto mb-3 font-semibold text-sm tracking-tight shadow-2xs">
+            KA
           </div>
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+          <span className="text-[11px] font-medium text-zinc-400 block">
             Internal Operations Portal
           </span>
-          <h1 className="text-3xl font-black text-slate-950 uppercase tracking-tight">
+          <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">
             Kaishi Admin
           </h1>
-          <p className="text-xs text-slate-600 font-medium">
+          <p className="text-xs text-zinc-500">
             {showOtpStep
               ? "Two-Factor Security Verification Required"
               : "Enter authorized credentials to access management dashboard."}
@@ -184,22 +180,22 @@ export default function LoginPage() {
         </div>
 
         {infoMessage && (
-          <div className="p-3 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold text-center rounded-xs">
+          <div className="p-3 bg-sky-50 border border-sky-200/80 text-sky-800 text-xs font-medium text-center rounded-lg">
             {infoMessage}
           </div>
         )}
 
         {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center rounded-xs">
+          <div className="p-3 bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-medium text-center rounded-lg">
             {error}
           </div>
         )}
 
         {!showOtpStep ? (
           /* STEP 1: PASSWORD LOGIN FORM */
-          <form onSubmit={handleLogin} noValidate className="space-y-5 text-left">
+          <form onSubmit={handleLogin} noValidate className="space-y-4 text-left">
             <div>
-              <label className="block text-xs font-bold text-slate-950 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                 Admin Email Address
               </label>
               <div className="relative">
@@ -213,16 +209,16 @@ export default function LoginPage() {
                   }}
                   onBlur={(e) => validateField("email", e.target.value)}
                   placeholder="kaishiinnovations@gmail.com"
-                  className={`w-full px-4 py-3 pl-10 border text-slate-950 text-sm focus:outline-none transition-colors ${
+                  className={`w-full px-3.5 py-2.5 pl-9 border rounded-lg text-zinc-900 text-xs focus:outline-none transition-colors ${
                     fieldErrors.email
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:border-zinc-900 focus:bg-white"
                   }`}
                 />
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
               {fieldErrors.email && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{fieldErrors.email}</span>
                 </p>
@@ -230,7 +226,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-950 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                 Admin Password
               </label>
               <div className="relative">
@@ -244,28 +240,28 @@ export default function LoginPage() {
                   }}
                   onBlur={(e) => validateField("password", e.target.value)}
                   placeholder="••••••••••••"
-                  className={`w-full px-4 py-3 pl-10 pr-10 border text-slate-950 text-sm focus:outline-none transition-colors ${
+                  className={`w-full px-3.5 py-2.5 pl-9 pr-9 border rounded-lg text-zinc-900 text-xs focus:outline-none transition-colors ${
                     fieldErrors.password
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:border-zinc-900 focus:bg-white"
                   }`}
                 />
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-950 transition-colors p-1"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900 transition-colors p-1"
                   title={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
-                    <EyeOff className="w-4 h-4 text-slate-600" />
+                    <EyeOff className="w-4 h-4" />
                   ) : (
-                    <Eye className="w-4 h-4 text-slate-600" />
+                    <Eye className="w-4 h-4" />
                   )}
                 </button>
               </div>
               {fieldErrors.password && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{fieldErrors.password}</span>
                 </p>
@@ -276,7 +272,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-widest py-4 rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                className="w-full bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs py-3 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -286,7 +282,7 @@ export default function LoginPage() {
                 ) : (
                   <>
                     <span>Proceed to 2FA Code</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
               </button>
@@ -294,14 +290,14 @@ export default function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA OTP VERIFICATION FORM */
-          <form onSubmit={handleVerifyOtp} noValidate className="space-y-5 text-left">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-700">
-              <span className="font-bold text-slate-900 block">Sent to: {email}</span>
-              <span className="text-[11px] text-slate-500">Code is valid for 10 minutes.</span>
+          <form onSubmit={handleVerifyOtp} noValidate className="space-y-4 text-left">
+            <div className="p-3 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-xs text-zinc-600">
+              <span className="font-semibold text-zinc-900 block">Sent to: {email}</span>
+              <span className="text-[11px] text-zinc-400">Code is valid for 10 minutes.</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-950 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                 6-Digit Verification Code
               </label>
               <div className="relative">
@@ -317,16 +313,16 @@ export default function LoginPage() {
                   }}
                   onBlur={(e) => validateField("otp", e.target.value)}
                   placeholder="123456"
-                  className={`w-full px-4 py-3 pl-10 border text-slate-950 text-lg font-mono tracking-widest text-center focus:outline-none bg-slate-50 uppercase font-black transition-colors ${
+                  className={`w-full px-4 py-2.5 pl-9 border rounded-lg text-zinc-900 text-base font-mono tracking-widest text-center focus:outline-none bg-[#f8f8f7] font-semibold transition-colors ${
                     fieldErrors.otp
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 focus:border-slate-950 focus:bg-white"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 focus:border-zinc-900 focus:bg-white"
                   }`}
                 />
-                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
               {fieldErrors.otp && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1 justify-center">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1 justify-center">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{fieldErrors.otp}</span>
                 </p>
@@ -337,7 +333,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={otpLoading || otp.length < 6}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-widest py-4 rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                className="w-full bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs py-3 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50"
               >
                 {otpLoading ? (
                   <>
@@ -356,15 +352,15 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowOtpStep(false)}
-                  className="text-slate-600 hover:text-slate-950 font-bold underline cursor-pointer"
+                  className="text-zinc-500 hover:text-zinc-900 font-medium cursor-pointer"
                 >
-                  ← Back to Password Login
+                  ← Back to Login
                 </button>
                 <button
                   type="button"
                   onClick={handleResendOtp}
                   disabled={loading || resendCooldown > 0}
-                  className="text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="text-[#0090ff] hover:text-sky-700 font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
                   <span>

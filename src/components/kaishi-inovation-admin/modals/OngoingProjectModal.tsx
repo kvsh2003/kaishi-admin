@@ -48,7 +48,6 @@ export default function OngoingProjectModal({
   const [selectedEmpsForNewTask, setSelectedEmpsForNewTask] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
-  // Toast state
   const [toast, setToast] = useState<{ show: boolean; message: string; type: ToastType }>({
     show: false,
     message: "",
@@ -191,7 +190,6 @@ export default function OngoingProjectModal({
     });
   };
 
-  // Filter Development category employees (including UI/UX) for project assignment
   const devEmployees = employees.filter((emp) => {
     const pos = String(emp.position || emp.role || "").toUpperCase();
     const isUiUx = pos.includes("UI") || pos.includes("UX");
@@ -212,43 +210,42 @@ export default function OngoingProjectModal({
     });
   };
 
-  // Filter assigned employees list for the project
   const projectAssignedEmpList = devEmployees.filter((emp) =>
     (form.assignedEmployees || []).includes(emp.id || emp._id)
   );
 
   return (
-    <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm overflow-hidden">
-      <div className="bg-white border border-slate-300 w-full max-w-6xl max-h-[92vh] shadow-2xl overflow-hidden flex flex-col rounded-xl">
+    <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-[1px] overflow-hidden">
+      <div className="bg-white border border-zinc-200/90 w-full max-w-5xl max-h-[92vh] shadow-xl overflow-hidden flex flex-col rounded-2xl">
         {/* Header */}
-        <div className="bg-slate-950 text-white p-5 sm:px-8 flex items-center justify-between shrink-0 border-b border-slate-800">
+        <div className="bg-[#f8f8f7] px-6 py-4 flex items-center justify-between shrink-0 border-b border-zinc-200/80">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <FolderGit2 className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-[#111111] text-white flex items-center justify-center">
+              <FolderGit2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black uppercase text-base sm:text-lg tracking-wider text-white">
+              <h3 className="font-semibold text-sm sm:text-base text-zinc-900">
                 {editingProjectId ? "Edit Ongoing Project" : "Create New Ongoing Project"}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-zinc-500">
                 Configure project parameters, assign team members, and define main tasks / epics.
               </p>
             </div>
           </div>
           <button
             onClick={() => setShowModal(false)}
-            className="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-900 cursor-pointer transition-colors"
+            className="text-zinc-400 hover:text-zinc-900 p-1.5 rounded-lg hover:bg-zinc-200/60 cursor-pointer transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body - Scrollable */}
-        <form onSubmit={onSubmit} noValidate className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
+        <form onSubmit={onSubmit} noValidate className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
           {/* Top Row: Title, Status, Progress */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <div className="md:col-span-6 space-y-1.5">
-              <label className="block text-xs font-black uppercase text-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-6 space-y-1">
+              <label className="block font-medium text-zinc-700">
                 Project Name / Title <span className="text-rose-500">*</span>
               </label>
               <input
@@ -261,28 +258,28 @@ export default function OngoingProjectModal({
                   if (fieldErrors.title) validateField("title", e.target.value);
                 }}
                 onBlur={(e) => validateField("title", e.target.value)}
-                className={`w-full p-3 border text-xs font-bold outline-none rounded-lg transition-colors ${
+                className={`w-full px-3.5 py-2.5 border font-medium outline-none rounded-lg transition-colors ${
                   fieldErrors.title
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "bg-[#f8f8f7] border-zinc-200 text-zinc-900 focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {fieldErrors.title && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.title}</span>
                 </p>
               )}
             </div>
 
-            <div className="md:col-span-3 space-y-1.5">
-              <label className="block text-xs font-black uppercase text-slate-800">
+            <div className="md:col-span-3 space-y-1">
+              <label className="block font-medium text-zinc-700">
                 Project Status
               </label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value as any })}
-                className="w-full p-3 bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:bg-white focus:border-slate-950 outline-none rounded-lg"
+                className="w-full px-3.5 py-2.5 bg-[#f8f8f7] border border-zinc-200 font-medium text-zinc-900 focus:bg-white focus:border-zinc-900 outline-none rounded-lg"
               >
                 <option value="On track">On track</option>
                 <option value="At risk">At risk</option>
@@ -291,8 +288,8 @@ export default function OngoingProjectModal({
               </select>
             </div>
 
-            <div className="md:col-span-3 space-y-1.5">
-              <label className="block text-xs font-black uppercase text-slate-800">
+            <div className="md:col-span-3 space-y-1">
+              <label className="block font-medium text-zinc-700">
                 Overall Progress (%)
               </label>
               <input
@@ -306,14 +303,14 @@ export default function OngoingProjectModal({
                   if (fieldErrors.progress) validateField("progress", val);
                 }}
                 onBlur={(e) => validateField("progress", e.target.value)}
-                className={`w-full p-3 border text-xs font-mono font-bold outline-none rounded-lg transition-colors ${
+                className={`w-full px-3.5 py-2.5 border font-medium outline-none rounded-lg transition-colors ${
                   fieldErrors.progress
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "bg-[#f8f8f7] border-zinc-200 text-zinc-900 focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {fieldErrors.progress && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.progress}</span>
                 </p>
@@ -322,8 +319,8 @@ export default function OngoingProjectModal({
           </div>
 
           {/* Description */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-black uppercase text-slate-800">
+          <div className="space-y-1">
+            <label className="block font-medium text-zinc-700">
               Description & Scope
             </label>
             <textarea
@@ -331,17 +328,17 @@ export default function OngoingProjectModal({
               placeholder="Detailed explanation of the project goals, tech stack, and deliverables..."
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full p-3 bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:bg-white focus:border-slate-950 outline-none rounded-lg resize-none"
+              className="w-full p-3.5 bg-[#f8f8f7] border border-zinc-200 font-normal text-zinc-900 focus:bg-white focus:border-zinc-900 outline-none rounded-lg resize-none"
             />
           </div>
 
           {/* Assign Employees Section */}
-          <div className="space-y-3 bg-slate-50/80 p-5 border border-slate-200 rounded-xl">
+          <div className="space-y-3 bg-[#f8f8f7] p-4 border border-zinc-200/80 rounded-xl">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black uppercase text-slate-950 flex items-center gap-2">
-                <Users className="w-4 h-4 text-indigo-600" />
+              <label className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                <Users className="w-4 h-4 text-zinc-500" />
                 <span>Assign Team Members to Project</span>
-                <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                <span className="bg-zinc-200/80 text-zinc-800 text-[11px] font-medium px-2 py-0.5 rounded-full">
                   {form.assignedEmployees?.length || 0} Selected
                 </span>
               </label>
@@ -349,7 +346,7 @@ export default function OngoingProjectModal({
                 <button
                   type="button"
                   onClick={toggleAllEmployees}
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#0090ff] hover:underline cursor-pointer"
                 >
                   {form.assignedEmployees?.length === devEmployees.length
                     ? "Deselect All"
@@ -358,15 +355,15 @@ export default function OngoingProjectModal({
               )}
             </div>
             {fieldErrors.assignedEmployees && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{fieldErrors.assignedEmployees}</span>
               </p>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-0.5">
               {devEmployees.length === 0 ? (
-                <div className="col-span-full text-slate-400 text-xs italic text-center py-4">
+                <div className="col-span-full text-zinc-400 text-xs italic text-center py-4">
                   No registered development employees found.
                 </div>
               ) : (
@@ -377,27 +374,27 @@ export default function OngoingProjectModal({
                     <div
                       key={empId}
                       onClick={() => toggleEmployee(empId)}
-                      className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer transition-all ${
                         isSelected
-                          ? "bg-indigo-600 text-white border-indigo-700 shadow-xs"
-                          : "bg-white border-slate-200 hover:border-indigo-300 text-slate-900"
+                          ? "bg-[#111111] text-white border-[#111111]"
+                          : "bg-white border-zinc-200 hover:border-zinc-300 text-zinc-900"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-all ${
                             isSelected
-                              ? "bg-white text-indigo-700 border-white"
-                              : "border-slate-400 bg-white"
+                              ? "bg-white text-zinc-900 border-white"
+                              : "border-zinc-300 bg-white"
                           }`}
                         >
-                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                          {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
                         </div>
                         <div className="truncate">
-                          <div className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-950"}`}>
+                          <div className={`text-xs font-medium ${isSelected ? "text-white" : "text-zinc-900"}`}>
                             {emp.name}
                           </div>
-                          <div className={`text-[10px] truncate ${isSelected ? "text-indigo-100" : "text-slate-500"}`}>
+                          <div className={`text-[10px] truncate ${isSelected ? "text-zinc-300" : "text-zinc-400"}`}>
                             {emp.position || emp.role}
                           </div>
                         </div>
@@ -409,127 +406,52 @@ export default function OngoingProjectModal({
             </div>
           </div>
 
-          {/* MAIN TASKS / EPICS SECTION (WITH EMPLOYEE ASSIGNMENT SUPPORT) */}
-          <div className="space-y-4 bg-slate-50/80 p-5 border border-slate-200 rounded-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <label className="text-xs font-black uppercase text-slate-950 flex items-center gap-2">
-                  <CheckSquare className="w-4 h-4 text-emerald-600" />
-                  <span>Project Main Tasks / Epics (Assign Different or Shared Tasks)</span>
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                    {form.mainTasks?.length || 0} Main Tasks
+          {/* EXISTING MAIN TASKS / EPICS LIST (New tasks are added via the dedicated Add Task modal) */}
+          {form.mainTasks && form.mainTasks.length > 0 && (
+            <div className="space-y-3 bg-[#f8f8f7] p-4 border border-zinc-200/80 rounded-xl">
+              <div className="flex items-center justify-between border-b border-zinc-200/70 pb-2.5">
+                <label className="text-xs font-semibold text-zinc-900 flex items-center gap-2">
+                  <CheckSquare className="w-4 h-4 text-zinc-500" />
+                  <span>Current Project Tasks</span>
+                  <span className="bg-zinc-200/80 text-zinc-700 text-[11px] font-medium px-2 py-0.5 rounded-full">
+                    {form.mainTasks.length} Tasks
                   </span>
                 </label>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Add main tasks for this project and assign specific employees (different main tasks or shared main tasks per employee).
-                </p>
-              </div>
-            </div>
-
-            {/* Input Row for New Main Task */}
-            <div className="space-y-3 bg-white p-4 border border-slate-200 rounded-lg shadow-2xs">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  placeholder="Enter main task title (e.g. Authentication & Security, UI Redesign, Payment Gateway)..."
-                  value={newMainTaskInput}
-                  onChange={(e) => setNewMainTaskInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addMainTask();
-                    }
-                  }}
-                  className="flex-1 p-2.5 bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 outline-none rounded-lg focus:bg-white focus:border-slate-950"
-                />
-                <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1">
-                  <span className="text-[10px] font-extrabold uppercase text-slate-500 shrink-0">Target Date:</span>
-                  <input
-                    type="date"
-                    value={newMainTaskTargetDate}
-                    min={new Date().toISOString().split("T")[0]}
-                    max={form.milestoneDate || undefined}
-                    onChange={(e) => setNewMainTaskTargetDate(e.target.value)}
-                    className="p-1 bg-transparent text-xs font-bold text-slate-900 outline-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={addMainTask}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Main Task</span>
-                </button>
               </div>
 
-              {/* Optional: Pick assigned employees for this new task */}
-              {projectAssignedEmpList.length > 0 && (
-                <div className="pt-2 border-t border-slate-100">
-                  <div className="text-[11px] font-bold text-slate-600 mb-1.5 flex items-center gap-1">
-                    <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Assign specific employee(s) to this new task (optional):</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {projectAssignedEmpList.map((emp) => {
-                      const empId = emp.id || emp._id;
-                      const isChecked = selectedEmpsForNewTask.includes(empId);
-                      return (
-                        <button
-                          key={empId}
-                          type="button"
-                          onClick={() => {
-                            setSelectedEmpsForNewTask((prev) =>
-                              prev.includes(empId)
-                                ? prev.filter((id) => id !== empId)
-                                : [...prev, empId]
-                            );
-                          }}
-                          className={`px-2.5 py-1 text-xs font-bold rounded-md border transition-all cursor-pointer flex items-center gap-1.5 ${
-                            isChecked
-                              ? "bg-indigo-100 border-indigo-300 text-indigo-900"
-                              : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                          }`}
-                        >
-                          <div className={`w-3 h-3 rounded-xs border flex items-center justify-center ${isChecked ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-400 bg-white"}`}>
-                            {isChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                          </div>
-                          <span>{emp.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Existing Main Tasks List */}
-            {form.mainTasks && form.mainTasks.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Current Main Tasks ({form.mainTasks.length})
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {form.mainTasks.map((mt: any, idx: number) => {
                     const taskAssignedEmpIds: string[] = mt.assignedEmployees || [];
                     const todayStr = new Date().toISOString().split("T")[0];
                     return (
                       <div
                         key={idx}
-                        className="p-4 bg-white border border-slate-200 rounded-xl space-y-3 shadow-2xs relative"
+                        className="p-3.5 bg-white border border-zinc-200 rounded-lg space-y-2.5 relative"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex flex-col gap-1 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-col gap-1 flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">
+                              <span className="w-5 h-5 rounded bg-[#f4f4f2] text-zinc-700 font-semibold text-[11px] flex items-center justify-center shrink-0">
                                 {idx + 1}
                               </span>
-                              <span className="font-extrabold text-slate-900 text-xs">
-                                {mt.title}
-                              </span>
+                              <input
+                                type="text"
+                                value={mt.title || ""}
+                                placeholder="Task title..."
+                                onChange={(e) => {
+                                  const newTitle = e.target.value;
+                                  setForm((prev: any) => {
+                                    const updated = [...(prev.mainTasks || [])];
+                                    updated[idx] = { ...updated[idx], title: newTitle };
+                                    return { ...prev, mainTasks: updated };
+                                  });
+                                }}
+                                className="flex-1 min-w-0 px-2 py-1 bg-[#f8f8f7] hover:bg-white focus:bg-white border border-zinc-200/80 focus:border-zinc-400 rounded-md font-medium text-zinc-900 text-xs outline-none transition-colors"
+                              />
                             </div>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[10px] font-bold text-slate-500 uppercase">Target Date:</span>
+                              <span className="text-[11px] text-zinc-400">Target Date:</span>
                               <input
                                 type="date"
                                 value={mt.targetDate || ""}
@@ -551,7 +473,7 @@ export default function OngoingProjectModal({
                                     return { ...prev, mainTasks: updated };
                                   });
                                 }}
-                                className="p-1 bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 rounded outline-none"
+                                className="px-2 py-0.5 bg-[#f8f8f7] border border-zinc-200 text-xs font-medium text-zinc-900 rounded outline-none"
                               />
                             </div>
                           </div>
@@ -559,25 +481,24 @@ export default function OngoingProjectModal({
                           <button
                             type="button"
                             onClick={() => removeMainTask(idx)}
-                            className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer transition-colors"
+                            className="p-1 text-zinc-400 hover:text-rose-600 cursor-pointer transition-colors"
                             title="Remove Task"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        {/* Employee Assignment Badges / Toggles */}
-                        <div className="pt-2 border-t border-slate-100">
-                          <div className="text-[10px] font-bold uppercase text-slate-500 mb-1.5 flex items-center justify-between">
+                        <div className="pt-2 border-t border-zinc-100">
+                          <div className="text-[11px] text-zinc-400 mb-1.5 flex items-center justify-between">
                             <span>Assigned Employees</span>
-                            <span className="text-indigo-600 font-bold">
+                            <span className="text-zinc-700 font-medium">
                               {taskAssignedEmpIds.length === 0
                                 ? "All Team Members"
                                 : `${taskAssignedEmpIds.length} Assigned`}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="flex flex-wrap gap-1">
                             {employees.map((emp) => {
                               const empId = emp.id || emp._id;
                               const isProjectAssigned = (form.assignedEmployees || []).includes(empId);
@@ -590,13 +511,13 @@ export default function OngoingProjectModal({
                                   key={empId}
                                   type="button"
                                   onClick={() => toggleTaskEmployeeAssignment(idx, empId)}
-                                  className={`px-2 py-0.5 text-[11px] font-bold rounded-md border transition-all cursor-pointer flex items-center gap-1 ${
+                                  className={`px-2 py-0.5 text-[11px] font-medium rounded-full border transition-all cursor-pointer flex items-center gap-1 ${
                                     isTaskAssigned
-                                      ? "bg-indigo-600 text-white border-indigo-700"
-                                      : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                                      ? "bg-[#111111] text-white border-[#111111]"
+                                      : "bg-[#f8f8f7] text-zinc-600 border-zinc-200 hover:bg-zinc-200/60"
                                   }`}
                                 >
-                                  {isTaskAssigned && <Check className="w-3 h-3 stroke-[3]" />}
+                                  {isTaskAssigned && <Check className="w-2.5 h-2.5" />}
                                   <span>{emp.name}</span>
                                 </button>
                               );
@@ -608,13 +529,13 @@ export default function OngoingProjectModal({
                   })}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Bottom Grid: Role, Next Milestone, Date, GitHub */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50/80 p-5 border border-slate-200 rounded-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-[#f8f8f7] p-4 border border-zinc-200/80 rounded-xl">
             <div className="space-y-1">
-              <label className="block text-xs font-black uppercase text-slate-800">
+              <label className="block font-medium text-zinc-700">
                 Assigned Team Role
               </label>
               <input
@@ -622,12 +543,12 @@ export default function OngoingProjectModal({
                 placeholder="e.g. Lead Developer"
                 value={form.myRole}
                 onChange={(e) => setForm({ ...form, myRole: e.target.value })}
-                className="w-full p-2.5 bg-white border border-slate-300 text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950"
+                className="w-full px-3 py-2 bg-white border border-zinc-200 font-normal text-zinc-900 outline-none rounded-lg focus:border-zinc-900"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-black uppercase text-slate-800">
+              <label className="block font-medium text-zinc-700">
                 Next Milestone
               </label>
               <input
@@ -635,12 +556,12 @@ export default function OngoingProjectModal({
                 placeholder="e.g. V1.0 Release"
                 value={form.nextMilestone}
                 onChange={(e) => setForm({ ...form, nextMilestone: e.target.value })}
-                className="w-full p-2.5 bg-white border border-slate-300 text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950"
+                className="w-full px-3 py-2 bg-white border border-zinc-200 font-normal text-zinc-900 outline-none rounded-lg focus:border-zinc-900"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-black uppercase text-slate-800">
+              <label className="block font-medium text-zinc-700">
                 Target Milestone Date
               </label>
               <input
@@ -652,12 +573,12 @@ export default function OngoingProjectModal({
                   if (fieldErrors.milestoneDate) validateField("milestoneDate", e.target.value);
                 }}
                 onBlur={(e) => validateField("milestoneDate", e.target.value)}
-                className={`w-full p-2.5 bg-white border text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950 ${
-                  fieldErrors.milestoneDate ? "border-rose-500 bg-rose-50/30 text-rose-950" : "border-slate-300"
+                className={`w-full px-3 py-2 bg-white border font-normal text-zinc-900 outline-none rounded-lg focus:border-zinc-900 ${
+                  fieldErrors.milestoneDate ? "border-rose-400 bg-rose-50/30 text-rose-950" : "border-zinc-200"
                 }`}
               />
               {fieldErrors.milestoneDate && (
-                <p className="text-[10px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[10px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.milestoneDate}</span>
                 </p>
@@ -665,7 +586,7 @@ export default function OngoingProjectModal({
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-black uppercase text-slate-800">
+              <label className="block font-medium text-zinc-700">
                 GitHub Repository URL
               </label>
               <input
@@ -677,12 +598,12 @@ export default function OngoingProjectModal({
                   if (fieldErrors.githubRepo) validateField("githubRepo", e.target.value);
                 }}
                 onBlur={(e) => validateField("githubRepo", e.target.value)}
-                className={`w-full p-2.5 bg-white border text-xs font-bold text-slate-900 outline-none rounded-lg focus:border-slate-950 ${
-                  fieldErrors.githubRepo ? "border-rose-500 bg-rose-50/30 text-rose-950" : "border-slate-300"
+                className={`w-full px-3 py-2 bg-white border font-normal text-zinc-900 outline-none rounded-lg focus:border-zinc-900 ${
+                  fieldErrors.githubRepo ? "border-rose-400 bg-rose-50/30 text-rose-950" : "border-zinc-200"
                 }`}
               />
               {fieldErrors.githubRepo && (
-                <p className="text-[10px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[10px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.githubRepo}</span>
                 </p>
@@ -691,22 +612,22 @@ export default function OngoingProjectModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-zinc-200/80 flex items-center justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase rounded-lg cursor-pointer transition-colors"
+              className="px-4 py-2 border border-zinc-200 hover:bg-zinc-100 text-zinc-600 text-xs font-medium rounded-full cursor-pointer transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider rounded-lg flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all shadow-md"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 text-white text-xs font-medium rounded-full flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shadow-2xs"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>Saving Project...</span>
                 </>
               ) : (

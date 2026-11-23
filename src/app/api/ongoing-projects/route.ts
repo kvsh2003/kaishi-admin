@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import OngoingProject from "@/models/OngoingProject";
 import Employee from "@/models/Employee";
@@ -9,23 +10,66 @@ import { validateRequiredText, validateUrl, validateDate } from "@/lib/validatio
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to notify assigned employees via email
+// Helper to notify all assigned employees (project-level + main-task-level) via email
 async function notifyAssignedEmployees(project: any) {
-  if (!project.assignedEmployees || !Array.isArray(project.assignedEmployees) || project.assignedEmployees.length === 0) {
+  const allIdentifiers = new Set<string>();
+
+  if (Array.isArray(project.assignedEmployees)) {
+    project.assignedEmployees.forEach((idOrEmail: string) => {
+      const val = String(idOrEmail || "").trim();
+      if (val) allIdentifiers.add(val);
+    });
+  }
+
+  if (Array.isArray(project.mainTasks)) {
+    project.mainTasks.forEach((mt: any) => {
+      if (Array.isArray(mt?.assignedEmployees)) {
+        mt.assignedEmployees.forEach((idOrEmail: string) => {
+          const val = String(idOrEmail || "").trim();
+          if (val) allIdentifiers.add(val);
+        });
+      }
+    });
+  }
+
+  if (allIdentifiers.size === 0) {
     return;
   }
 
   try {
-    // Find all assigned employees
-    const empDocs = await Employee.find({
-      $or: [
-        { _id: { $in: project.assignedEmployees } },
-        { email: { $in: project.assignedEmployees } },
-      ],
+    const objectIds: string[] = [];
+    const emails: string[] = [];
+    const names: string[] = [];
+
+    allIdentifiers.forEach((val) => {
+      if (mongoose.Types.ObjectId.isValid(val) && /^[0-9a-fA-F]{24}$/.test(val)) {
+        objectIds.push(val);
+      } else if (val.includes("@")) {
+        emails.push(val.toLowerCase());
+      } else {
+        names.push(val);
+      }
     });
 
-    for (const emp of empDocs) {
+    const orConditions: any[] = [];
+    if (objectIds.length > 0) orConditions.push({ _id: { $in: objectIds } });
+    if (emails.length > 0) orConditions.push({ email: { $in: emails } });
+    if (names.length > 0) orConditions.push({ name: { $in: names } });
+
+    if (orConditions.length === 0) return;
+
+    const empDocs = await Employee.find({ $or: orConditions });
+
+    // Deduplicate by lowercase email so every employee gets exactly one email
+    const uniqueEmps = new Map<string, any>();
+    empDocs.forEach((emp) => {
       if (emp.email) {
+        uniqueEmps.set(emp.email.toLowerCase(), emp);
+      }
+    });
+
+    await Promise.allSettled(
+      Array.from(uniqueEmps.values()).map((emp) =>
         sendProjectAssignmentEmail({
           toEmail: emp.email,
           name: emp.name,
@@ -37,9 +81,11 @@ async function notifyAssignedEmployees(project: any) {
           progress: project.progress || 0,
           mainTasks: project.mainTasks || [],
           githubRepo: project.githubRepo,
-        }).catch((e) => console.error(`Failed to send project assignment email to ${emp.email}:`, e));
-      }
-    }
+        }).catch((e) =>
+          console.error(`Failed to send project assignment email to ${emp.email}:`, e)
+        )
+      )
+    );
   } catch (err) {
     console.error("Error sending project assignment emails:", err);
   }
@@ -130,8 +176,8 @@ export async function POST(req: NextRequest) {
       githubRepo: githubRepo || "",
     });
 
-    // Trigger email notifications
-    notifyAssignedEmployees(newProject);
+    // Trigger email notifications to all assigned employees
+    await notifyAssignedEmployees(newProject);
 
     return NextResponse.json({ success: true, project: newProject });
   } catch (error: any) {
@@ -227,8 +273,8 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    // Trigger email notifications
-    notifyAssignedEmployees(updatedProject);
+    // Trigger email notifications to all assigned employees
+    await notifyAssignedEmployees(updatedProject);
 
     return NextResponse.json({ success: true, project: updatedProject });
   } catch (error: any) {

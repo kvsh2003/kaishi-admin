@@ -152,44 +152,53 @@ export default function EmployeeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 my-8">
-        <div>
-          <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-950">
-            {editingEmployeeId ? "Edit Employee Information" : "Register New Employee"}
-          </h3>
-          <p className="text-xs text-slate-500 font-medium mt-1">
-            {editingEmployeeId
-              ? "Update employee details, role, position, NIC, and contact numbers."
-              : isNonDev
-              ? "Adding a new non-development employee will automatically send their registration details email."
-              : "Adding a new employee will automatically send their credentials email with login details."}
-          </p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px] overflow-y-auto">
+      <div className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden my-8">
+        <div className="px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm sm:text-base font-semibold text-zinc-900">
+              {editingEmployeeId ? "Edit Employee Information" : "Register New Employee"}
+            </h3>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              {editingEmployeeId
+                ? "Update employee details, role, position, NIC, and contact numbers."
+                : isNonDev
+                ? "Adding a new non-development employee will automatically send their registration details email."
+                : "Adding a new employee will automatically send their credentials email with login details."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowModal(false)}
+            className="p-1.5 text-zinc-400 hover:text-zinc-900 rounded-lg hover:bg-zinc-200/60 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-300 text-rose-900 font-bold text-xs flex items-center justify-between rounded-xs">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{errorMsg}</span>
+        <form onSubmit={onSubmit} noValidate className="p-6 space-y-4 text-left text-xs max-h-[80vh] overflow-y-auto">
+          {errorMsg && (
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 font-medium text-xs flex items-center justify-between rounded-lg">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+              {setErrorMsg && (
+                <button type="button" onClick={() => setErrorMsg("")} className="text-rose-500 hover:text-rose-800">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-            {setErrorMsg && (
-              <button type="button" onClick={() => setErrorMsg("")} className="text-rose-600 hover:text-rose-900">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        )}
+          )}
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 text-left text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Full Name */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Full Name *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Full Name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   required
@@ -200,15 +209,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("name", e.target.value)}
                   placeholder="e.g. Supun Perera"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     fieldErrors.name
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.name && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.name}</span>
                 </p>
@@ -217,11 +226,11 @@ export default function EmployeeModal({
 
             {/* Email */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Personal / Work Email *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Personal / Work Email <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="email"
                   required
@@ -232,15 +241,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("email", e.target.value)}
                   placeholder="supun@gmail.com"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     fieldErrors.email
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.email && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.email}</span>
                 </p>
@@ -250,21 +259,21 @@ export default function EmployeeModal({
             {/* Password */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className={`block font-bold uppercase ${isNonDev ? "text-slate-400" : "text-slate-800"}`}>
+                <label className={`block font-medium ${isNonDev ? "text-zinc-400" : "text-zinc-700"}`}>
                   {isNonDev
                     ? "Account Password"
                     : editingEmployeeId
-                    ? "Password (Leave blank to keep unchanged)"
+                    ? "Password (Optional)"
                     : "Account Password * (min 6 chars)"}
                 </label>
                 {isNonDev && (
-                  <span className="text-[10px] bg-slate-200 text-slate-600 font-bold px-1.5 py-0.5 rounded-xs uppercase tracking-tight">
+                  <span className="text-[10px] bg-zinc-100 text-zinc-500 font-medium px-2 py-0.5 rounded-md">
                     Disabled (Non-Dev)
                   </span>
                 )}
               </div>
               <div className="relative">
-                <Lock className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${isNonDev ? "text-slate-300" : "text-slate-400"}`} />
+                <Lock className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${isNonDev ? "text-zinc-300" : "text-zinc-400"}`} />
                 <input
                   type={showPassword ? "text" : "password"}
                   disabled={isNonDev}
@@ -277,24 +286,24 @@ export default function EmployeeModal({
                   onBlur={(e) => validateField("password", e.target.value)}
                   placeholder={
                     isNonDev
-                      ? "Disabled — Not required for Non-Development staff"
+                      ? "Not required for Non-Development staff"
                       : editingEmployeeId
-                      ? "•••••••••••• (Leave blank to keep unchanged)"
+                      ? "•••••••••••• (Leave blank to keep)"
                       : "Enter temporary password (min 6 chars)"
                   }
-                  className={`w-full pl-9 pr-10 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-9 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     isNonDev
-                      ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed select-none placeholder:text-slate-400"
+                      ? "border-zinc-200 bg-zinc-100 text-zinc-400 cursor-not-allowed select-none"
                       : fieldErrors.password
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950 text-slate-900"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 text-zinc-900"
                   }`}
                 />
                 {!isNonDev && (
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-800 cursor-pointer p-1"
                     title={showPassword ? "Hide Password" : "Show Password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -302,25 +311,20 @@ export default function EmployeeModal({
                 )}
               </div>
               {fieldErrors.password && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.password}</span>
-                </p>
-              )}
-              {isNonDev && (
-                <p className="text-[10px] text-slate-500 font-medium mt-1">
-                  Non-Development team members do not have employee dashboard login access.
                 </p>
               )}
             </div>
 
             {/* Age */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Age * (18 - 100)
+              <label className="block font-medium text-zinc-700 mb-1">
+                Age <span className="text-rose-500">*</span> (18 - 100)
               </label>
               <div className="relative">
-                <Hash className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Hash className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="number"
                   required
@@ -333,15 +337,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("age", e.target.value)}
                   placeholder="e.g. 26"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     fieldErrors.age
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.age && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.age}</span>
                 </p>
@@ -350,11 +354,11 @@ export default function EmployeeModal({
 
             {/* NIC Number */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                National Identity Card (NIC) *
+              <label className="block font-medium text-zinc-700 mb-1">
+                National Identity Card (NIC) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <CreditCard className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <CreditCard className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   required
@@ -366,15 +370,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("nicNumber", e.target.value)}
                   placeholder="e.g. 199812345678 / 981234567V"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium uppercase transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal uppercase transition-colors ${
                     fieldErrors.nicNumber
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.nicNumber && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.nicNumber}</span>
                 </p>
@@ -383,11 +387,11 @@ export default function EmployeeModal({
 
             {/* Mobile Number */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Mobile / Contact Phone *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Mobile / Contact Phone <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   required
@@ -398,15 +402,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("mobileNumber", e.target.value)}
                   placeholder="e.g. +94 77 123 4567 / 0771234567"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     fieldErrors.mobileNumber
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.mobileNumber && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.mobileNumber}</span>
                 </p>
@@ -415,11 +419,11 @@ export default function EmployeeModal({
 
             {/* Institute Name */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Institute / University (Optional)
+              <label className="block font-medium text-zinc-700 mb-1">
+                Institute / University <span className="text-zinc-400">(Optional)</span>
               </label>
               <div className="relative">
-                <Building2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Building2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   value={employeeForm.institute || ""}
@@ -427,18 +431,18 @@ export default function EmployeeModal({
                     setEmployeeForm({ ...employeeForm, institute: e.target.value })
                   }
                   placeholder="e.g. SLIIT / University of Moratuwa"
-                  className="w-full pl-9 pr-3 py-2.5 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-medium"
+                  className="w-full pl-9 pr-3 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal"
                 />
               </div>
             </div>
 
             {/* Institute Email */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Institute Email (Optional)
+              <label className="block font-medium text-zinc-700 mb-1">
+                Institute Email <span className="text-zinc-400">(Optional)</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="email"
                   value={employeeForm.instituteEmail || ""}
@@ -448,15 +452,15 @@ export default function EmployeeModal({
                   }}
                   onBlur={(e) => validateField("instituteEmail", e.target.value)}
                   placeholder="student@sliit.lk"
-                  className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium transition-colors ${
+                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                     fieldErrors.instituteEmail
-                      ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                      : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                      ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                      : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                   }`}
                 />
               </div>
               {fieldErrors.instituteEmail && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{fieldErrors.instituteEmail}</span>
                 </p>
@@ -465,8 +469,8 @@ export default function EmployeeModal({
 
             {/* Employee Track / Category */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Employee Track / Category *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Employee Track / Category <span className="text-rose-500">*</span>
               </label>
               <select
                 value={employeeForm.category || "DEVELOPMENT"}
@@ -478,17 +482,17 @@ export default function EmployeeModal({
                     ...(newCat === "NON_DEVELOPMENT" ? { password: "" } : {}),
                   });
                 }}
-                className="w-full p-2.5 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold text-slate-900"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-medium text-zinc-900"
               >
-                <option value="DEVELOPMENT">Development Team (Coding, UI/UX, Design & Daily Work Log)</option>
-                <option value="NON_DEVELOPMENT">Non-Development Team (HR, Admin, Management, Sales)</option>
+                <option value="DEVELOPMENT">Development Team (Coding, UI/UX, Design)</option>
+                <option value="NON_DEVELOPMENT">Non-Development Team (HR, Admin, Sales)</option>
               </select>
             </div>
 
             {/* Employment Type */}
             <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Employment Status *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Employment Status <span className="text-rose-500">*</span>
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -498,13 +502,14 @@ export default function EmployeeModal({
                       ...employeeForm,
                       employmentType: "PERMANENT",
                       internDuration: "",
+                      internStartDate: "",
                       internEndDate: "",
                     })
                   }
-                  className={`py-2 px-3 text-center border font-bold text-xs uppercase cursor-pointer transition-all ${
+                  className={`py-2 px-3 text-center border rounded-lg font-medium text-xs cursor-pointer transition-all ${
                     (employeeForm.employmentType || "PERMANENT") === "PERMANENT"
-                      ? "bg-slate-950 text-white border-slate-950 shadow-xs"
-                      : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
+                      ? "bg-[#111111] text-white border-[#111111]"
+                      : "bg-[#f8f8f7] text-zinc-600 border-zinc-200 hover:bg-zinc-100"
                   }`}
                 >
                   Permanent Staff
@@ -512,25 +517,26 @@ export default function EmployeeModal({
                 <button
                   type="button"
                   onClick={() => {
-                    const now = new Date();
+                    const startStr =
+                      employeeForm.internStartDate ||
+                      new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+                    const [sy, sm, sd] = startStr.split("-").map(Number);
                     const duration = employeeForm.internDuration || "6_MONTHS";
-                    if (duration === "12_MONTHS") {
-                      now.setMonth(now.getMonth() + 12);
-                    } else {
-                      now.setMonth(now.getMonth() + 6);
-                    }
-                    const calcEnd = now.toISOString().split("T")[0];
+                    const monthsToAdd = duration === "12_MONTHS" ? 12 : 6;
+                    const endObj = new Date(sy, (sm || 1) - 1 + monthsToAdd, sd || 1);
+                    const calcEnd = `${endObj.getFullYear()}-${String(endObj.getMonth() + 1).padStart(2, "0")}-${String(endObj.getDate()).padStart(2, "0")}`;
                     setEmployeeForm({
                       ...employeeForm,
                       employmentType: "INTERN",
                       internDuration: duration,
-                      internEndDate: calcEnd,
+                      internStartDate: startStr,
+                      internEndDate: employeeForm.internEndDate || calcEnd,
                     });
                   }}
-                  className={`py-2 px-3 text-center border font-bold text-xs uppercase cursor-pointer transition-all ${
+                  className={`py-2 px-3 text-center border rounded-lg font-medium text-xs cursor-pointer transition-all ${
                     employeeForm.employmentType === "INTERN"
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                      : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
+                      ? "bg-[#111111] text-white border-[#111111]"
+                      : "bg-[#f8f8f7] text-zinc-600 border-zinc-200 hover:bg-zinc-100"
                   }`}
                 >
                   Internship (Trainee)
@@ -538,40 +544,68 @@ export default function EmployeeModal({
               </div>
             </div>
 
-            {/* Internship Duration & Auto End Date (Only if INTERN) */}
+            {/* Internship Start Date, Duration & Auto End Date (Only if INTERN) */}
             {employeeForm.employmentType === "INTERN" && (
-              <div className="sm:col-span-2 p-3 bg-emerald-50/80 border border-emerald-300 space-y-3 rounded-xs">
+              <div className="sm:col-span-2 p-3.5 bg-[#f8f8f7] border border-zinc-200/90 space-y-3 rounded-xl">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold uppercase text-emerald-950 text-[11px]">
-                    Internship Duration & Auto-Calculated End Date
+                  <span className="font-medium text-zinc-900 text-xs">
+                    Internship Period (Start Date, Term &amp; End Date)
                   </span>
-                  <span className="px-2 py-0.5 bg-emerald-200 text-emerald-900 font-mono font-bold text-[10px] uppercase rounded-xs">
-                    Auto-Configured
+                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-medium text-[10px] rounded-full">
+                    Auto-Calculated
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold uppercase text-emerald-900 mb-1 text-[10px]">
+                    <label className="block font-medium text-zinc-600 mb-1 text-[11px]">
+                      Internship Start Date *
+                    </label>
+                    <input
+                      type="date"
+                      value={employeeForm.internStartDate || ""}
+                      onChange={(e) => {
+                        const newStart = e.target.value;
+                        let calcEnd = employeeForm.internEndDate || "";
+                        if (newStart) {
+                          const [sy, sm, sd] = newStart.split("-").map(Number);
+                          const dur = employeeForm.internDuration || "6_MONTHS";
+                          const monthsToAdd = dur === "12_MONTHS" ? 12 : 6;
+                          const endObj = new Date(sy, (sm || 1) - 1 + monthsToAdd, sd || 1);
+                          calcEnd = `${endObj.getFullYear()}-${String(endObj.getMonth() + 1).padStart(2, "0")}-${String(endObj.getDate()).padStart(2, "0")}`;
+                        }
+                        setEmployeeForm({
+                          ...employeeForm,
+                          internStartDate: newStart,
+                          internEndDate: calcEnd,
+                        });
+                      }}
+                      className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white font-medium text-zinc-900 text-xs outline-none focus:border-zinc-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-medium text-zinc-600 mb-1 text-[11px]">
                       Internship Term *
                     </label>
                     <select
                       value={employeeForm.internDuration || "6_MONTHS"}
                       onChange={(e) => {
                         const dur = e.target.value;
-                        const now = new Date();
-                        if (dur === "12_MONTHS") {
-                          now.setMonth(now.getMonth() + 12);
-                        } else {
-                          now.setMonth(now.getMonth() + 6);
-                        }
-                        const calcEnd = now.toISOString().split("T")[0];
+                        const baseStart =
+                          employeeForm.internStartDate ||
+                          new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+                        const [sy, sm, sd] = baseStart.split("-").map(Number);
+                        const monthsToAdd = dur === "12_MONTHS" ? 12 : 6;
+                        const endObj = new Date(sy, (sm || 1) - 1 + monthsToAdd, sd || 1);
+                        const calcEnd = `${endObj.getFullYear()}-${String(endObj.getMonth() + 1).padStart(2, "0")}-${String(endObj.getDate()).padStart(2, "0")}`;
                         setEmployeeForm({
                           ...employeeForm,
                           internDuration: dur,
+                          internStartDate: baseStart,
                           internEndDate: calcEnd,
                         });
                       }}
-                      className="w-full p-2.5 border border-emerald-300 bg-white font-bold text-emerald-950 text-xs outline-none focus:border-emerald-600 cursor-pointer"
+                      className="w-full px-3 py-2 border border-zinc-200 rounded-lg bg-white font-medium text-zinc-900 text-xs outline-none focus:border-zinc-900 cursor-pointer"
                     >
                       <option value="6_MONTHS">6 Months Internship</option>
                       <option value="12_MONTHS">12 Months (1 Year) Internship</option>
@@ -579,8 +613,8 @@ export default function EmployeeModal({
                   </div>
 
                   <div>
-                    <label className="block font-bold uppercase text-emerald-900 mb-1 text-[10px]">
-                      Calculated Internship End Date *
+                    <label className="block font-medium text-zinc-600 mb-1 text-[11px]">
+                      Calculated End Date *
                     </label>
                     <input
                       type="date"
@@ -590,14 +624,14 @@ export default function EmployeeModal({
                         if (fieldErrors.internEndDate) validateField("internEndDate", e.target.value);
                       }}
                       onBlur={(e) => validateField("internEndDate", e.target.value)}
-                      className={`w-full p-2 border bg-white font-mono font-bold text-xs outline-none ${
+                      className={`w-full px-3 py-2 border rounded-lg bg-white font-medium text-xs outline-none ${
                         fieldErrors.internEndDate
-                          ? "border-rose-500 text-rose-950 focus:border-rose-600"
-                          : "border-emerald-300 text-emerald-950 focus:border-emerald-600"
+                          ? "border-rose-400 text-rose-950 focus:border-rose-500"
+                          : "border-zinc-200 text-zinc-900 focus:border-zinc-900"
                       }`}
                     />
                     {fieldErrors.internEndDate && (
-                      <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                      <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                         <AlertCircle className="w-3 h-3 shrink-0" />
                         <span>{fieldErrors.internEndDate}</span>
                       </p>
@@ -608,12 +642,12 @@ export default function EmployeeModal({
             )}
 
             {/* Position */}
-            <div>
-              <label className="block font-bold uppercase text-slate-800 mb-1">
-                Position *
+            <div className="sm:col-span-2">
+              <label className="block font-medium text-zinc-700 mb-1">
+                Position <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Briefcase className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
+                <Briefcase className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none z-10" />
                 <select
                   value={
                     [
@@ -661,7 +695,7 @@ export default function EmployeeModal({
                       }
                     }
                   }}
-                  className="w-full pl-9 pr-3 py-2.5 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold text-slate-900 cursor-pointer"
+                  className="w-full pl-9 pr-3 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-medium text-zinc-900 cursor-pointer"
                 >
                   <option value="Full Stack Developer">Full Stack Developer</option>
                   <option value="Full Stack Developer Intern">Full Stack Developer Intern</option>
@@ -684,7 +718,6 @@ export default function EmployeeModal({
                 </select>
               </div>
 
-              {/* Custom Position Input field when Others is chosen */}
               {![
                 "Full Stack Developer",
                 "Full Stack Developer Intern",
@@ -722,14 +755,14 @@ export default function EmployeeModal({
                     }}
                     onBlur={(e) => validateField("position", e.target.value)}
                     placeholder="Enter custom position title (e.g. Graphic Designer, Data Analyst)..."
-                    className={`w-full p-2.5 border outline-none font-semibold text-xs transition-colors shadow-xs ${
+                    className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal text-xs transition-colors ${
                       fieldErrors.position
-                        ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                        : "border-slate-300 bg-white focus:border-slate-950 text-slate-900"
+                        ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                        : "border-zinc-200 bg-white focus:border-zinc-900 text-zinc-900"
                     }`}
                   />
                   {fieldErrors.position && (
-                    <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                    <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                       <AlertCircle className="w-3 h-3 shrink-0" />
                       <span>{fieldErrors.position}</span>
                     </p>
@@ -741,11 +774,11 @@ export default function EmployeeModal({
 
           {/* Residential Address */}
           <div>
-            <label className="block font-bold uppercase text-slate-800 mb-1">
-              Residential Address *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Residential Address <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
-              <MapPin className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+              <MapPin className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
               <textarea
                 required
                 rows={2}
@@ -756,15 +789,15 @@ export default function EmployeeModal({
                 }}
                 onBlur={(e) => validateField("address", e.target.value)}
                 placeholder="No. 123, Main Street, Colombo 03"
-                className={`w-full pl-9 pr-3 py-2.5 border outline-none font-medium resize-none transition-colors ${
+                className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none font-normal resize-none transition-colors ${
                   fieldErrors.address
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
             </div>
             {fieldErrors.address && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{fieldErrors.address}</span>
               </p>
@@ -772,33 +805,25 @@ export default function EmployeeModal({
           </div>
 
           {!editingEmployeeId && (
-            <div
-              className={`p-3 border flex items-center gap-2 rounded-xs ${
-                isNonDev
-                  ? "bg-sky-50 border-sky-200 text-sky-900"
-                  : "bg-emerald-50 border-emerald-200 text-emerald-800"
-              }`}
-            >
-              <span className="text-[11px] font-medium">
-                {isNonDev
-                  ? "Upon saving, an automated onboarding confirmation email with registration details will be sent to the employee's personal/work email (No portal login credentials needed)."
-                  : "Upon saving, an automated welcome email with the raw password will be sent to the employee's personal/work email."}
-              </span>
+            <div className="p-3 bg-[#f8f8f7] border border-zinc-200/80 text-zinc-600 rounded-lg text-[11px]">
+              {isNonDev
+                ? "Upon saving, an automated onboarding confirmation email with registration details will be sent to the employee's email."
+                : "Upon saving, an automated welcome email with login credentials will be sent to the employee's email."}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-200/80">
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px] cursor-pointer"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 hover:bg-zinc-100 font-medium text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 disabled:bg-slate-600 text-white font-bold uppercase text-[11px] shadow-md cursor-pointer transition-all"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white font-medium text-xs rounded-full shadow-2xs cursor-pointer transition-all"
             >
               {submitting ? "Processing..." : editingEmployeeId ? "Update Employee" : "Register & Dispatch Email"}
             </button>

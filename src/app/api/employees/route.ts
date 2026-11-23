@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
       address,
       employmentType,
       internDuration,
+      internStartDate,
       internEndDate,
     } = await req.json();
 
@@ -120,15 +121,18 @@ export async function POST(req: NextRequest) {
 
     const finalType = employmentType === "INTERN" ? "INTERN" : "PERMANENT";
     let finalDuration = "";
+    let finalStartDate = "";
     let finalEndDate = "";
 
     if (finalType === "INTERN") {
       finalDuration = internDuration === "12_MONTHS" ? "12_MONTHS" : "6_MONTHS";
+      finalStartDate =
+        internStartDate ||
+        new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
       if (internEndDate) {
         finalEndDate = internEndDate;
       } else {
-        const todayColombo = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
-        const [y, m, d] = todayColombo.split("-").map(Number);
+        const [y, m, d] = finalStartDate.split("-").map(Number);
         const monthsToAdd = finalDuration === "12_MONTHS" ? 12 : 6;
         const endDate = new Date(y, m - 1 + monthsToAdd, d);
         const endY = endDate.getFullYear();
@@ -160,6 +164,7 @@ export async function POST(req: NextRequest) {
       address,
       employmentType: finalType,
       internDuration: finalDuration,
+      internStartDate: finalStartDate,
       internEndDate: finalEndDate,
     });
 
@@ -201,6 +206,7 @@ export async function POST(req: NextRequest) {
         address: newEmployee.address,
         employmentType: newEmployee.employmentType,
         internDuration: newEmployee.internDuration,
+        internStartDate: newEmployee.internStartDate,
         internEndDate: newEmployee.internEndDate,
       },
     });
@@ -241,6 +247,7 @@ export async function PUT(req: NextRequest) {
       address,
       employmentType,
       internDuration,
+      internStartDate,
       internEndDate,
     } = body;
 
@@ -313,19 +320,21 @@ export async function PUT(req: NextRequest) {
       updateData.employmentType = employmentType === "INTERN" ? "INTERN" : "PERMANENT";
       if (updateData.employmentType === "INTERN") {
         updateData.internDuration = internDuration === "12_MONTHS" ? "12_MONTHS" : "6_MONTHS";
+        const baseStart =
+          internStartDate ||
+          new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+        updateData.internStartDate = baseStart;
         if (internEndDate) {
           updateData.internEndDate = internEndDate;
         } else {
-          const now = new Date();
-          if (updateData.internDuration === "12_MONTHS") {
-            now.setMonth(now.getMonth() + 12);
-          } else {
-            now.setMonth(now.getMonth() + 6);
-          }
-          updateData.internEndDate = now.toISOString().split("T")[0];
+          const [y, m, d] = baseStart.split("-").map(Number);
+          const monthsToAdd = updateData.internDuration === "12_MONTHS" ? 12 : 6;
+          const endDate = new Date(y, m - 1 + monthsToAdd, d);
+          updateData.internEndDate = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
         }
       } else {
         updateData.internDuration = "";
+        updateData.internStartDate = "";
         updateData.internEndDate = "";
       }
     }

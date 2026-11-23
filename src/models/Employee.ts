@@ -16,6 +16,7 @@ export interface IEmployee extends Document {
   githubUsername?: string;
   employmentType?: "PERMANENT" | "INTERN";
   internDuration?: "6_MONTHS" | "12_MONTHS" | "";
+  internStartDate?: string;
   internEndDate?: string;
   resetCode?: string;
   resetCodeExpires?: Date;
@@ -40,6 +41,7 @@ const EmployeeSchema: Schema = new Schema(
     githubUsername: { type: String, default: "" },
     employmentType: { type: String, enum: ["PERMANENT", "INTERN"], default: "PERMANENT" },
     internDuration: { type: String, default: "" },
+    internStartDate: { type: String, default: "" },
     internEndDate: { type: String, default: "" },
     resetCode: { type: String, default: "" },
     resetCodeExpires: { type: Date },

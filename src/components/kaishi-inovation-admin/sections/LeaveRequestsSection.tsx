@@ -3,18 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Toast, { ToastType } from "../Toast";
 import {
-  CalendarDays,
-  CheckCircle2,
-  XCircle,
-  Clock,
   Search,
-  Filter,
-  User,
-  Mail,
   Loader2,
   Check,
   X,
-  AlertCircle,
+  ChevronRight,
+  Link2,
 } from "lucide-react";
 
 export default function LeaveRequestsSection() {
@@ -26,7 +20,6 @@ export default function LeaveRequestsSection() {
   const [dateFilter, setDateFilter] = useState("");
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
-  // Toast state
   const [toast, setToast] = useState<{ show: boolean; message: string; type: ToastType }>({
     show: false,
     message: "",
@@ -84,10 +77,7 @@ export default function LeaveRequestsSection() {
       if (data.success) {
         fetchLeaveRequests();
         setAdminNoteModal({ isOpen: false, item: null, action: null, note: "" });
-        showToast(
-          `Leave request status updated successfully!`,
-          "success"
-        );
+        showToast(`Leave request status updated successfully!`, "success");
       } else {
         showToast(data.message || "Failed to update leave request", "error");
       }
@@ -130,122 +120,110 @@ export default function LeaveRequestsSection() {
   const getStatusBadge = (status: string, isUnexpected?: boolean, leaveType?: string) => {
     if (status === "UNEXPECTED" || isUnexpected || leaveType === "UNEXPECTED LEAVE") {
       return (
-        <span className="px-2.5 py-1 bg-purple-100 text-purple-900 border border-purple-300 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max">
-          <AlertCircle className="w-3 h-3 text-purple-600" />
-          <span>Auto-Approved (Unexpected)</span>
+        <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+          <span>Unexpected</span>
         </span>
       );
     }
     switch (status) {
       case "APPROVED":
         return (
-          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+          <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>Approved</span>
           </span>
         );
       case "REJECTED":
         return (
-          <span className="px-2.5 py-1 bg-rose-100 text-rose-800 border border-rose-300 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max">
-            <XCircle className="w-3 h-3 text-rose-600" />
+          <span className="px-2.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
             <span>Rejected</span>
           </span>
         );
       case "CANCELLED":
         return (
-          <span className="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-300 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max">
-            <XCircle className="w-3 h-3 text-slate-500" />
+          <span className="px-2.5 py-0.5 bg-zinc-100 text-zinc-600 border border-zinc-200 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
             <span>Cancelled</span>
           </span>
         );
       case "PENDING":
       default:
         return (
-          <span className="px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max animate-pulse">
-            <Clock className="w-3 h-3 text-amber-600" />
-            <span>Pending Review</span>
+          <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <span>In Review</span>
           </span>
         );
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-slate-950">
-            Employee Leave Requests
-          </h2>
-          <p className="text-xs text-slate-500 font-medium">
-            Review, approve, reject, or manage leave requests and document proof submitted by employees.
-          </p>
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80">
+        <div className="flex items-center gap-5 overflow-x-auto scrollbar-none">
+          {(["ALL", "PENDING", "APPROVED", "REJECTED", "CANCELLED", "UNEXPECTED"] as const).map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`pb-2.5 text-xs transition-all cursor-pointer whitespace-nowrap ${
+                statusFilter === st
+                  ? "border-b-2 border-zinc-900 font-semibold text-zinc-900"
+                  : "text-zinc-400 hover:text-zinc-700 font-medium"
+              }`}
+            >
+              {st === "ALL" ? "Summary" : st.charAt(0) + st.slice(1).toLowerCase()}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 border border-slate-300 shadow-xs flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {(["ALL", "PENDING", "APPROVED", "REJECTED", "CANCELLED", "UNEXPECTED"] as const).map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                className={`px-3.5 py-2 font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer border ${
-                  statusFilter === st
-                    ? "bg-slate-950 text-white border-slate-950"
-                    : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
-                }`}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by name, email, leave type, reason..."
-              className="w-full pl-9 pr-4 py-2 border border-slate-300 text-xs bg-slate-50 focus:border-slate-950 outline-none font-medium"
-            />
-          </div>
+      <div className="bg-[#f8f8f7] p-3.5 border border-zinc-200/80 rounded-xl flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+        <div className="relative w-full md:w-80">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by name, email, leave type, reason..."
+            className="w-full pl-8 pr-4 py-2 border border-zinc-200 rounded-lg text-xs bg-white focus:border-zinc-900 outline-none"
+          />
         </div>
 
-        {/* Month & Date Filter Bar */}
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100 text-xs font-mono">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700 uppercase">Filter Month:</span>
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <div className="flex items-center gap-1.5 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5">
+            <span className="text-[11px] text-zinc-400">Month:</span>
             <input
               type="month"
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded text-slate-900 font-medium outline-none"
+              className="text-xs text-zinc-900 font-medium outline-none bg-transparent"
             />
             {monthFilter && (
               <button
                 onClick={() => setMonthFilter("")}
-                className="text-slate-400 hover:text-slate-900 font-black text-sm"
+                className="text-zinc-400 hover:text-zinc-900 text-xs"
               >
                 ×
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700 uppercase">Filter Specific Date:</span>
+          <div className="flex items-center gap-1.5 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5">
+            <span className="text-[11px] text-zinc-400">Date:</span>
             <input
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded text-slate-900 font-medium outline-none"
+              className="text-xs text-zinc-900 font-medium outline-none bg-transparent"
             />
             {dateFilter && (
               <button
                 onClick={() => setDateFilter("")}
-                className="text-slate-400 hover:text-slate-900 font-black text-sm"
+                className="text-zinc-400 hover:text-zinc-900 text-xs"
               >
                 ×
               </button>
@@ -259,254 +237,281 @@ export default function LeaveRequestsSection() {
                 setDateFilter("");
                 setSearchTerm("");
               }}
-              className="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-900 font-extrabold uppercase text-[10px] tracking-wider rounded transition-all"
+              className="px-3 py-1.5 bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 font-medium text-xs rounded-full transition-all cursor-pointer"
             >
-              Reset Filters
+              Reset
             </button>
           )}
         </div>
       </div>
 
-      {/* Table / List */}
+      {/* Group Title */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Employee Leave Requests{" "}
+          <span className="text-zinc-400 font-normal ml-1">{filteredRequests.length}</span>
+        </h2>
+      </div>
+
+      {/* Schedule Row List */}
       {loading ? (
-        <div className="bg-white border border-slate-300 py-16 flex flex-col items-center justify-center space-y-3 text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin text-slate-950" />
-          <p className="text-xs font-bold uppercase tracking-wider">Loading Leave Requests...</p>
+        <div className="bg-white border border-zinc-200/90 rounded-xl py-16 flex flex-col items-center justify-center space-y-2 text-zinc-400">
+          <Loader2 className="w-5 h-5 animate-spin text-zinc-600" />
+          <p className="text-xs font-medium">Loading Leave Requests...</p>
         </div>
       ) : filteredRequests.length === 0 ? (
-        <div className="bg-white border border-slate-300 p-12 text-center text-slate-400 font-mono text-xs">
+        <div className="bg-[#f8f8f7] border border-zinc-200/80 rounded-xl p-12 text-center text-zinc-400 text-xs">
           No leave requests found for the selected status.
         </div>
       ) : (
-        <div className="bg-white border border-slate-300 shadow-sm overflow-x-auto w-full">
-          <table className="w-full min-w-[780px] text-left text-xs text-slate-900 border-collapse">
-            <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
-              <tr>
-                <th className="p-4 whitespace-nowrap">Employee</th>
-                <th className="p-4 whitespace-nowrap">Leave Type</th>
-                <th className="p-4 whitespace-nowrap">Dates</th>
-                <th className="p-4 whitespace-nowrap">Reason & Proof</th>
-                <th className="p-4 whitespace-nowrap">Status</th>
-                <th className="p-4 text-right whitespace-nowrap">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 font-medium">
-              {filteredRequests.map((req) => (
-                <tr key={req.id || req._id} className="hover:bg-slate-50 transition-colors">
-                  <td className="p-4">
-                    <div className="font-extrabold text-slate-950 text-sm flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{req.employeeName}</span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 font-mono">
-                      <Mail className="w-3 h-3 text-slate-400" />
-                      <span>{req.employeeEmail}</span>
-                    </div>
-                  </td>
+        <div className="space-y-2.5">
+          {filteredRequests.map((req, idx) => (
+            <div
+              key={req.id || req._id}
+              className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70"
+            >
+              {/* Col 1: Employee & Code */}
+              <div className="md:col-span-3 p-3.5 flex flex-col justify-between">
+                <div>
+                  <div className="font-semibold text-zinc-900 text-[13px]">
+                    {req.employeeName}
+                  </div>
+                  <div className="text-[11px] text-zinc-400 truncate">
+                    {req.employeeEmail}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs font-semibold text-zinc-800">
+                    LV-{String(idx + 1).padStart(2, "0")}
+                  </span>
+                  {req.driveUrl && (
+                    <a
+                      href={req.driveUrl.trim().startsWith("http") ? req.driveUrl.trim() : `https://${req.driveUrl.trim()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-zinc-400 hover:text-zinc-900"
+                      title="Open Evidence Document"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
 
-                  <td className="p-4">
-                    <span className="px-2.5 py-1 bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-[10px] uppercase">
-                      {req.leaveType === "ANNUAL" ? "NORMAL LEAVE" : req.leaveType === "CASUAL" ? "NORMAL LEAVE" : req.leaveType}
-                    </span>
-                  </td>
+              {/* Col 2: Leave Type & Dates */}
+              <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+                <div>
+                  <div className="text-[13px] font-medium text-zinc-900">
+                    {req.leaveType === "ANNUAL" || req.leaveType === "CASUAL"
+                      ? "Normal Leave"
+                      : req.leaveType}
+                  </div>
+                  <div className="text-[11px] text-zinc-400">Leave Category</div>
+                </div>
+                <div>
+                  <div className="text-[12px] font-medium text-zinc-800">
+                    {req.startDate} &rarr; {req.endDate}
+                  </div>
+                  <div className="text-[11px] text-zinc-400">Requested Dates</div>
+                </div>
+              </div>
 
-                  <td className="p-4 font-mono font-bold text-slate-900">
-                    <div className="flex items-center gap-1 text-xs">
-                      <CalendarDays className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{req.startDate} &rarr; {req.endDate}</span>
-                    </div>
-                  </td>
+              {/* Col 3: Reason & Notes */}
+              <div className="md:col-span-3 p-3.5 flex flex-col justify-between">
+                <div>
+                  <div className="text-[12px] text-zinc-800 line-clamp-2">
+                    {req.reason || "N/A"}
+                  </div>
+                  <div className="text-[11px] text-zinc-400 mt-0.5">Reason</div>
+                </div>
+                {req.adminNote && (
+                  <div className="text-[11px] text-zinc-500 italic pt-1 truncate">
+                    Note: {req.adminNote}
+                  </div>
+                )}
+              </div>
 
-                  <td className="p-4 max-w-xs">
-                    <div className="text-slate-800 text-xs leading-relaxed font-medium">{req.reason || "N/A"}</div>
-                    {req.driveUrl && (
-                      <a
-                        href={req.driveUrl.trim().startsWith("http") ? req.driveUrl.trim() : `https://${req.driveUrl.trim()}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-extrabold text-[10px] uppercase flex items-center gap-1 w-max transition-all rounded shadow-xs"
-                      >
-                        <span>📄 View Evidence Doc</span>
-                      </a>
-                    )}
-                    {req.cancellationReason && (
-                      <div className="mt-1.5 text-[11px] text-amber-800 font-medium bg-amber-50 p-1.5 border-l-2 border-amber-400 rounded-r">
-                        Cancellation Reason: {req.cancellationReason}
-                      </div>
-                    )}
-                    {req.adminNote && (
-                      <div className="mt-1.5 text-[11px] text-slate-600 italic bg-slate-100 p-1.5 border-l-2 border-slate-400">
-                        Admin Note: {req.adminNote}
-                      </div>
-                    )}
-                  </td>
+              {/* Col 4: Status Badge & Actions */}
+              <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-[12px] font-medium text-zinc-900">HR Portal</div>
+                    <div className="text-[11px] text-zinc-400">Leave Approval</div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      setAdminNoteModal({
+                        isOpen: true,
+                        item: req,
+                        action: req.status === "APPROVED" ? "REJECT" : "APPROVE",
+                        note: req.adminNote || "",
+                      })
+                    }
+                    className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
-                  <td className="p-4">{getStatusBadge(req.status, req.isUnexpected, req.leaveType)}</td>
+                <div className="flex items-center justify-between pt-2">
+                  {getStatusBadge(req.status, req.isUnexpected, req.leaveType)}
 
-                  <td className="p-4 text-right">
-                    {req.status === "PENDING" && !req.isUnexpected && req.leaveType !== "UNEXPECTED LEAVE" ? (
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          disabled={actionLoadingId === (req.id || req._id)}
-                          onClick={() => setAdminNoteModal({ isOpen: true, item: req, action: "APPROVE", note: "" })}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 shadow-xs"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Approve</span>
-                        </button>
-                        <button
-                          disabled={actionLoadingId === (req.id || req._id)}
-                          onClick={() => setAdminNoteModal({ isOpen: true, item: req, action: "REJECT", note: "" })}
-                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 shadow-xs"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          <span>Reject</span>
-                        </button>
-                      </div>
-                    ) : (
+                  {req.status === "PENDING" && !req.isUnexpected && req.leaveType !== "UNEXPECTED LEAVE" ? (
+                    <div className="flex items-center gap-1.5">
                       <button
-                        onClick={() =>
-                          setAdminNoteModal({
-                            isOpen: true,
-                            item: req,
-                            action: req.status === "APPROVED" ? "REJECT" : "APPROVE",
-                            note: req.adminNote || "",
-                          })
-                        }
-                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-[10px] uppercase cursor-pointer transition-all"
+                        disabled={actionLoadingId === (req.id || req._id)}
+                        onClick={() => setAdminNoteModal({ isOpen: true, item: req, action: "APPROVE", note: "" })}
+                        className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-[11px] rounded-full transition-all cursor-pointer flex items-center gap-1"
                       >
-                        Change Status
+                        <Check className="w-3 h-3" />
+                        <span>Approve</span>
                       </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                      <button
+                        disabled={actionLoadingId === (req.id || req._id)}
+                        onClick={() => setAdminNoteModal({ isOpen: true, item: req, action: "REJECT", note: "" })}
+                        className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-medium text-[11px] rounded-full transition-all cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() =>
+                        setAdminNoteModal({
+                          isOpen: true,
+                          item: req,
+                          action: req.status === "APPROVED" ? "REJECT" : "APPROVE",
+                          note: req.adminNote || "",
+                        })
+                      }
+                      className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-[11px] rounded-full cursor-pointer transition-all"
+                    >
+                      Status
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
       {/* Admin Action Note Modal */}
       {adminNoteModal.isOpen && adminNoteModal.item && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
-          <div className="bg-white border border-slate-300 w-full max-w-md shadow-2xl overflow-hidden space-y-4 p-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="font-black text-sm uppercase tracking-tight text-slate-950">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px]">
+          <div className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80">
+              <h3 className="font-semibold text-sm text-zinc-900">
                 Change Leave Request Status
               </h3>
               <button
                 onClick={() => setAdminNoteModal({ isOpen: false, item: null, action: null, note: "" })}
-                className="p-1 text-slate-400 hover:text-slate-900 cursor-pointer"
+                className="p-1 text-zinc-400 hover:text-zinc-900 rounded-lg cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="font-bold text-slate-900">
-                Employee: <span className="text-slate-700 font-normal">{adminNoteModal.item.employeeName}</span>
-              </div>
-              <div className="font-bold text-slate-900">
-                Dates: <span className="text-slate-700 font-mono font-normal">{adminNoteModal.item.startDate} &rarr; {adminNoteModal.item.endDate}</span>
-              </div>
-              <div className="font-bold text-slate-900">
-                Reason: <span className="text-slate-700 font-normal">{adminNoteModal.item.reason}</span>
-              </div>
-              {adminNoteModal.item.driveUrl && (
-                <div className="font-bold text-slate-900 flex items-center gap-1 pt-1">
-                  <span>Document Proof:</span>
-                  <a
-                    href={adminNoteModal.item.driveUrl.trim().startsWith("http") ? adminNoteModal.item.driveUrl.trim() : `https://${adminNoteModal.item.driveUrl.trim()}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-indigo-600 underline hover:text-indigo-800 font-bold"
-                  >
-                    Open Google Drive Document 📄
-                  </a>
+            <div className="p-6 space-y-4 text-xs">
+              <div className="p-3.5 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl space-y-1.5">
+                <div className="font-medium text-zinc-900">
+                  Employee: <span className="text-zinc-600 font-normal">{adminNoteModal.item.employeeName}</span>
                 </div>
-              )}
-            </div>
+                <div className="font-medium text-zinc-900">
+                  Dates: <span className="text-zinc-600 font-normal">{adminNoteModal.item.startDate} &rarr; {adminNoteModal.item.endDate}</span>
+                </div>
+                <div className="font-medium text-zinc-900">
+                  Reason: <span className="text-zinc-600 font-normal">{adminNoteModal.item.reason}</span>
+                </div>
+                {adminNoteModal.item.driveUrl && (
+                  <div className="pt-1">
+                    <a
+                      href={adminNoteModal.item.driveUrl.trim().startsWith("http") ? adminNoteModal.item.driveUrl.trim() : `https://${adminNoteModal.item.driveUrl.trim()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0090ff] hover:underline font-medium"
+                    >
+                      Open Google Drive Document &rarr;
+                    </a>
+                  </div>
+                )}
+              </div>
 
-            <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Target Status Action:
-              </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-700 block">
+                  Target Status Action
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "APPROVE" })}
+                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                      adminNoteModal.action === "APPROVE"
+                        ? "bg-[#111111] text-white border-[#111111]"
+                        : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "REJECT" })}
+                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                      adminNoteModal.action === "REJECT"
+                        ? "bg-rose-600 text-white border-rose-600"
+                        : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "CANCEL" })}
+                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                      adminNoteModal.action === "CANCEL"
+                        ? "bg-zinc-700 text-white border-zinc-700"
+                        : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
+                    }`}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-700 block">
+                  Admin Remark / Note (Optional)
+                </label>
+                <textarea
+                  value={adminNoteModal.note}
+                  onChange={(e) => setAdminNoteModal({ ...adminNoteModal, note: e.target.value })}
+                  placeholder="Add a remark for the employee..."
+                  rows={3}
+                  className="w-full p-3 border border-zinc-200 rounded-lg text-xs bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200/80">
                 <button
-                  type="button"
-                  onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "APPROVE" })}
-                  className={`py-2 px-3 text-xs font-bold uppercase border cursor-pointer transition-all ${
-                    adminNoteModal.action === "APPROVE"
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
-                  }`}
+                  onClick={() => setAdminNoteModal({ isOpen: false, item: null, action: null, note: "" })}
+                  className="px-4 py-2 border border-zinc-200 rounded-full hover:bg-zinc-100 text-zinc-600 font-medium text-xs cursor-pointer"
                 >
-                  Approve
+                  Close
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "REJECT" })}
-                  className={`py-2 px-3 text-xs font-bold uppercase border cursor-pointer transition-all ${
-                    adminNoteModal.action === "REJECT"
-                      ? "bg-rose-600 text-white border-rose-600 shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
-                  }`}
+                  disabled={!adminNoteModal.action}
+                  onClick={() =>
+                    handleUpdateStatus(
+                      adminNoteModal.item.id || adminNoteModal.item._id,
+                      adminNoteModal.action!,
+                      adminNoteModal.note
+                    )
+                  }
+                  className="px-5 py-2 font-medium text-xs text-white bg-[#111111] hover:bg-zinc-800 rounded-full cursor-pointer shadow-2xs transition-all disabled:opacity-50"
                 >
-                  Reject
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "CANCEL" })}
-                  className={`py-2 px-3 text-xs font-bold uppercase border cursor-pointer transition-all ${
-                    adminNoteModal.action === "CANCEL"
-                      ? "bg-slate-800 text-white border-slate-800 shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"
-                  }`}
-                >
-                  Cancel
+                  Confirm {adminNoteModal.action === "APPROVE" ? "Approval" : adminNoteModal.action === "REJECT" ? "Rejection" : "Cancellation"}
                 </button>
               </div>
-            </div>
-
-            <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Admin Remark / Note (Optional):
-              </label>
-              <textarea
-                value={adminNoteModal.note}
-                onChange={(e) => setAdminNoteModal({ ...adminNoteModal, note: e.target.value })}
-                placeholder="Add a remark for the employee..."
-                rows={3}
-                className="w-full p-2.5 border border-slate-300 text-xs bg-slate-50 focus:border-slate-950 outline-none font-medium"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-              <button
-                onClick={() => setAdminNoteModal({ isOpen: false, item: null, action: null, note: "" })}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs uppercase cursor-pointer"
-              >
-                Close
-              </button>
-              <button
-                disabled={!adminNoteModal.action}
-                onClick={() =>
-                  handleUpdateStatus(
-                    adminNoteModal.item.id || adminNoteModal.item._id,
-                    adminNoteModal.action!,
-                    adminNoteModal.note
-                  )
-                }
-                className={`px-5 py-2 font-bold text-xs uppercase text-white cursor-pointer shadow-md transition-all ${
-                  adminNoteModal.action === "APPROVE"
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : adminNoteModal.action === "REJECT"
-                    ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-slate-800 hover:bg-slate-900"
-                } disabled:opacity-50`}
-              >
-                Confirm {adminNoteModal.action === "APPROVE" ? "Approval" : adminNoteModal.action === "REJECT" ? "Rejection" : "Cancellation"}
-              </button>
             </div>
           </div>
         </div>

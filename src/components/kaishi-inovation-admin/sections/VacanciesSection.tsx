@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, ChevronRight } from "lucide-react";
 
 interface VacanciesSectionProps {
   vacancies: any[];
@@ -17,106 +17,151 @@ export default function VacanciesSection({
   handleDeleteVacancy,
 }: VacanciesSectionProps) {
   return (
-          <div className="space-y-6">
-            <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950">
-              Careers Management
-            </h2>
-            <div className="bg-white border border-slate-300 shadow-sm overflow-x-auto w-full">
-              <table className="w-full min-w-[760px] text-left text-xs text-slate-900 border-collapse">
-                <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
-                  <tr>
-                    <th className="p-4 whitespace-nowrap">Title</th>
-                    <th className="p-4 whitespace-nowrap">Department</th>
-                    <th className="p-4 whitespace-nowrap">Location / Type</th>
-                    <th className="p-4 whitespace-nowrap">Custom Tags</th>
-                    <th className="p-4 whitespace-nowrap">End Date</th>
-                    <th className="p-4 whitespace-nowrap">Status</th>
-                    <th className="p-4 text-right whitespace-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {vacancies.map((v) => (
-                    <tr key={v._id} className="hover:bg-slate-50 font-medium">
-                      <td className="p-4 font-bold text-sm text-slate-950">
-                        {v.title}
-                      </td>
-                      <td className="p-4">{v.department}</td>
-                      <td className="p-4">
-                        {v.location} &bull; {v.type}
-                      </td>
-                      <td className="p-4">
-                        <div className="flex flex-wrap gap-1">
-                          {v.tags && v.tags.length > 0 ? (
-                            v.tags.map((tg: string, i: number) => (
-                              <span
-                                key={i}
-                                className="px-2 py-0.5 bg-slate-100 border border-slate-300 text-[10px] font-bold uppercase text-slate-800"
-                              >
-                                {tg}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-slate-400 text-[10px] italic">
-                              No tags
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="p-4">{v.endDate}</td>
-                      <td className="p-4">
-                        <span
-                          className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
-                            v.status === "Active"
-                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                              : "bg-rose-100 text-rose-800 border border-rose-300"
-                          }`}
-                        >
-                          {v.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          onClick={() => openEditVacancyModal(v)}
-                          className="px-3 py-1 bg-indigo-50 hover:bg-indigo-950 hover:text-white border border-indigo-200 text-indigo-900 text-[10px] font-bold uppercase transition-all inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Edit className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex items-center justify-between border-b border-zinc-200/80">
+        <div className="flex items-center gap-6">
+          <span className="border-b-2 border-zinc-900 pb-2.5 text-xs font-semibold text-zinc-900">
+            Summary
+          </span>
+          <span className="pb-2.5 text-xs font-medium text-zinc-400">
+            Openings Schedule
+          </span>
+        </div>
+      </div>
 
-                        <button
-                          onClick={() => handleToggleVacancyStatus && handleToggleVacancyStatus(v._id, v.status)}
-                          className={`px-3 py-1 text-[10px] font-bold uppercase transition-all cursor-pointer ${
-                            v.status === "Active"
-                              ? "bg-amber-50 hover:bg-amber-600 hover:text-white border border-amber-300 text-amber-900"
-                              : "bg-emerald-50 hover:bg-emerald-600 hover:text-white border border-emerald-300 text-emerald-900"
-                          }`}
-                        >
-                          {v.status === "Active" ? "Close Role" : "Activate Role"}
-                        </button>
+      {/* Section Title */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Careers &amp; Job Vacancies{" "}
+          <span className="text-zinc-400 font-normal ml-1">{vacancies.length}</span>
+        </h2>
+      </div>
 
-                        <button
-                          onClick={() => handleDeleteVacancy(v._id)}
-                          className="px-3 py-1 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 text-[10px] font-bold uppercase transition-all cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {vacancies.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="p-8 text-center text-slate-500 uppercase font-bold"
+      {/* Schedule Row Cards */}
+      <div className="space-y-2.5">
+        {vacancies.map((v, idx) => (
+          <div
+            key={v._id}
+            className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-200/70"
+          >
+            {/* Col 1: Code & Role Title */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between">
+              <div>
+                <div className="text-[13px] font-semibold text-zinc-900">
+                  {v.title}
+                </div>
+                <div className="text-[11px] text-zinc-400">{v.department}</div>
+              </div>
+              <div className="text-xs font-semibold text-zinc-800 pt-2">
+                VC-{String(idx + 1).padStart(2, "0")}
+              </div>
+            </div>
+
+            {/* Col 2: Location & Type */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">{v.location}</div>
+                <div className="text-[11px] text-zinc-400">Location</div>
+              </div>
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">{v.type}</div>
+                <div className="text-[11px] text-zinc-400">Employment Type</div>
+              </div>
+            </div>
+
+            {/* Col 3: Tags & Deadline */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div className="text-[13px] font-medium text-zinc-900">{v.endDate || "-"}</div>
+                <div className="text-[11px] text-zinc-400">Closing Date</div>
+              </div>
+              <div>
+                <div className="flex flex-wrap gap-1">
+                  {v.tags && v.tags.length > 0 ? (
+                    v.tags.map((tg: string, i: number) => (
+                      <span
+                        key={i}
+                        className="px-2 py-0.5 bg-[#f4f4f2] border border-zinc-200/80 rounded text-[10px] font-medium text-zinc-700"
                       >
-                        No vacancies found. Click "Add Vacancy" to post a job.
-                      </td>
-                    </tr>
+                        {tg}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-zinc-400 text-[11px]">-</span>
                   )}
-                </tbody>
-              </table>
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">Tags</div>
+              </div>
+            </div>
+
+            {/* Col 4: Status Badge & Actions */}
+            <div className="md:col-span-3 p-3.5 flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[12px] font-medium text-zinc-900">Kaishi Careers</div>
+                  <div className="text-[11px] text-zinc-400">{v.department}</div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleDeleteVacancy(v._id)}
+                    className="p-1 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
+                    title="Delete Vacancy"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => openEditVacancyModal(v)}
+                    className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                    title="Edit Vacancy"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${
+                    v.status === "Active"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                      : "bg-amber-50 text-amber-800 border-amber-200/60"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      v.status === "Active" ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
+                  <span>{v.status === "Active" ? "Approved" : "Closed"}</span>
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleToggleVacancyStatus && handleToggleVacancyStatus(v._id, v.status)}
+                    className="px-2.5 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-700 border border-zinc-200/80 text-[11px] font-medium rounded-full transition-all cursor-pointer"
+                  >
+                    {v.status === "Active" ? "Close" : "Activate"}
+                  </button>
+                  <button
+                    onClick={() => openEditVacancyModal(v)}
+                    className="px-3.5 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        
+        ))}
+
+        {vacancies.length === 0 && (
+          <div className="bg-[#f8f8f7] border border-zinc-200/80 rounded-xl p-10 text-center text-zinc-400 text-xs">
+            No vacancies found. Click &quot;Add Vacancy&quot; in the top right to post a job.
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

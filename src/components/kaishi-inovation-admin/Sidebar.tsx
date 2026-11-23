@@ -12,15 +12,16 @@ import {
   Layout,
   BarChart3,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   X,
   CalendarDays,
   FolderKanban,
   Bell,
-  Activity,
   ListTodo,
   LucideIcon,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface SidebarProps {
   activeTab: string;
@@ -54,11 +55,11 @@ interface NavItem {
   icon: LucideIcon;
   count?: number;
   badge?: any;
-  badgeColor?: string;
+  isUrgent?: boolean;
 }
 
 interface NavSection {
-  title: string;
+  title?: string;
   items: NavItem[];
 }
 
@@ -89,53 +90,53 @@ export default function Sidebar({
 }: SidebarProps) {
   const navSections: NavSection[] = [
     {
-      title: "ANALYTICS & OVERVIEW",
       items: [
         {
           id: "analytics",
-          label: "Web & IP Analytics",
+          label: "Activity & Analytics",
           icon: BarChart3,
-          badge: analyticsData?.summary?.totalWebViews || 0,
-          badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+          badge: analyticsData?.summary?.totalWebViews || undefined,
         },
       ],
     },
     {
-      title: "TEAM & ATTENDANCE",
       items: [
         {
+          id: "ongoing-projects",
+          label: "Ongoing Projects",
+          count: ongoingProjectsCount,
+          icon: FolderKanban,
+        },
+        {
+          id: "task-status",
+          label: "Studio WIP & Tasks",
+          icon: ListTodo,
+          badge: doingTasksCount > 0 ? doingTasksCount : tasksCount > 0 ? tasksCount : undefined,
+          isUrgent: doingTasksCount > 0,
+        },
+        {
           id: "employees",
-          label: "Employees",
+          label: "Team Directory",
           count: employeesCount,
           icon: Users,
         },
         {
-          id: "task-status",
-          label: "Tasks & Work Status",
-          icon: ListTodo,
-          badge: doingTasksCount > 0 ? `${doingTasksCount} doing` : undefined,
-          badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30 animate-pulse",
-        },
-        {
           id: "generated-reports",
-          label: "Generated Reports",
+          label: "Operations Reports",
           count: generatedReportsCount,
           icon: FileText,
         },
         {
           id: "calendar",
-          label: "Attendance Calendar",
+          label: "Time & Attendance",
           icon: CalendarDays,
         },
         {
           id: "leave-requests",
           label: "Leave Requests",
           icon: CalendarDays,
-          badge: leaveRequestsPendingCount,
-          badgeColor:
-            leaveRequestsPendingCount > 0
-              ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
-              : undefined,
+          badge: leaveRequestsPendingCount > 0 ? leaveRequestsPendingCount : undefined,
+          isUrgent: leaveRequestsPendingCount > 0,
         },
         {
           id: "shift-reminders",
@@ -145,14 +146,7 @@ export default function Sidebar({
       ],
     },
     {
-      title: "OPERATIONS & HIRING",
       items: [
-        {
-          id: "ongoing-projects",
-          label: "Ongoing Projects",
-          count: ongoingProjectsCount,
-          icon: FolderKanban,
-        },
         {
           id: "vacancies",
           label: "Job Vacancies",
@@ -164,27 +158,20 @@ export default function Sidebar({
           label: "Applications",
           count: applicationsCount,
           icon: FileText,
-          badge: applicationsPendingCount,
-          badgeColor:
-            applicationsPendingCount > 0
-              ? "bg-emerald-500 text-slate-950 font-black border-emerald-400"
-              : undefined,
+          badge: applicationsPendingCount > 0 ? applicationsPendingCount : applicationsCount,
+          isUrgent: applicationsPendingCount > 0,
         },
         {
           id: "contacts",
           label: "Client Inquiries",
           count: contactsCount,
           icon: MessageSquare,
-          badge: contactsNewCount,
-          badgeColor:
-            contactsNewCount > 0
-              ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30 animate-pulse"
-              : undefined,
+          badge: contactsNewCount > 0 ? contactsNewCount : contactsCount,
+          isUrgent: contactsNewCount > 0,
         },
       ],
     },
     {
-      title: "PORTFOLIO & CONTENT",
       items: [
         {
           id: "projects",
@@ -194,7 +181,7 @@ export default function Sidebar({
         },
         {
           id: "ui-designs",
-          label: "UI Designs",
+          label: "UI Design Library",
           count: uiDesignsCount,
           icon: Layout,
         },
@@ -206,7 +193,6 @@ export default function Sidebar({
       ],
     },
     {
-      title: "SYSTEM & ACCESS",
       items: [
         {
           id: "admins",
@@ -223,136 +209,111 @@ export default function Sidebar({
     },
   ];
 
+  const getInitials = (name?: string) => {
+    if (!name) return "KA";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
+
   return (
     <>
       {/* Mobile Overlay */}
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/25 z-40 md:hidden backdrop-blur-[1px]"
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Sidebar Container - Studio Light Theme (#f4f4f2) */}
       <aside
-        className={`fixed md:sticky top-0 h-screen shrink-0 inset-y-0 left-0 z-50 bg-slate-950 text-white flex flex-col justify-between transition-all duration-300 shadow-2xl overflow-hidden border-r border-slate-800/60 ${
-          isSidebarCollapsed ? "w-20" : "w-72 sm:w-76 md:w-80"
+        className={`fixed md:sticky top-0 h-screen shrink-0 inset-y-0 left-0 z-50 bg-[#f4f4f2] text-zinc-800 flex flex-col justify-between transition-all duration-300 overflow-hidden border-r border-zinc-200/80 ${
+          isSidebarCollapsed ? "w-16" : "w-60 sm:w-64"
         } ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
         <div
           className={`${
-            isSidebarCollapsed ? "px-2 py-4" : "p-4 sm:p-5"
+            isSidebarCollapsed ? "px-2 py-3.5" : "px-3.5 py-4"
           } flex flex-col min-h-0 flex-1 overflow-hidden`}
         >
-          {/* Header & Brand Logo */}
-          <div className="shrink-0 border-b border-slate-800/80 pb-4 mb-3">
+          {/* Header & Workspace Profile (Matches "VK Velora Klein / Alice Lee") */}
+          <div className="shrink-0 pb-3.5 mb-2 border-b border-zinc-200/80">
             {isSidebarCollapsed ? (
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center font-black text-slate-950 text-xl shadow-lg shadow-emerald-500/20">
-                  K
+              <div className="flex flex-col items-center gap-2.5">
+                <div
+                  className="w-8 h-8 rounded-md bg-[#111111] text-white flex items-center justify-center font-semibold text-xs tracking-tight shadow-2xs cursor-pointer"
+                  onClick={() => setIsSidebarCollapsed(false)}
+                  title="Expand Sidebar"
+                >
+                  {getInitials(user?.name || "Kaishi Admin")}
                 </div>
                 <button
                   onClick={() => setIsSidebarCollapsed(false)}
-                  className="w-8 h-8 text-zinc-400 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-lg hidden md:flex items-center justify-center cursor-pointer transition-colors shadow-xs"
+                  className="w-7 h-7 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md hidden md:flex items-center justify-center cursor-pointer transition-colors"
                   title="Expand Sidebar"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setIsSidebarOpen(false)}
-                  className="p-1.5 text-zinc-400 hover:text-white bg-slate-900 border border-slate-800 rounded-lg md:hidden cursor-pointer"
+                  className="p-1 text-zinc-500 hover:text-zinc-900 rounded-md md:hidden cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center font-black text-slate-950 text-xl shadow-lg shadow-emerald-500/20">
-                    K
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-md bg-[#111111] text-white flex items-center justify-center font-semibold text-xs tracking-tight shrink-0 shadow-2xs">
+                    {getInitials("Kaishi Admin")}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-black text-lg tracking-tight uppercase text-white">
-                        KAISHI
-                      </span>
-                      <span className="bg-emerald-500 text-slate-950 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md shadow-xs">
-                        HQ
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-[13px] text-zinc-900 truncate leading-tight">
+                        Kaishi Studio
                       </span>
                     </div>
-                    <p className="text-[10px] text-zinc-400 font-mono tracking-widest uppercase mt-0.5 flex items-center gap-1">
-                      ADMIN OPERATIONS HUB
+                    <p className="text-[11px] text-zinc-500 truncate leading-tight mt-0.5">
+                      {user?.name || "Admin Portal"}
                     </p>
                   </div>
                 </div>
 
-                <button
-                  onClick={() => setIsSidebarCollapsed(true)}
-                  className="p-2 text-zinc-400 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-lg hidden md:flex items-center justify-center cursor-pointer transition-colors shadow-xs"
-                  title="Collapse Sidebar"
-                >
-                  <ChevronRight className="w-4 h-4 rotate-180" />
-                </button>
-                <button
-                  onClick={() => setIsSidebarOpen(false)}
-                  className="p-2 text-zinc-400 hover:text-white bg-slate-900 border border-slate-800 rounded-lg md:hidden cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => setIsSidebarCollapsed(true)}
+                    className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md hidden md:flex items-center justify-center cursor-pointer transition-colors"
+                    title="Collapse Sidebar"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setIsSidebarOpen(false)}
+                    className="p-1.5 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-md md:hidden cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Logged in User Card */}
-          {user && (
-            <div className="shrink-0 mb-3">
-              {isSidebarCollapsed ? (
-                <div
-                  className="w-10 h-10 mx-auto rounded-xl bg-slate-900/90 border border-slate-800/90 text-emerald-400 font-bold flex items-center justify-center text-sm shadow-inner relative group"
-                  title={`${user.name} (${user.role || "Super Admin"})`}
-                >
-                  {user.name ? user.name.charAt(0).toUpperCase() : "A"}
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse" />
-                </div>
-              ) : (
-                <div className="bg-slate-900/80 border border-slate-800/90 rounded-xl p-3 flex items-center justify-between shadow-inner">
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
-                      {user.name ? user.name.charAt(0).toUpperCase() : "A"}
-                    </div>
-                    <div className="truncate">
-                      <div className="text-xs font-bold uppercase text-white truncate tracking-wide">
-                        {user.name}
-                      </div>
-                      <div className="text-[10px] text-emerald-400 font-mono flex items-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                        <span>{user.role || "Super Admin"}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md flex items-center gap-1 shrink-0">
-                    <Activity className="w-3 h-3 text-emerald-400" />
-                    <span>LIVE</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Categorized Navigation Menu */}
-          <nav className="space-y-3 flex-1 min-h-0 overflow-y-auto scrollbar-none pr-0.5">
+          <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-none space-y-2 pr-0.5">
             {navSections.map((section, idx) => (
-              <div key={idx} className="space-y-1">
-                {!isSidebarCollapsed ? (
-                  <div className="text-[10px] font-black uppercase text-zinc-500 tracking-widest px-3 pt-2 pb-1">
-                    {section.title}
-                  </div>
-                ) : (
-                  idx > 0 && <div className="border-t border-slate-800/60 my-2 mx-2" />
-                )}
-
+              <div
+                key={idx}
+                className={
+                  idx > 0
+                    ? "pt-2 border-t border-zinc-200/80 space-y-0.5"
+                    : "space-y-0.5"
+                }
+              >
                 {section.items.map((navItem) => {
                   const IconComponent = navItem.icon;
                   const isActive = activeTab === navItem.id;
@@ -365,25 +326,25 @@ export default function Sidebar({
                         setActiveTab(navItem.id as any);
                         setIsSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center transition-all duration-200 cursor-pointer relative group ${
+                      className={`w-full flex items-center transition-all duration-150 cursor-pointer relative group ${
                         isSidebarCollapsed
-                          ? "justify-center h-11 rounded-xl"
-                          : "justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider"
+                          ? "justify-center h-9 rounded-lg"
+                          : "justify-between px-2.5 py-2 rounded-lg text-[13px]"
                       } ${
                         isActive
-                          ? "bg-emerald-500 text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20"
-                          : "text-zinc-400 hover:text-white hover:bg-slate-900/90"
+                          ? "bg-[#e6e6e3] text-zinc-950 font-medium"
+                          : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/50 font-normal"
                       }`}
                       title={isSidebarCollapsed ? navItem.label : undefined}
                     >
-                      <div className="flex items-center gap-3 truncate">
+                      <div className="flex items-center gap-2.5 truncate">
                         <IconComponent
-                          className={`shrink-0 ${
-                            isSidebarCollapsed ? "w-5 h-5" : "w-4 h-4"
+                          className={`shrink-0 stroke-[1.75] ${
+                            isSidebarCollapsed ? "w-4 h-4" : "w-4 h-4"
                           } ${
                             isActive
-                              ? "text-slate-950"
-                              : "text-zinc-400 group-hover:text-white"
+                              ? "text-zinc-900"
+                              : "text-zinc-500 group-hover:text-zinc-800"
                           }`}
                         />
                         {!isSidebarCollapsed && (
@@ -391,26 +352,31 @@ export default function Sidebar({
                         )}
                       </div>
 
-                      {!isSidebarCollapsed && badgeValue !== undefined && (
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border shrink-0 transition-all ${
-                            isActive
-                              ? "bg-slate-950 text-emerald-400 border-slate-950"
-                              : navItem.badgeColor ||
-                                (typeof badgeValue === "number" && badgeValue > 0
-                                  ? "bg-slate-900 text-emerald-400 border-slate-800"
-                                  : "bg-slate-900/50 text-zinc-500 border-slate-800/50")
-                          }`}
-                        >
-                          {badgeValue}
-                        </span>
-                      )}
+                      {!isSidebarCollapsed &&
+                        badgeValue !== undefined &&
+                        badgeValue !== 0 && (
+                          <span
+                            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center shrink-0 transition-all leading-none ${
+                              navItem.isUrgent
+                                ? "bg-[#e5484d] text-white"
+                                : isActive
+                                ? "bg-zinc-300/90 text-zinc-800"
+                                : "bg-zinc-200/80 text-zinc-500"
+                            }`}
+                          >
+                            {badgeValue}
+                          </span>
+                        )}
 
                       {/* Notification Dot when collapsed */}
                       {isSidebarCollapsed &&
                         typeof badgeValue === "number" &&
                         badgeValue > 0 && (
-                          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse" />
+                          <span
+                            className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
+                              navItem.isUrgent ? "bg-[#e5484d]" : "bg-zinc-500"
+                            }`}
+                          />
                         )}
                     </button>
                   );
@@ -420,16 +386,24 @@ export default function Sidebar({
           </nav>
         </div>
 
-        {/* Footer Sign Out */}
-        <div className="shrink-0 p-3 sm:p-4 border-t border-slate-800/80 bg-slate-950/60">
+        {/* Footer Theme Switcher & Sign Out */}
+        <div className="shrink-0 p-3 border-t border-zinc-200/80 bg-[#f4f4f2] space-y-2">
+          {isSidebarCollapsed ? (
+            <div className="flex justify-center">
+              <ThemeToggle variant="icon" />
+            </div>
+          ) : (
+            <ThemeToggle variant="segmented" />
+          )}
+
           <button
             onClick={handleLogout}
-            className={`w-full flex items-center justify-center gap-2 rounded-xl bg-rose-950/30 hover:bg-rose-900/60 text-rose-300 border border-rose-900/40 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all shadow-xs ${
-              isSidebarCollapsed ? "w-10 h-10 mx-auto p-0" : "p-2.5"
+            className={`w-full flex items-center gap-2.5 rounded-lg text-zinc-600 hover:text-rose-600 hover:bg-rose-50/80 text-[13px] font-medium cursor-pointer transition-all ${
+              isSidebarCollapsed ? "w-9 h-9 mx-auto justify-center p-0" : "px-2.5 py-2"
             }`}
             title={isSidebarCollapsed ? "Sign Out" : undefined}
           >
-            <LogOut className="w-4 h-4 shrink-0" />
+            <LogOut className="w-4 h-4 shrink-0 stroke-[1.75]" />
             {!isSidebarCollapsed && <span>Sign Out</span>}
           </button>
         </div>

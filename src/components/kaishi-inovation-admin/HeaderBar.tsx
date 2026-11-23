@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Menu, RefreshCw, Plus, UserPlus } from "lucide-react";
+import { Menu, RefreshCw, Plus, UserPlus, Layers, ChevronDown } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeProvider";
 
 interface HeaderBarProps {
   activeTab: string;
@@ -28,71 +29,88 @@ export default function HeaderBar({
   openAddUiDesignModal,
   openAddAdminModal,
   setShowAdminModal,
-  user,
 }: HeaderBarProps) {
-  const getTabTitle = () => {
+  const getTabMeta = () => {
     switch (activeTab) {
       case "analytics":
-        return "Web Analytics & Visitor IP Insights";
+        return { category: "Overview", title: "Activity & Web Analytics" };
       case "employees":
-        return "Employee Team Management";
+        return { category: "Team", title: "Employee Directory" };
       case "task-status":
-        return "Employee Tasks & Project Assignments";
+        return { category: "Projects", title: "Studio WIP & Tasks" };
       case "generated-reports":
-        return "Generated Operations Reports";
+        return { category: "Team", title: "Operations Reports" };
       case "calendar":
-        return "Company Attendance & Events Calendar";
+        return { category: "Team", title: "Time & Attendance Schedule" };
       case "leave-requests":
-        return "Employee Leave Requests & Approvals";
+        return { category: "Team", title: "Leave Requests" };
       case "shift-reminders":
-        return "Employee Shift & Duty Reminders";
+        return { category: "Team", title: "Shift Reminders" };
       case "ongoing-projects":
-        return "Ongoing Projects & Employee Assignment";
+        return { category: "Projects", title: "Ongoing Projects Schedule" };
       case "vacancies":
-        return "Job Vacancies Management";
+        return { category: "Hiring", title: "Job Vacancies" };
       case "applications":
-        return "Job Applications Portal";
+        return { category: "Hiring", title: "Candidate Applications" };
       case "contacts":
-        return "Client Consultation Inquiries";
+        return { category: "Operations", title: "Client Inquiries" };
       case "projects":
-        return "Projects Showcase Management";
+        return { category: "Portfolio", title: "Projects Showcase" };
       case "ui-designs":
-        return "UI / UX Designs Showcase";
+        return { category: "Portfolio", title: "UI Design Library" };
       case "blogs":
-        return "Blogs & Articles";
+        return { category: "Portfolio", title: "Blogs & Articles" };
       case "admins":
-        return "Admin Users & Access Roles";
+        return { category: "System", title: "Admin Users" };
       case "login-history":
-        return "Admin & Employee Login Audit History";
+        return { category: "System", title: "Login Audit History" };
       default:
-        return "Kaishi Operations Hub";
+        return { category: "Workspace", title: "Operations Schedule" };
     }
   };
 
+  const { category, title } = getTabMeta();
+
   return (
-    <header className="bg-white border-b border-zinc-200 sticky top-0 z-30 px-3 sm:px-6 md:px-8 py-3 sm:py-4 flex items-center justify-between gap-3 shadow-xs">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+    <header className="bg-white border-b border-zinc-200/80 sticky top-0 z-30 px-4 sm:px-7 py-3.5 flex items-center justify-between gap-3">
+      {/* Left Breadcrumb Header (Matches "Projects / Airlie Hill House / Lighting Schedule v") */}
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         <button
           onClick={() => setIsSidebarOpen(true)}
-          className="p-1.5 sm:p-2 text-black hover:bg-zinc-100 md:hidden cursor-pointer shrink-0"
+          className="p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-lg md:hidden cursor-pointer shrink-0"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-4 h-4" />
         </button>
-        <div className="min-w-0">
-          <h2 className="text-sm sm:text-base md:text-lg font-black uppercase tracking-tight text-black truncate">
-            {getTabTitle()}
-          </h2>
+
+        <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px]">
+          <span className="text-zinc-400 font-normal hidden sm:inline truncate">
+            Kaishi Studio
+          </span>
+          <span className="text-zinc-300 hidden sm:inline">/</span>
+          <span className="text-zinc-400 font-normal hidden md:inline truncate">
+            {category}
+          </span>
+          <span className="text-zinc-300 hidden md:inline">/</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Layers className="w-4 h-4 text-zinc-700 shrink-0 stroke-[1.75]" />
+            <h2 className="font-semibold text-zinc-900 truncate">
+              {title}
+            </h2>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {/* Action Buttons depending on Tab */}
+        {/* Right Pill Buttons (Matches "Get Bulk Quotes" black pill + Theme Toggle + "Share" sky pill) */}
+      <div className="flex items-center gap-2 shrink-0">
+        <ThemeToggle variant="pill" />
+
         {activeTab === "ongoing-projects" && openAddOngoingProjectModal && (
           <button
             onClick={openAddOngoingProjectModal}
-            className="bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2 flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Ongoing Project</span>
           </button>
         )}
@@ -100,9 +118,9 @@ export default function HeaderBar({
         {activeTab === "vacancies" && (
           <button
             onClick={openAddVacancyModal}
-            className="bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2 flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Vacancy</span>
           </button>
         )}
@@ -110,9 +128,9 @@ export default function HeaderBar({
         {activeTab === "projects" && (
           <button
             onClick={openAddProjectModal}
-            className="bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2 flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Project</span>
           </button>
         )}
@@ -120,9 +138,9 @@ export default function HeaderBar({
         {activeTab === "ui-designs" && (
           <button
             onClick={openAddUiDesignModal}
-            className="bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2 flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add UI Design</span>
           </button>
         )}
@@ -130,27 +148,27 @@ export default function HeaderBar({
         {activeTab === "admins" && (
           <button
             onClick={() => (openAddAdminModal ? openAddAdminModal() : setShowAdminModal(true))}
-            className="bg-black hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2 flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
           >
-            <UserPlus className="w-4 h-4 text-emerald-400" />
+            <UserPlus className="w-3.5 h-3.5" />
             <span>New Admin</span>
           </button>
         )}
 
-        {/* Global Refresh Data Button */}
+        {/* Global Refresh Data Pill Button */}
         <button
           onClick={handleRefreshData}
           disabled={isRefreshing}
           title="Click to manually refresh all dashboard data"
-          className="bg-zinc-100 hover:bg-zinc-200 text-slate-900 font-bold text-xs uppercase tracking-wider px-3.5 py-2 border border-zinc-300 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+          className="bg-[#0090ff] hover:bg-[#007ce0] text-white font-medium text-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs disabled:opacity-50"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 text-slate-700 ${
+            className={`w-3.5 h-3.5 ${
               isRefreshing ? "animate-spin" : ""
             }`}
           />
           <span className="hidden sm:inline">
-            {isRefreshing ? "Refreshing..." : "Refresh"}
+            {isRefreshing ? "Syncing..." : "Refresh"}
           </span>
         </button>
       </div>

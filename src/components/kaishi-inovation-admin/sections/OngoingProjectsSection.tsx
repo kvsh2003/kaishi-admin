@@ -3,13 +3,10 @@
 import React, { useState, useEffect } from "react";
 import {
   Plus,
-  Edit,
   Trash2,
-  ExternalLink,
   Loader2,
   FolderKanban,
   Users,
-  GitBranch,
   Calendar,
   CheckSquare,
   ChevronDown,
@@ -17,10 +14,11 @@ import {
   UserCheck,
   UserX,
   ListTodo,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
+  Link2,
+  X,
+  Mail,
 } from "lucide-react";
+import AddProjectTaskModal from "../modals/AddProjectTaskModal";
 
 interface OngoingProjectsSectionProps {
   ongoingProjects: any[];
@@ -42,8 +40,18 @@ export default function OngoingProjectsSection({
   const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
   const [employeeSubTasks, setEmployeeSubTasks] = useState<any[]>([]);
   const [tasksLoading, setTasksLoading] = useState(false);
+  const [localProjects, setLocalProjects] = useState<any[]>(ongoingProjects || []);
+  const [addTaskModalProject, setAddTaskModalProject] = useState<any | null>(null);
+  const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
+  const [viewMembersData, setViewMembersData] = useState<{
+    project: any;
+    assigned: any[];
+  } | null>(null);
 
-  // Fetch employee sub-tasks from /api/tasks
+  useEffect(() => {
+    setLocalProjects(ongoingProjects || []);
+  }, [ongoingProjects]);
+
   useEffect(() => {
     const fetchSubTasks = async () => {
       setTasksLoading(true);
@@ -63,14 +71,12 @@ export default function OngoingProjectsSection({
     fetchSubTasks();
   }, []);
 
-  // Filter Development category employees (including UI/UX) for project assignment
   const devEmployees = employees.filter((emp) => {
     const pos = String(emp.position || emp.role || "").toUpperCase();
     const isUiUx = pos.includes("UI") || pos.includes("UX");
     return emp.category === "DEVELOPMENT" || emp.category !== "NON_DEVELOPMENT" || isUiUx;
   });
 
-  // Helper to split employees into Assigned and Unassigned for a project
   const getEmployeeAssignmentSplit = (assignedIds: string[]) => {
     if (!assignedIds) assignedIds = [];
 
@@ -91,32 +97,33 @@ export default function OngoingProjectsSection({
     switch (status) {
       case "Done":
         return (
-          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[10px] rounded-md uppercase flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-            <span>Done</span>
+          <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>Approved</span>
           </span>
         );
       case "Doing":
         return (
-          <span className="px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-300 font-bold text-[10px] rounded-md uppercase flex items-center gap-1 animate-pulse">
-            <Clock className="w-3 h-3 text-blue-600" />
+          <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
             <span>Doing</span>
           </span>
         );
       case "Blocked":
         return (
           <span
-            className="px-2 py-0.5 bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px] rounded-md uppercase flex items-center gap-1"
+            className="px-2.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5"
             title={blockedReason ? `Reason: ${blockedReason}` : "Blocked"}
           >
-            <AlertCircle className="w-3 h-3 text-rose-600" />
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
             <span>Blocked</span>
           </span>
         );
       default:
         return (
-          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] rounded-md uppercase">
-            To Do
+          <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <span>To Do</span>
           </span>
         );
     }
@@ -126,137 +133,121 @@ export default function OngoingProjectsSection({
     switch (priority) {
       case "High":
         return (
-          <span className="px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[9px] uppercase rounded">
+          <span className="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200/60 font-medium text-[10px] rounded">
             High
           </span>
         );
       case "Medium":
         return (
-          <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[9px] uppercase rounded">
+          <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 font-medium text-[10px] rounded">
             Medium
           </span>
         );
       default:
         return (
-          <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[9px] uppercase rounded">
+          <span className="px-2 py-0.5 bg-[#f4f4f2] text-zinc-600 border border-zinc-200/80 font-medium text-[10px] rounded">
             Low
           </span>
         );
     }
   };
 
-  // Metric stats
-  const totalProjects = ongoingProjects.length;
+  const totalProjects = localProjects.length;
   const assignedEmpSet = new Set<string>();
-  ongoingProjects.forEach((p) => {
+  localProjects.forEach((p) => {
     (p.assignedEmployees || []).forEach((id: string) => assignedEmpSet.add(id));
   });
   const totalAssignedEmpsCount = assignedEmpSet.size;
   const totalUnassignedEmpsCount = Math.max(0, devEmployees.length - totalAssignedEmpsCount);
 
   return (
-    <div className="space-y-6">
-      {/* Top Bar Header */}
-      <div>
-        <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950 flex items-center gap-2">
-          <FolderKanban className="w-5 h-5 text-indigo-600" />
-          <span>Ongoing Projects, Epics & Employee Sub-Tasks</span>
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex items-center justify-between border-b border-zinc-200/80">
+        <div className="flex items-center gap-6">
+          <span className="border-b-2 border-zinc-900 pb-2.5 text-xs font-semibold text-zinc-900">
+            Summary
+          </span>
+          <span className="pb-2.5 text-xs font-medium text-zinc-400">
+            Milestones &amp; Epics
+          </span>
+        </div>
+      </div>
+
+      {/* Executive Summary Metric Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-zinc-200/90 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70 bg-white">
+        <div className="p-4">
+          <div className="text-2xl font-semibold text-zinc-900">{totalProjects}</div>
+          <div className="text-[11px] text-zinc-400 mt-0.5">Ongoing Projects</div>
+        </div>
+        <div className="p-4">
+          <div className="text-2xl font-semibold text-zinc-900">
+            {totalAssignedEmpsCount}{" "}
+            <span className="text-xs text-zinc-400 font-normal">/ {devEmployees.length}</span>
+          </div>
+          <div className="text-[11px] text-zinc-400 mt-0.5">Assigned Employees</div>
+        </div>
+        <div className="p-4">
+          <div className="text-2xl font-semibold text-zinc-900">{totalUnassignedEmpsCount}</div>
+          <div className="text-[11px] text-zinc-400 mt-0.5">Unassigned Employees</div>
+        </div>
+        <div className="p-4">
+          <div className="text-2xl font-semibold text-zinc-900">{employeeSubTasks.length}</div>
+          <div className="text-[11px] text-zinc-400 mt-0.5">Sub-Tasks Logged</div>
+        </div>
+      </div>
+
+      {/* Group Header */}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Active Project Schedules{" "}
+          <span className="text-zinc-400 font-normal ml-1">{localProjects.length}</span>
         </h2>
-        <p className="text-xs text-slate-500 font-medium">
-          Manage ongoing projects, inspect assigned vs unassigned employees, view main tasks, and track sub-tasks created by employees.
-        </p>
+        {localProjects.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setAddTaskModalProject(localProjects[0] || null);
+              setIsAddTaskModalOpen(true);
+            }}
+            className="bg-[#0090ff] hover:bg-[#007ce0] text-white font-medium text-xs px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Task</span>
+          </button>
+        )}
       </div>
 
-      {/* Executive Summary Metric Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 bg-white border border-slate-300 rounded-xl shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
-            <FolderKanban className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-              Ongoing Projects
-            </div>
-            <div className="text-2xl font-black text-slate-950 font-mono mt-0.5">
-              {totalProjects}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 bg-white border border-slate-300 rounded-xl shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-            <UserCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-              Assigned Employees
-            </div>
-            <div className="text-2xl font-black text-slate-950 font-mono mt-0.5">
-              {totalAssignedEmpsCount} <span className="text-xs text-slate-400 font-normal">/ {devEmployees.length}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 bg-white border border-slate-300 rounded-xl shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-            <UserX className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-              Unassigned Employees
-            </div>
-            <div className="text-2xl font-black text-slate-950 font-mono mt-0.5">
-              {totalUnassignedEmpsCount}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 bg-white border border-slate-300 rounded-xl shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 shrink-0">
-            <ListTodo className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
-              Employee Sub-Tasks Logged
-            </div>
-            <div className="text-2xl font-black text-slate-950 font-mono mt-0.5">
-              {employeeSubTasks.length}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Projects List / Table */}
+      {/* Projects List */}
       {loading ? (
-        <div className="bg-white border border-slate-300 p-12 rounded-xl text-center text-slate-500 font-bold uppercase text-xs">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-slate-700" />
+        <div className="bg-white border border-zinc-200/90 p-12 rounded-xl text-center text-zinc-400 font-medium text-xs">
+          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-zinc-600" />
           <span>Loading Ongoing Projects...</span>
         </div>
-      ) : ongoingProjects.length === 0 ? (
-        <div className="bg-white border border-slate-300 p-12 rounded-xl text-center space-y-4 shadow-2xs">
-          <FolderKanban className="w-12 h-12 text-slate-300 mx-auto" />
+      ) : localProjects.length === 0 ? (
+        <div className="bg-[#f8f8f7] border border-zinc-200/80 p-12 rounded-xl text-center space-y-4">
+          <FolderKanban className="w-10 h-10 text-zinc-300 mx-auto" />
           <div>
-            <h3 className="text-base font-bold text-slate-950 uppercase">No Ongoing Projects Created Yet</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            <h3 className="text-sm font-semibold text-zinc-900">No Ongoing Projects Created Yet</h3>
+            <p className="text-xs text-zinc-500 mt-1 max-w-md mx-auto">
               Create an ongoing project, assign team members, and configure main tasks.
             </p>
           </div>
           <button
             onClick={openAddModal}
-            className="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-2 rounded-full inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Ongoing Project</span>
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {ongoingProjects.map((p) => {
+        <div className="space-y-3">
+          {localProjects.map((p, idx) => {
             const projId = p.id || p._id;
             const isExpanded = expandedProjectId === projId;
             const { assigned, unassigned } = getEmployeeAssignmentSplit(p.assignedEmployees);
 
-            // Filter sub-tasks belonging to this project (robust fuzzy matching)
             const projTitleLower = (p.title || p.projectName || "").toLowerCase().trim();
             const projSubTasks = employeeSubTasks.filter((st) => {
               const stProjLower = (st.projectName || "").toLowerCase().trim();
@@ -271,196 +262,274 @@ export default function OngoingProjectsSection({
             return (
               <div
                 key={projId}
-                className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden transition-all"
+                className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 overflow-hidden transition-all"
               >
-                {/* Main Summary Row Header */}
-                <div className="p-5 sm:p-6 space-y-4">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    {/* Title & Scope */}
-                    <div className="space-y-1 max-w-md">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-black text-slate-950 text-base sm:text-lg tracking-tight uppercase">
-                          {p.title}
-                        </h3>
-                        <span
-                          className={`px-2.5 py-0.5 text-[10px] font-black uppercase rounded-full border ${
-                            p.status === "On track"
-                              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                              : p.status === "At risk"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : p.status === "Completed"
-                              ? "bg-blue-50 text-blue-800 border-blue-200"
-                              : "bg-slate-100 text-slate-800 border-slate-300"
-                          }`}
-                        >
-                          ● {p.status}
-                        </span>
-                        {p.githubRepo && (
-                          <a
-                            href={p.githubRepo}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-indigo-600 hover:text-indigo-900 shrink-0"
-                            title="GitHub Repository"
-                          >
-                            <GitBranch className="w-4 h-4" />
-                          </a>
-                        )}
+                {/* Schedule Row Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200/70">
+                  {/* Col 1: Title, Scope & Code */}
+                  <div className="lg:col-span-3 p-4 flex flex-col justify-between">
+                    <div>
+                      <div className="text-[13px] font-semibold text-zinc-900">
+                        {p.title}
                       </div>
-                      <p className="text-xs text-slate-500 font-medium line-clamp-2">
+                      <p className="text-[11px] text-zinc-400 line-clamp-2 mt-0.5">
                         {p.description || "No project overview specified."}
                       </p>
                     </div>
-
-                    {/* Progress & Milestone */}
-                    <div className="flex items-center gap-6 text-xs">
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-extrabold uppercase">Overall Progress</div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <div className="w-28 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                            <div
-                              className={`h-full transition-all duration-300 ${
-                                p.progress >= 80
-                                  ? "bg-emerald-500"
-                                  : p.progress >= 40
-                                  ? "bg-blue-500"
-                                  : "bg-amber-500"
-                              }`}
-                              style={{ width: `${p.progress || 0}%` }}
-                            />
-                          </div>
-                          <span className="font-mono font-bold text-slate-950">{p.progress || 0}%</span>
-                        </div>
-                      </div>
-
-                      <div className="hidden sm:block">
-                        <div className="text-[10px] text-slate-400 font-extrabold uppercase">Next Milestone</div>
-                        <div className="font-extrabold text-slate-900 mt-0.5">{p.nextMilestone || "V1.0 Release"}</div>
-                        {p.milestoneDate && (
-                          <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-slate-400" />
-                            <span>{p.milestoneDate}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Action Buttons & Expand Toggle */}
-                    <div className="flex items-center gap-2 self-start lg:self-auto shrink-0">
-                      <button
-                        onClick={() => setExpandedProjectId(isExpanded ? null : projId)}
-                        className={`px-3.5 py-2 border rounded-lg text-xs font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
-                          isExpanded
-                            ? "bg-indigo-600 text-white border-indigo-700 shadow-xs"
-                            : "bg-slate-100 hover:bg-slate-200 text-slate-900 border-slate-300"
-                        }`}
-                      >
-                        <ListTodo className="w-4 h-4 text-emerald-400" />
-                        <span>Tasks & Sub-Tasks</span>
-                        <span className="ml-1 px-1.5 py-0.5 bg-white/20 text-white font-mono text-[10px] rounded-md">
-                          {(p.mainTasks?.length || 0) + projSubTasks.length}
-                        </span>
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-
-                      <button
-                        onClick={() => openEditModal(p)}
-                        className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-lg text-xs font-bold uppercase transition-all cursor-pointer"
-                        title="Edit Project"
-                      >
-                        <Edit className="w-4 h-4 text-indigo-600" />
-                      </button>
-
-                      <button
-                        onClick={() => handleDelete(projId)}
-                        className="p-2 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 rounded-lg transition-all cursor-pointer"
-                        title="Delete Project"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <div className="flex items-center justify-between pt-3">
+                      <span className="text-xs font-semibold text-zinc-800">
+                        OP-{String(idx + 1).padStart(2, "0")}
+                      </span>
+                      {p.githubRepo && (
+                        <a
+                          href={p.githubRepo}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-zinc-400 hover:text-zinc-900"
+                          title="GitHub Repository"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                     </div>
                   </div>
 
-                  {/* TEAM ASSIGNMENT SEPARATION ROW: ASSIGNED vs UNASSIGNED EMPLOYEES */}
-                  <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    {/* Column 1: Assigned Team Members */}
-                    <div className="p-3 bg-emerald-50/50 border border-emerald-200/80 rounded-xl space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Assigned Team Members ({assigned.length})</span>
-                        </span>
-                      </div>
-
-                      {assigned.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {assigned.map((emp) => (
-                            <span
-                              key={emp.id || emp._id}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600 text-white font-bold text-[11px] rounded-md shadow-2xs"
-                              title={`${emp.name} (${emp.email}) - ${emp.position || emp.role}`}
-                            >
-                              <Users className="w-3 h-3 text-emerald-200" />
-                              <span>{emp.name}</span>
-                              <span className="text-[9px] bg-emerald-700 text-emerald-100 px-1 py-0.2 rounded font-mono">
-                                {emp.position || emp.role}
-                              </span>
-                            </span>
-                          ))}
+                  {/* Col 2: Progress, Milestone & Date */}
+                  <div className="lg:col-span-3 p-4 grid grid-cols-2 gap-3">
+                    <div className="flex flex-col justify-between">
+                      <div>
+                        <div className="text-[13px] font-medium text-zinc-900">
+                          {p.progress || 0}%
                         </div>
-                      ) : (
-                        <div className="text-slate-400 text-xs italic">No team members assigned yet.</div>
-                      )}
+                        <div className="text-[11px] text-zinc-400">Progress</div>
+                      </div>
+                      <div className="pt-2">
+                        <div className="text-[12px] font-medium text-zinc-900 truncate">
+                          {p.myRole || "Engineering"}
+                        </div>
+                        <div className="text-[11px] text-zinc-400">Lead Role</div>
+                      </div>
                     </div>
 
-                    {/* Column 2: Unassigned / Available Employees */}
-                    <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                          <UserX className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Unassigned / Available Employees ({unassigned.length})</span>
-                        </span>
+                    <div className="flex flex-col justify-between">
+                      <div>
+                        <div className="text-[13px] font-medium text-zinc-900 truncate">
+                          {p.nextMilestone || "V1.0"}
+                        </div>
+                        <div className="text-[11px] text-zinc-400">Milestone</div>
                       </div>
+                      <div className="pt-2">
+                        <div className="text-[12px] font-medium text-zinc-900">
+                          {p.milestoneDate || "-"}
+                        </div>
+                        <div className="text-[11px] text-zinc-400">Target Date</div>
+                      </div>
+                    </div>
+                  </div>
 
-                      {unassigned.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                          {unassigned.map((emp) => (
+                  {/* Col 3: Team Assignment Split */}
+                  <div className="lg:col-span-3 p-4 flex flex-col justify-between gap-2 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[12px] font-medium text-zinc-900">
+                          {assigned.length} Assigned · {unassigned.length} Available
+                        </div>
+                        <div className="text-[11px] text-zinc-400">Team Allocation</div>
+                      </div>
+                      {assigned.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setViewMembersData({ project: p, assigned })}
+                          className="px-2.5 py-1 text-[10px] font-semibold bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          View All
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 overflow-hidden">
+                      {assigned.length > 0 ? (
+                        <>
+                          {assigned.slice(0, 2).map((emp) => (
                             <span
                               key={emp.id || emp._id}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-white text-slate-600 border border-slate-300 font-bold text-[10px] rounded-md"
-                              title={`Available for assignment: ${emp.email}`}
+                              title={emp.name}
+                              className="px-2.5 py-0.5 bg-[#f4f4f2] text-zinc-800 border border-zinc-200/80 text-[10px] font-medium rounded-full max-w-[165px] truncate"
                             >
-                              <span>{emp.name}</span>
-                              <span className="text-[9px] text-slate-400 font-normal font-mono">
-                                ({emp.position || emp.role})
-                              </span>
+                              {emp.name}
                             </span>
                           ))}
-                        </div>
+                          {assigned.length > 2 && (
+                            <button
+                              type="button"
+                              onClick={() => setViewMembersData({ project: p, assigned })}
+                              className="px-2.5 py-0.5 bg-zinc-900 text-white text-[10px] font-medium rounded-full hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              +{assigned.length - 2} more
+                            </button>
+                          )}
+                        </>
                       ) : (
-                        <div className="text-emerald-700 text-xs font-bold">All employees are assigned to this project!</div>
+                        <span className="text-[11px] text-zinc-400">No members assigned</span>
                       )}
+                    </div>
+                  </div>
+
+                  {/* Col 4: Status Badge & Actions */}
+                  <div className="lg:col-span-3 p-4 flex flex-col justify-between gap-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[12px] font-semibold text-zinc-900">
+                            {(p.mainTasks?.length || 0) + projSubTasks.length} Tasks
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap shrink-0 ${
+                              p.status === "On track" || p.status === "Completed"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                                : p.status === "At risk"
+                                ? "bg-amber-50 text-amber-800 border-amber-200/60"
+                                : "bg-purple-50 text-purple-700 border-purple-200/60"
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                p.status === "On track" || p.status === "Completed"
+                                  ? "bg-emerald-500"
+                                  : p.status === "At risk"
+                                  ? "bg-amber-500"
+                                  : "bg-purple-500"
+                              }`}
+                            />
+                            <span>{p.status}</span>
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-zinc-400 mt-0.5">Epics &amp; Sub-tasks</div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => handleDelete(projId)}
+                          className="p-1 text-zinc-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition-all cursor-pointer"
+                          title="Delete Project"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => setExpandedProjectId(isExpanded ? null : projId)}
+                          className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                          title="Toggle Tasks Drawer"
+                        >
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-zinc-100">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddTaskModalProject(p);
+                          setIsAddTaskModalOpen(true);
+                        }}
+                        className="px-2.5 py-1 bg-[#0090ff] hover:bg-[#007ce0] text-white text-[11px] font-medium rounded-full cursor-pointer transition-all inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add Task</span>
+                      </button>
+                      <button
+                        onClick={() => setExpandedProjectId(isExpanded ? null : projId)}
+                        className="px-2.5 py-1 bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 text-[11px] font-medium rounded-full cursor-pointer transition-all whitespace-nowrap shrink-0"
+                      >
+                        Tasks
+                      </button>
+                      <button
+                        onClick={() => openEditModal(p)}
+                        className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full cursor-pointer transition-all whitespace-nowrap shrink-0"
+                      >
+                        Edit
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                {/* EXPANDABLE DRAWER: MAIN TASKS & EMPLOYEE SUB-TASKS */}
+                {/* EXPANDABLE DRAWER: TEAM, MAIN TASKS & EMPLOYEE SUB-TASKS */}
                 {isExpanded && (
-                  <div className="bg-slate-50 p-6 border-t border-slate-200 space-y-6 animate-in fade-in duration-200">
+                  <div className="bg-[#f8f8f7] p-5 border-t border-zinc-200/80 space-y-5">
+                    {/* Assigned vs Unassigned Team Members */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                      <div className="p-3.5 bg-white border border-zinc-200/80 rounded-xl space-y-2">
+                        <span className="text-[11px] font-medium text-zinc-500 flex items-center gap-1.5">
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Assigned Team Members ({assigned.length})</span>
+                        </span>
+                        {assigned.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {assigned.map((emp) => (
+                              <span
+                                key={emp.id || emp._id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#f4f4f2] text-zinc-900 border border-zinc-200/80 font-medium text-[11px] rounded-md"
+                              >
+                                <span>{emp.name}</span>
+                                <span className="text-[10px] text-zinc-400">
+                                  ({emp.position || emp.role})
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-zinc-400 text-xs italic">No team members assigned yet.</div>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 bg-white border border-zinc-200/80 rounded-xl space-y-2">
+                        <span className="text-[11px] font-medium text-zinc-500 flex items-center gap-1.5">
+                          <UserX className="w-3.5 h-3.5 text-zinc-400" />
+                          <span>Unassigned / Available Employees ({unassigned.length})</span>
+                        </span>
+                        {unassigned.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+                            {unassigned.map((emp) => (
+                              <span
+                                key={emp.id || emp._id}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f8f8f7] text-zinc-500 border border-zinc-200/70 text-[10px] rounded-md"
+                              >
+                                <span>{emp.name}</span>
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-emerald-700 text-xs font-medium">All employees are assigned!</div>
+                        )}
+                      </div>
+                    </div>
+
                     {/* SECTION A: PROJECT MAIN TASKS / EPICS */}
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                          <CheckSquare className="w-4 h-4 text-emerald-600" />
-                          <span>1. Project Main Tasks / Epics ({p.mainTasks?.length || 0})</span>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+                          <CheckSquare className="w-3.5 h-3.5 text-zinc-500" />
+                          <span>Project Main Tasks / Epics ({p.mainTasks?.length || 0})</span>
                         </h4>
-                        <span className="text-[11px] text-slate-500 font-medium">Configured in Project Settings</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddTaskModalProject(p);
+                            setIsAddTaskModalOpen(true);
+                          }}
+                          className="px-2.5 py-1 bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200/90 text-[11px] font-medium rounded-full inline-flex items-center gap-1 cursor-pointer transition-all"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Add Task</span>
+                        </button>
                       </div>
 
                       {p.mainTasks && p.mainTasks.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                          {p.mainTasks.map((mt: any, idx: number) => {
-                            // Find assigned employees for this main task
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {p.mainTasks.map((mt: any, mIdx: number) => {
                             const mtEmpIds: string[] = mt.assignedEmployees || [];
                             const mtAssignedEmps = employees.filter((e) =>
                               mtEmpIds.includes(e.id || e._id)
@@ -468,47 +537,44 @@ export default function OngoingProjectsSection({
 
                             return (
                               <div
-                                key={idx}
-                                className="p-3 bg-white border border-slate-200 rounded-xl space-y-2 shadow-2xs"
+                                key={mIdx}
+                                className="p-3.5 bg-white border border-zinc-200/80 rounded-xl space-y-2"
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="font-extrabold text-slate-950 text-xs flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded bg-emerald-100 text-emerald-800 text-[10px] flex items-center justify-center font-mono">
-                                      {idx + 1}
+                                <div className="flex items-start justify-between gap-2.5">
+                                  <div className="font-medium text-zinc-900 text-xs flex items-start gap-2 min-w-0 flex-1">
+                                    <span className="w-5 h-5 rounded-md bg-[#f4f4f2] text-zinc-700 text-[10px] flex items-center justify-center font-semibold shrink-0 mt-0.5">
+                                      {mIdx + 1}
                                     </span>
-                                    <span>{mt.title}</span>
+                                    <span className="leading-snug break-words min-w-0">{mt.title}</span>
                                   </div>
-                                  <span className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold rounded">
-                                    {mt.status || "In Progress"}
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold rounded-full whitespace-nowrap shrink-0">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                    <span>{mt.status || "In Progress"}</span>
                                   </span>
                                 </div>
 
                                 {mt.targetDate && (
-                                  <div className="flex items-center gap-1 text-[10px] text-slate-600 font-bold bg-slate-50 px-2 py-1 rounded border border-slate-200 w-fit">
-                                    <Calendar className="w-3 h-3 text-emerald-600" />
-                                    <span>Target Date: <strong className="text-slate-900 font-mono">{mt.targetDate}</strong></span>
+                                  <div className="flex items-center gap-1 text-[11px] text-zinc-500">
+                                    <Calendar className="w-3 h-3 text-zinc-400" />
+                                    <span>Target: <strong className="text-zinc-800 font-medium">{mt.targetDate}</strong></span>
                                   </div>
                                 )}
 
-                                <div className="pt-1.5 border-t border-slate-100 text-[10px]">
-                                  <span className="text-slate-400 font-bold block uppercase mb-1">
-                                    Task Assignees:
-                                  </span>
+                                <div className="pt-1.5 border-t border-zinc-100 text-[11px]">
+                                  <span className="text-zinc-400 block mb-1">Assignees:</span>
                                   {mtAssignedEmps.length > 0 ? (
                                     <div className="flex flex-wrap gap-1">
                                       {mtAssignedEmps.map((emp) => (
                                         <span
                                           key={emp.id || emp._id}
-                                          className="px-2 py-0.5 bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold rounded"
+                                          className="px-2 py-0.5 bg-[#f4f4f2] text-zinc-800 border border-zinc-200/80 font-medium text-[10px] rounded"
                                         >
                                           {emp.name}
                                         </span>
                                       ))}
                                     </div>
                                   ) : (
-                                    <span className="text-slate-500 font-semibold italic">
-                                      All Project Team Members
-                                    </span>
+                                    <span className="text-zinc-400 italic">All Project Team Members</span>
                                   )}
                                 </div>
                               </div>
@@ -516,71 +582,68 @@ export default function OngoingProjectsSection({
                           })}
                         </div>
                       ) : (
-                        <div className="p-4 bg-white border border-dashed border-slate-300 rounded-xl text-slate-400 text-xs italic text-center">
+                        <div className="p-4 bg-white border border-zinc-200/80 rounded-xl text-zinc-400 text-xs text-center">
                           No main tasks / epics created for this project yet.
                         </div>
                       )}
                     </div>
 
-                    {/* SECTION B: EMPLOYEE CREATED SUB-TASKS (FROM TASK BOARD) */}
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                          <ListTodo className="w-4 h-4 text-indigo-600" />
-                          <span>2. Sub-Tasks Broken Down by Employees ({projSubTasks.length})</span>
-                        </h4>
-                        <span className="text-[11px] text-slate-500 font-medium">Logged from Employee Portal Task Board</span>
-                      </div>
+                    {/* SECTION B: EMPLOYEE CREATED SUB-TASKS */}
+                    <div className="space-y-2.5">
+                      <h4 className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+                        <ListTodo className="w-3.5 h-3.5 text-zinc-500" />
+                        <span>Sub-Tasks Broken Down by Employees ({projSubTasks.length})</span>
+                      </h4>
 
                       {tasksLoading ? (
-                        <div className="p-6 bg-white border border-slate-200 rounded-xl text-center text-xs text-slate-500 font-bold">
+                        <div className="p-6 bg-white border border-zinc-200/80 rounded-xl text-center text-xs text-zinc-400">
                           Loading Sub-Tasks...
                         </div>
                       ) : projSubTasks.length === 0 ? (
-                        <div className="p-6 bg-white border border-dashed border-slate-300 rounded-xl text-slate-400 text-xs italic text-center">
+                        <div className="p-6 bg-white border border-zinc-200/80 rounded-xl text-zinc-400 text-xs text-center">
                           No sub-tasks logged by employees for this project yet.
                         </div>
                       ) : (
-                        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                        <div className="bg-white border border-zinc-200/90 rounded-xl overflow-hidden">
                           <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs border-collapse">
-                              <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-widest font-black">
+                              <thead className="bg-[#f8f8f7] text-zinc-400 font-medium text-[11px] border-b border-zinc-200/80">
                                 <tr>
-                                  <th className="p-3">Sub-Task Title</th>
-                                  <th className="p-3">Main Task / Epic</th>
-                                  <th className="p-3">Created By (Employee)</th>
-                                  <th className="p-3">Priority</th>
-                                  <th className="p-3">Status</th>
-                                  <th className="p-3">Due Date</th>
+                                  <th className="py-2.5 px-3.5">Sub-Task Title</th>
+                                  <th className="py-2.5 px-3.5">Main Task / Epic</th>
+                                  <th className="py-2.5 px-3.5">Created By</th>
+                                  <th className="py-2.5 px-3.5">Priority</th>
+                                  <th className="py-2.5 px-3.5">Status</th>
+                                  <th className="py-2.5 px-3.5">Due Date</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-200 font-medium">
+                              <tbody className="divide-y divide-zinc-200/70">
                                 {projSubTasks.map((st) => (
-                                  <tr key={st.id || st._id} className="hover:bg-slate-50">
-                                    <td className="p-3 font-bold text-slate-950">
+                                  <tr key={st.id || st._id} className="hover:bg-[#f8f8f7]/60">
+                                    <td className="py-2.5 px-3.5 font-medium text-zinc-900">
                                       {st.title}
                                     </td>
-                                    <td className="p-3 text-slate-600">
+                                    <td className="py-2.5 px-3.5 text-zinc-600">
                                       {st.mainTaskTitle ? (
-                                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-300 font-bold text-[10px] rounded">
+                                        <span className="px-2 py-0.5 bg-[#f4f4f2] border border-zinc-200/80 font-medium text-[10px] rounded">
                                           {st.mainTaskTitle}
                                         </span>
                                       ) : (
-                                        <span className="text-slate-400 text-[10px] italic">General Sub-task</span>
+                                        <span className="text-zinc-400 text-[11px]">General</span>
                                       )}
                                     </td>
-                                    <td className="p-3 text-indigo-700 font-bold flex items-center gap-1.5">
-                                      <Users className="w-3 h-3 text-indigo-500 shrink-0" />
+                                    <td className="py-2.5 px-3.5 text-zinc-800 font-medium flex items-center gap-1.5">
+                                      <Users className="w-3 h-3 text-zinc-400 shrink-0" />
                                       <span>{st.employeeName || st.assignee || "Employee"}</span>
                                     </td>
-                                    <td className="p-3">
+                                    <td className="py-2.5 px-3.5">
                                       {getPriorityBadge(st.priority)}
                                     </td>
-                                    <td className="p-3">
+                                    <td className="py-2.5 px-3.5">
                                       {getSubTaskStatusBadge(st.status, st.blockedReason)}
                                     </td>
-                                    <td className="p-3 font-mono text-slate-600">
-                                      {st.dueDate || "No Due Date"}
+                                    <td className="py-2.5 px-3.5 text-zinc-500">
+                                      {st.dueDate || "-"}
                                     </td>
                                   </tr>
                                 ))}
@@ -595,6 +658,97 @@ export default function OngoingProjectsSection({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Separate Dedicated Modal to Add Project Task */}
+      <AddProjectTaskModal
+        isOpen={isAddTaskModalOpen}
+        onClose={() => setIsAddTaskModalOpen(false)}
+        projects={localProjects}
+        employees={employees}
+        initialProject={addTaskModalProject}
+        onMainTaskCreated={(updatedProj) => {
+          const updatedId = String(updatedProj.id || updatedProj._id);
+          setLocalProjects((prev) =>
+            prev.map((item) =>
+              String(item.id || item._id) === updatedId ? updatedProj : item
+            )
+          );
+        }}
+      />
+
+      {/* View All Assigned Team Members Modal */}
+      {viewMembersData && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setViewMembersData(null)}
+        >
+          <div
+            className="bg-white border border-zinc-200/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between gap-3 bg-[#f8f8f7]">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-zinc-900 truncate">
+                  {viewMembersData.project.title}
+                </h3>
+                <p className="text-[11px] text-zinc-500 mt-0.5">
+                  Assigned Team Members ({viewMembersData.assigned.length})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewMembersData(null)}
+                className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/60 transition-colors cursor-pointer shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2.5">
+              {viewMembersData.assigned.map((emp) => {
+                const initial = String(emp.name || "?").trim().charAt(0).toUpperCase();
+                return (
+                  <div
+                    key={emp.id || emp._id}
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200/80 bg-[#f8f8f7]/60"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-zinc-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        {initial}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-medium text-zinc-900 break-words">
+                          {emp.name}
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {emp.position || emp.role || "Team Member"}
+                        </div>
+                        {emp.email && (
+                          <div className="text-[11px] text-zinc-400 flex items-center gap-1 mt-0.5 truncate">
+                            <Mail className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{emp.email}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="px-5 py-3 border-t border-zinc-200/80 bg-[#f8f8f7] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setViewMembersData(null)}
+                className="px-4 py-1.5 text-xs font-medium bg-zinc-900 text-white rounded-full hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

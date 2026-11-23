@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, Mail, Phone, MessageSquare, Trash2 } from "lucide-react";
+import { X, Mail } from "lucide-react";
 
 interface ContactDetailModalProps {
   selectedContact: any;
@@ -14,108 +14,105 @@ export default function ContactDetailModal({
   selectedContact,
   setSelectedContact,
   handleUpdateContactStatus,
-  handleDeleteContact,
 }: ContactDetailModalProps) {
   if (!selectedContact) return null;
   return (
-      
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-2xl shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto relative text-left">
-            <button
-              onClick={() => setSelectedContact(null)}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-500 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 transition-all"
-            >
-              <X className="w-5 h-5" />
-            </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px]">
+      <div className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto relative text-left">
+        <div className="px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-medium text-zinc-400 block">
+              Client Consultation Inquiry
+            </span>
+            <h3 className="text-base font-semibold text-zinc-900">
+              {selectedContact.firstName} {selectedContact.lastName}
+            </h3>
+          </div>
+          <button
+            onClick={() => setSelectedContact(null)}
+            className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-lg transition-all cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                Client Consultation Inquiry
-              </span>
-              <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950 mt-1">
-                {selectedContact.firstName} {selectedContact.lastName}
-              </h3>
-              <p className="text-xs text-slate-600 font-medium">
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-zinc-200/90 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70 bg-white text-xs">
+            <div className="p-3.5">
+              <span className="font-medium text-zinc-900 text-[13px] block truncate">
                 {selectedContact.email}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-4 border-t border-slate-200">
-              <div>
-                <span className="font-bold text-slate-400 block uppercase">
-                  Phone Number
-                </span>
-                <span className="font-bold text-indigo-700 text-sm">
-                  {selectedContact.phone || "N/A"}
-                </span>
-              </div>
-              <div>
-                <span className="font-bold text-slate-400 block uppercase">
-                  Requested Service
-                </span>
-                <span className="font-bold text-slate-950 text-sm">
-                  {selectedContact.service}
-                </span>
-              </div>
-              <div>
-                <span className="font-bold text-slate-400 block uppercase">
-                  Newsletter Subscription
-                </span>
-                <span className="font-bold text-slate-950 text-sm">
-                  {selectedContact.newsletter ? "Yes" : "No"}
-                </span>
-              </div>
-              <div>
-                <span className="font-bold text-slate-400 block uppercase">
-                  Submission Date
-                </span>
-                <span className="font-bold text-slate-950 text-sm">
-                  {new Date(selectedContact.createdAt).toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 text-xs">
-              <span className="font-bold text-slate-400 block uppercase mb-1">
-                Project Requirements / Message
               </span>
-              <div className="p-4 bg-slate-50 border border-slate-200 font-normal leading-relaxed text-slate-900 whitespace-pre-wrap text-sm">
-                {selectedContact.message}
-              </div>
+              <span className="text-[11px] text-zinc-400 block mt-0.5">
+                Email Address
+              </span>
             </div>
+            <div className="p-3.5">
+              <span className="font-medium text-zinc-900 text-[13px] block">
+                {selectedContact.phone || "N/A"}
+              </span>
+              <span className="text-[11px] text-zinc-400 block mt-0.5">
+                Phone Number
+              </span>
+            </div>
+            <div className="p-3.5">
+              <span className="font-medium text-zinc-900 text-[13px] block">
+                {selectedContact.service}
+              </span>
+              <span className="text-[11px] text-zinc-400 block mt-0.5">
+                Requested Service
+              </span>
+            </div>
+            <div className="p-3.5">
+              <span className="font-medium text-zinc-900 text-[13px] block">
+                {new Date(selectedContact.createdAt).toLocaleDateString()}
+              </span>
+              <span className="text-[11px] text-zinc-400 block mt-0.5">
+                Submitted Date
+              </span>
+            </div>
+          </div>
 
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-              <a
-                href={`mailto:${selectedContact.email}`}
-                className="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase px-5 py-2.5 inline-flex items-center gap-2 cursor-pointer shadow-md"
+          <div className="text-xs space-y-1.5">
+            <span className="font-medium text-zinc-500 block">
+              Project Requirements / Message
+            </span>
+            <div className="p-4 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl font-normal leading-relaxed text-zinc-800 whitespace-pre-wrap text-[13px]">
+              {selectedContact.message}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
+            <a
+              href={`mailto:${selectedContact.email}`}
+              className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-2 rounded-full inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Reply via Email</span>
+            </a>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  handleUpdateContactStatus(selectedContact._id, "Contacted");
+                  setSelectedContact(null);
+                }}
+                className="bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 font-medium text-xs px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
               >
-                <Mail className="w-4 h-4" />
-                <span>Reply via Email</span>
-              </a>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    handleUpdateContactStatus(selectedContact._id, "Contacted");
-                    setSelectedContact(null);
-                  }}
-                  className="bg-blue-50 hover:bg-blue-600 hover:text-white border border-blue-200 text-blue-800 font-bold text-xs uppercase px-4 py-2.5 transition-all cursor-pointer"
-                >
-                  Mark Contacted
-                </button>
-                <button
-                  onClick={() => {
-                    handleUpdateContactStatus(selectedContact._id, "Resolved");
-                    setSelectedContact(null);
-                  }}
-                  className="bg-emerald-50 hover:bg-emerald-600 hover:text-white border border-emerald-200 text-emerald-800 font-bold text-xs uppercase px-4 py-2.5 transition-all cursor-pointer"
-                >
-                  Mark Resolved
-                </button>
-              </div>
+                Mark Contacted
+              </button>
+              <button
+                onClick={() => {
+                  handleUpdateContactStatus(selectedContact._id, "Resolved");
+                  setSelectedContact(null);
+                }}
+                className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-800 font-medium text-xs px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+              >
+                Mark Resolved
+              </button>
             </div>
           </div>
         </div>
-      
+      </div>
+    </div>
   );
 }

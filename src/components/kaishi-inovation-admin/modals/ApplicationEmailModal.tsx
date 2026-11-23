@@ -108,34 +108,33 @@ export default function ApplicationEmailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-3xl shadow-2xl space-y-6 relative text-left rounded-2xl">
-        <button
-          onClick={() => setShowEmailModal(false)}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 text-slate-500 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer rounded-lg"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-            Email Notification & Status Update
-          </span>
-          <h3 className="text-xl sm:text-2xl font-black uppercase text-slate-950 mt-1">
-            Send Email to {emailApplicant.fullName}
-          </h3>
-          <p className="text-xs text-slate-600 font-medium">
-            To:{" "}
-            <span className="underline font-bold text-slate-900">
-              {emailApplicant.email}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[1px]">
+      <div className="bg-white border border-zinc-200/90 w-full max-w-2xl shadow-xl relative text-left rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-medium text-zinc-400 block">
+              Email Notification & Status Update
             </span>
-          </p>
+            <h3 className="text-sm sm:text-base font-semibold text-zinc-900">
+              Send Email to {emailApplicant.fullName}
+            </h3>
+          </div>
+          <button
+            onClick={() => setShowEmailModal(false)}
+            className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 transition-all cursor-pointer rounded-lg"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 text-xs">
+        <form onSubmit={onSubmit} noValidate className="p-6 space-y-4 text-xs">
+          <div className="px-3.5 py-2 bg-[#f8f8f7] border border-zinc-200/80 rounded-lg text-zinc-500">
+            Recipient: <span className="font-medium text-zinc-900">{emailApplicant.email}</span>
+          </div>
+
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Update Status To *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Update Status To <span className="text-rose-500">*</span>
             </label>
             <select
               value={emailStatus}
@@ -146,7 +145,7 @@ export default function ApplicationEmailModal({
                   generateDefaultApplicationEmailMessage(emailApplicant, newStatus)
                 );
               }}
-              className="w-full p-3 border border-slate-300 bg-slate-50 font-bold text-slate-950 focus:border-slate-950 outline-none cursor-pointer rounded-lg"
+              className="w-full px-3.5 py-2.5 border border-zinc-200 bg-[#f8f8f7] font-medium text-zinc-900 focus:bg-white focus:border-zinc-900 outline-none cursor-pointer rounded-lg"
             >
               <option value="Pending">Pending</option>
               <option value="Reviewed">Reviewed</option>
@@ -156,8 +155,8 @@ export default function ApplicationEmailModal({
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Email Subject *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Email Subject <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -168,14 +167,14 @@ export default function ApplicationEmailModal({
                 if (fieldErrors.subject) validateField("subject", e.target.value);
               }}
               onBlur={(e) => validateField("subject", e.target.value)}
-              className={`w-full p-3 border text-slate-950 outline-none font-semibold rounded-lg transition-colors ${
+              className={`w-full px-3.5 py-2.5 border text-zinc-900 outline-none font-normal rounded-lg transition-colors ${
                 fieldErrors.subject
-                  ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                  ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:border-zinc-900 focus:bg-white"
               }`}
             />
             {fieldErrors.subject && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{fieldErrors.subject}</span>
               </p>
@@ -183,8 +182,8 @@ export default function ApplicationEmailModal({
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Email Body Message *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Email Body Message <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={6}
@@ -195,32 +194,32 @@ export default function ApplicationEmailModal({
                 if (fieldErrors.message) validateField("message", e.target.value);
               }}
               onBlur={(e) => validateField("message", e.target.value)}
-              className={`w-full p-3 border text-slate-950 outline-none resize-none font-medium leading-relaxed rounded-lg transition-colors ${
+              className={`w-full p-3.5 border text-zinc-900 outline-none resize-none font-normal leading-relaxed rounded-lg transition-colors ${
                 fieldErrors.message
-                  ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950 focus:bg-white"
+                  ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:border-zinc-900 focus:bg-white"
               }`}
             />
             {fieldErrors.message && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{fieldErrors.message}</span>
               </p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-200/80">
             <button
               type="button"
               onClick={() => setShowEmailModal(false)}
-              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px]"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 hover:bg-zinc-100 font-medium text-xs cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={sendingEmail}
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 disabled:bg-slate-700 text-white font-bold uppercase text-[11px] shadow-md inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white font-medium text-xs rounded-full shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               {sendingEmail ? (
                 <span>Sending Email...</span>

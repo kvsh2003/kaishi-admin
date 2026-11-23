@@ -109,15 +109,15 @@ export default function VacancyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white border border-slate-300 p-6 sm:p-8 w-full max-w-6xl shadow-2xl space-y-6 max-h-[94vh] overflow-y-auto my-auto rounded-none">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/30 backdrop-blur-[1px] overflow-y-auto">
+      <div className="bg-white border border-zinc-200/90 w-full max-w-5xl shadow-xl max-h-[92vh] overflow-hidden flex flex-col my-auto rounded-2xl">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 shrink-0">
           <div>
-            <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-950">
+            <h3 className="text-sm sm:text-base font-semibold text-zinc-900">
               {editingVacancyId ? "Edit / Update Job Vacancy" : "Post New Job Vacancy"}
             </h3>
-            <p className="text-xs text-slate-500 font-semibold mt-0.5">
-              Create and manage job postings with rich formatting and real-time live preview for candidates.
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Create and manage job postings with rich formatting and real-time live preview.
             </p>
           </div>
           <button
@@ -126,21 +126,21 @@ export default function VacancyModal({
               setErrors({});
               setShowVacancyModal(false);
             }}
-            className="p-1.5 text-slate-400 hover:text-slate-950 hover:bg-slate-100 rounded-none cursor-pointer transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-lg cursor-pointer transition-colors"
             title="Close Modal"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form
           onSubmit={onSubmit}
           noValidate
-          className="space-y-5 text-left text-xs"
+          className="p-6 space-y-4 text-left text-xs overflow-y-auto flex-1"
         >
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Job Title *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Job Title <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -152,14 +152,14 @@ export default function VacancyModal({
               }}
               onBlur={(e) => validateField("title", e.target.value)}
               placeholder="e.g. Senior Frontend Engineer"
-              className={`w-full p-3 border outline-none font-bold transition-colors ${
+              className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-medium transition-colors ${
                 errors.title
-                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                  ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
               }`}
             />
             {errors.title && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.title}</span>
               </p>
@@ -168,8 +168,8 @@ export default function VacancyModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Department *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Department <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -184,14 +184,14 @@ export default function VacancyModal({
                 }}
                 onBlur={(e) => validateField("department", e.target.value)}
                 placeholder="e.g. Development"
-                className={`w-full p-3 border outline-none transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none transition-colors ${
                   errors.department
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.department && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.department}</span>
                 </p>
@@ -199,8 +199,8 @@ export default function VacancyModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                End Date *
+              <label className="block font-medium text-zinc-700 mb-1">
+                End Date <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
@@ -214,14 +214,14 @@ export default function VacancyModal({
                   if (errors.endDate) validateField("endDate", e.target.value);
                 }}
                 onBlur={(e) => validateField("endDate", e.target.value)}
-                className={`w-full p-3 border outline-none transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none transition-colors ${
                   errors.endDate
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.endDate && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.endDate}</span>
                 </p>
@@ -231,8 +231,8 @@ export default function VacancyModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Location *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Location <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -247,14 +247,14 @@ export default function VacancyModal({
                 }}
                 onBlur={(e) => validateField("location", e.target.value)}
                 placeholder="e.g. 100% remote, Colombo"
-                className={`w-full p-3 border outline-none transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none transition-colors ${
                   errors.location
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.location && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.location}</span>
                 </p>
@@ -262,8 +262,8 @@ export default function VacancyModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Employment Type *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Employment Type <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -275,14 +275,14 @@ export default function VacancyModal({
                 }}
                 onBlur={(e) => validateField("type", e.target.value)}
                 placeholder="e.g. Full-time, Part-time"
-                className={`w-full p-3 border outline-none transition-colors ${
+                className={`w-full px-3.5 py-2.5 border rounded-lg outline-none transition-colors ${
                   errors.type
-                    ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                    : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                    ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                    : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
                 }`}
               />
               {errors.type && (
-                <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                   <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.type}</span>
                 </p>
@@ -290,15 +290,15 @@ export default function VacancyModal({
             </div>
 
             <div>
-              <label className="block font-bold uppercase mb-1">
-                Status *
+              <label className="block font-medium text-zinc-700 mb-1">
+                Status <span className="text-rose-500">*</span>
               </label>
               <select
                 value={vacancyForm.status || "Active"}
                 onChange={(e) =>
                   setVacancyForm({ ...vacancyForm, status: e.target.value })
                 }
-                className="w-full p-3 border border-slate-300 bg-slate-50 focus:border-slate-950 outline-none font-bold text-slate-900"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-medium text-zinc-900"
               >
                 <option value="Active">Active (Visible)</option>
                 <option value="Closed">Closed (Hidden)</option>
@@ -308,9 +308,9 @@ export default function VacancyModal({
 
           {/* CUSTOM TAGS INPUT */}
           <div>
-            <label className="block font-bold uppercase mb-1 flex items-center gap-1">
-              <Tag className="w-3.5 h-3.5 text-slate-600" />
-              <span>Custom Tags (Separated by Comma) *</span>
+            <label className="block font-medium text-zinc-700 mb-1 flex items-center gap-1">
+              <Tag className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Custom Tags (Separated by Comma) <span className="text-rose-500">*</span></span>
             </label>
             <input
               type="text"
@@ -325,27 +325,26 @@ export default function VacancyModal({
               }}
               onBlur={(e) => validateField("tagsInput", e.target.value)}
               placeholder="e.g. Paid, 100% remote, Full-time, Internship"
-              className={`w-full p-3 border outline-none font-semibold transition-colors ${
+              className={`w-full px-3.5 py-2.5 border rounded-lg outline-none font-normal transition-colors ${
                 errors.tagsInput
-                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950 text-slate-900"
+                  ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 text-zinc-900"
               }`}
             />
             {errors.tagsInput && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.tagsInput}</span>
               </p>
             )}
-            <span className="text-[10px] text-slate-500 font-semibold mt-1 block">
-              Add tags like: Paid, 100% remote, Full-time, Urgent,
-              Internship (Separate using commas).
+            <span className="text-[11px] text-zinc-400 mt-1 block">
+              Add tags like: Paid, 100% remote, Full-time, Urgent, Internship (Separate using commas).
             </span>
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1">
-              Short Description *
+            <label className="block font-medium text-zinc-700 mb-1">
+              Short Description <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -360,14 +359,14 @@ export default function VacancyModal({
               }}
               onBlur={(e) => validateField("description", e.target.value)}
               placeholder="We are looking for..."
-              className={`w-full p-3 border outline-none transition-colors ${
+              className={`w-full px-3.5 py-2.5 border rounded-lg outline-none transition-colors ${
                 errors.description
-                  ? "border-rose-500 bg-rose-50/30 text-rose-950 focus:border-rose-600"
-                  : "border-slate-300 bg-slate-50 focus:border-slate-950"
+                  ? "border-rose-400 bg-rose-50/30 text-rose-950 focus:border-rose-500"
+                  : "border-zinc-200 bg-[#f8f8f7] focus:bg-white focus:border-zinc-900"
               }`}
             />
             {errors.description && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.description}</span>
               </p>
@@ -375,13 +374,13 @@ export default function VacancyModal({
           </div>
 
           <div>
-            <label className="block font-bold uppercase mb-1 flex items-center justify-between">
-              <span>Detailed Description & Overview *</span>
-              <span className="text-[10px] text-slate-500 font-normal lowercase">
+            <label className="block font-medium text-zinc-700 mb-1 flex items-center justify-between">
+              <span>Detailed Description & Overview <span className="text-rose-500">*</span></span>
+              <span className="text-[11px] text-zinc-400 font-normal">
                 Supports Bold, Italic, Underline, Bullet Lists & Spacing
               </span>
             </label>
-            <div className={errors.detailedDescription ? "ring-2 ring-rose-500 rounded-xs" : ""}>
+            <div className={errors.detailedDescription ? "ring-1 ring-rose-400 rounded-xl" : ""}>
               <RichTextEditor
                 value={vacancyForm.detailedDescription}
                 onChange={(val) => {
@@ -398,7 +397,7 @@ export default function VacancyModal({
               />
             </div>
             {errors.detailedDescription && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.detailedDescription}</span>
               </p>
@@ -421,27 +420,27 @@ export default function VacancyModal({
               }}
             />
             {errors.requirements && (
-              <p className="text-[11px] text-rose-600 font-bold flex items-center gap-1 mt-1">
+              <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.requirements}</span>
               </p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-200/80">
             <button
               type="button"
               onClick={() => {
                 setErrors({});
                 setShowVacancyModal(false);
               }}
-              className="px-5 py-2.5 border border-slate-300 text-slate-800 font-bold uppercase text-[11px] cursor-pointer hover:bg-slate-100"
+              className="px-4 py-2 border border-zinc-200 rounded-full text-zinc-600 font-medium text-xs cursor-pointer hover:bg-zinc-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-slate-950 hover:bg-slate-800 text-white font-bold uppercase text-[11px] shadow-md cursor-pointer transition-all"
+              className="px-5 py-2 bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs rounded-full shadow-2xs cursor-pointer transition-all"
             >
               {editingVacancyId
                 ? "Save & Update Vacancy"
@@ -453,4 +452,3 @@ export default function VacancyModal({
     </div>
   );
 }
-

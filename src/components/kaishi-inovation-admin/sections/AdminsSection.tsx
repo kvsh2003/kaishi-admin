@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { UserPlus, ShieldCheck, Trash2, Pencil } from "lucide-react";
+import { UserPlus, Trash2, Pencil, ChevronRight } from "lucide-react";
 
 interface AdminsSectionProps {
   admins: any[];
@@ -19,75 +19,117 @@ export default function AdminsSection({
   handleDeleteAdmin,
 }: AdminsSectionProps) {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-black uppercase text-slate-950">
-            User & Admin Roles Page
-          </h2>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Manage administrative users, access privileges, and user accounts.
-          </p>
+    <div className="space-y-5">
+      {/* Sub-header tabs bar */}
+      <div className="flex items-center justify-between border-b border-zinc-200/80">
+        <div className="flex items-center gap-6">
+          <span className="border-b-2 border-zinc-900 pb-2.5 text-xs font-semibold text-zinc-900">
+            Summary
+          </span>
+          <span className="pb-2.5 text-xs font-medium text-zinc-400">
+            Access Roles
+          </span>
         </div>
-        <button
-          onClick={() => openAddAdminModal && openAddAdminModal()}
-          className="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider px-4 py-2.5 flex items-center gap-2 cursor-pointer shadow-md transition-all self-start sm:self-auto"
-        >
-          <UserPlus className="w-4 h-4 text-emerald-400" />
-          <span>Add New Admin</span>
-        </button>
+        <div className="pb-2">
+          <button
+            onClick={() => openAddAdminModal && openAddAdminModal()}
+            className="bg-[#111111] hover:bg-zinc-800 text-white font-medium text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>Add New Admin</span>
+          </button>
+        </div>
       </div>
 
-      <div className="bg-white border border-slate-300 shadow-sm overflow-x-auto w-full">
-        <table className="w-full min-w-[650px] text-left text-xs text-slate-900 border-collapse">
-          <thead className="bg-slate-950 text-white uppercase text-[10px] tracking-widest">
-            <tr>
-              <th className="p-4 whitespace-nowrap">Name</th>
-              <th className="p-4 whitespace-nowrap">Email</th>
-              <th className="p-4 whitespace-nowrap">Role</th>
-              <th className="p-4 whitespace-nowrap">Created Date</th>
-              <th className="p-4 text-right whitespace-nowrap">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {admins.map((adm) => (
-              <tr key={adm._id} className="hover:bg-slate-50 font-medium">
-                <td className="p-4 font-bold text-slate-950 text-sm">
-                  {adm.name}
-                </td>
-                <td className="p-4">{adm.email}</td>
-                <td className="p-4">
-                  <span className="px-3 py-1 bg-slate-100 border border-slate-300 font-extrabold uppercase text-[10px]">
-                    {adm.role}
-                  </span>
-                </td>
-                <td className="p-4">
-                  {adm.createdAt ? new Date(adm.createdAt).toLocaleDateString() : "N/A"}
-                </td>
-                <td className="p-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      onClick={() => onEditAdmin && onEditAdmin(adm)}
-                      title="Edit Admin User"
-                      className="p-1.5 bg-slate-100 hover:bg-slate-950 hover:text-white text-slate-800 border border-slate-300 transition-all cursor-pointer"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    {adm.email !== user?.email && (
-                      <button
-                        onClick={() => handleDeleteAdmin && handleDeleteAdmin(adm._id)}
-                        title="Delete Admin User"
-                        className="p-1.5 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 transition-all cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+      {/* Group Title */}
+      <div className="flex items-center justify-between pt-1">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Authorized Administrators <span className="text-zinc-400 font-normal ml-1">{admins.length}</span>
+        </h2>
+      </div>
+
+      {/* Schedule-style Rows */}
+      <div className="space-y-2.5">
+        {admins.map((adm) => {
+          const initials = adm.name
+            ? adm.name
+                .trim()
+                .split(/\s+/)
+                .map((n: string) => n[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()
+            : "AD";
+
+          return (
+            <div
+              key={adm._id}
+              className="bg-white border border-zinc-200/90 rounded-lg hover:border-zinc-300 transition-all grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/70"
+            >
+              {/* Col 1: Identity */}
+              <div className="sm:col-span-4 p-3.5 flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-md bg-[#f4f4f2] border border-zinc-200/80 flex items-center justify-center font-semibold text-xs text-zinc-800 shrink-0">
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-zinc-900 truncate">
+                    {adm.name}
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  <div className="text-[11px] text-zinc-400">Administrator</div>
+                </div>
+              </div>
+
+              {/* Col 2: Email */}
+              <div className="sm:col-span-4 p-3.5 flex flex-col justify-center">
+                <div className="text-[13px] font-medium text-zinc-900 truncate">
+                  {adm.email}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">Email Address</div>
+              </div>
+
+              {/* Col 3: Created Date */}
+              <div className="sm:col-span-2 p-3.5 flex flex-col justify-center">
+                <div className="text-[13px] font-medium text-zinc-900">
+                  {adm.createdAt ? new Date(adm.createdAt).toLocaleDateString() : "Active"}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">Created Date</div>
+              </div>
+
+              {/* Col 4: Role Badge & Actions */}
+              <div className="sm:col-span-2 p-3.5 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span>{adm.role}</span>
+                  </span>
+                  <span className="w-6 h-6 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400">
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-end gap-1.5 pt-1">
+                  <button
+                    onClick={() => onEditAdmin && onEditAdmin(adm)}
+                    title="Edit Admin User"
+                    className="px-3 py-1 bg-[#111111] hover:bg-zinc-800 text-white text-[11px] font-medium rounded-full transition-all cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                  {adm.email !== user?.email && (
+                    <button
+                      onClick={() => handleDeleteAdmin && handleDeleteAdmin(adm._id)}
+                      title="Delete Admin User"
+                      className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-all cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

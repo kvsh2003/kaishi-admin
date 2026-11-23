@@ -160,6 +160,7 @@ export default function DashboardLayout() {
     address: "",
     employmentType: "PERMANENT",
     internDuration: "6_MONTHS",
+    internStartDate: "",
     internEndDate: "",
   });
 
@@ -875,6 +876,7 @@ export default function DashboardLayout() {
       address: "",
       employmentType: "PERMANENT",
       internDuration: "6_MONTHS",
+      internStartDate: "",
       internEndDate: "",
     });
     setEmployeeErrorMsg("");
@@ -899,6 +901,11 @@ export default function DashboardLayout() {
       address: emp.address || "",
       employmentType: emp.employmentType || "PERMANENT",
       internDuration: emp.internDuration || "6_MONTHS",
+      internStartDate:
+        emp.internStartDate ||
+        (emp.createdAt
+          ? new Date(emp.createdAt).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" })
+          : ""),
       internEndDate: emp.internEndDate || "",
     });
     setEmployeeErrorMsg("");
@@ -1517,14 +1524,19 @@ export default function DashboardLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f4f4f3] text-slate-950 font-bold uppercase tracking-widest text-xs">
-        Loading Kaishi Operations Hub...
+      <div className="min-h-screen flex items-center justify-center bg-white text-zinc-500 font-medium text-xs">
+        <div className="flex items-center gap-2.5">
+          <div className="w-6 h-6 rounded-md bg-[#111111] text-white font-semibold text-[11px] flex items-center justify-center">
+            KA
+          </div>
+          <span>Loading Kaishi Operations Hub...</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f4f4f3] text-slate-900 font-sans flex antialiased">
+    <div className="h-screen overflow-hidden bg-white text-zinc-900 font-sans flex antialiased">
 
       {/* Sidebar Component */}
       <Sidebar
@@ -1570,7 +1582,7 @@ export default function DashboardLayout() {
           user={user}
         />
 
-        <main key={refreshKey} className="p-4 sm:p-8 flex-1">
+        <main key={refreshKey} className="px-4 sm:px-7 py-5 sm:py-6 flex-1 bg-white">
           {activeTab === "analytics" && (
             <AnalyticsSection
               analyticsLoading={analyticsLoading}
@@ -1800,32 +1812,32 @@ export default function DashboardLayout() {
       {toast.show && (
         <div
           style={{ zIndex: 999999 }}
-          className={`fixed top-6 right-6 z-[999999] pointer-events-auto p-4 border shadow-2xl rounded-2xl transition-all duration-300 max-w-sm w-full flex items-start gap-3 bg-slate-950/95 backdrop-blur-xl text-white transform animate-in slide-in-from-top-4 fade-in duration-300 ${
+          className={`fixed top-5 right-5 z-[999999] pointer-events-auto p-4 border shadow-lg rounded-xl transition-all duration-300 max-w-sm w-full flex items-start gap-3 bg-white text-zinc-900 transform animate-in slide-in-from-top-4 fade-in duration-300 ${
             toast.type === "error"
-              ? "border-rose-500/60 text-rose-300 ring-1 ring-rose-500/40 shadow-rose-950/50"
+              ? "border-rose-200"
               : toast.type === "info"
-              ? "border-blue-500/60 text-blue-300 ring-1 ring-blue-500/40 shadow-blue-950/50"
-              : "border-emerald-500/60 text-emerald-300 ring-1 ring-emerald-500/40 shadow-emerald-950/50"
+              ? "border-sky-200"
+              : "border-emerald-200"
           }`}
         >
           <div className="shrink-0 mt-0.5">
-            {toast.type === "error" && <AlertCircle className="w-5 h-5 text-rose-400" />}
-            {toast.type === "info" && <Info className="w-5 h-5 text-blue-400" />}
-            {toast.type === "success" && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
+            {toast.type === "error" && <AlertCircle className="w-4 h-4 text-rose-500" />}
+            {toast.type === "info" && <Info className="w-4 h-4 text-[#0090ff]" />}
+            {toast.type === "success" && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
           </div>
           <div className="space-y-0.5 flex-1 min-w-0">
-            <div className="font-extrabold uppercase text-[10px] tracking-widest opacity-75">
+            <div className="font-semibold text-xs text-zinc-900">
               {toast.title}
             </div>
-            <div className="text-xs text-slate-100 font-medium leading-relaxed break-words">
+            <div className="text-xs text-zinc-500 leading-relaxed break-words">
               {toast.message}
             </div>
           </div>
           <button
             onClick={() => setToast((prev) => ({ ...prev, show: false }))}
-            className="shrink-0 text-slate-400 hover:text-white p-1 cursor-pointer transition-colors"
+            className="shrink-0 text-zinc-400 hover:text-zinc-900 p-1 cursor-pointer transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}

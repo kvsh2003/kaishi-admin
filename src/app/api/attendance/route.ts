@@ -20,7 +20,15 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
     const body = await req.json();
-    const { employeeId, workDate, status, checkInTime, checkOutTime, note } = body;
+    const {
+      employeeId,
+      workDate,
+      status,
+      checkInTime,
+      checkOutTime,
+      approvedSelfStudyMinutes,
+      note,
+    } = body;
 
     if (!employeeId || !workDate) {
       return NextResponse.json(
@@ -67,6 +75,7 @@ export async function POST(req: NextRequest) {
       checkInTime: checkInTime ? new Date(checkInTime) : new Date(),
       checkOutTime: checkOutTime ? new Date(checkOutTime) : null,
       status: status || "COMPLETED",
+      approvedSelfStudyMinutes: Number(approvedSelfStudyMinutes) || 0,
       breaks: [],
       auditLog: [
         {
@@ -91,7 +100,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT /api/attendance - Admin update attendance record
+// PUT /api/attendance - Admin update attendance record (all fields editable)
 export async function PUT(req: NextRequest) {
   try {
     const authUser = await getAuthUser();
@@ -104,7 +113,16 @@ export async function PUT(req: NextRequest) {
 
     await connectToDatabase();
     const body = await req.json();
-    const { id, status, checkInTime, checkOutTime, note } = body;
+    const {
+      id,
+      employeeId,
+      workDate,
+      status,
+      checkInTime,
+      checkOutTime,
+      approvedSelfStudyMinutes,
+      note,
+    } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -121,8 +139,32 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const effCheckIn = checkInTime !== undefined ? (checkInTime ? new Date(checkInTime) : null) : record.checkInTime;
-    const effCheckOut = checkOutTime !== undefined ? (checkOutTime ? new Date(checkOutTime) : null) : record.checkOutTime;
+    // If employeeId is changed, update employee details
+    if (employeeId && String(employeeId) !== String(record.employeeId)) {
+      const emp = await Employee.findById(employeeId);
+      if (emp) {
+        record.employeeId = String(emp._id);
+        record.employeeEmail = emp.email.toLowerCase();
+        record.employeeName = emp.name;
+      }
+    }
+
+    if (workDate) {
+      record.workDate = workDate;
+    }
+
+    const effCheckIn =
+      checkInTime !== undefined
+        ? checkInTime
+          ? new Date(checkInTime)
+          : null
+        : record.checkInTime;
+    const effCheckOut =
+      checkOutTime !== undefined
+        ? checkOutTime
+          ? new Date(checkOutTime)
+          : null
+        : record.checkOutTime;
 
     if (effCheckIn && effCheckOut && effCheckOut <= effCheckIn) {
       return NextResponse.json(
@@ -134,6 +176,9 @@ export async function PUT(req: NextRequest) {
     if (status) record.status = status;
     if (checkInTime !== undefined) record.checkInTime = effCheckIn;
     if (checkOutTime !== undefined) record.checkOutTime = effCheckOut;
+    if (approvedSelfStudyMinutes !== undefined) {
+      record.approvedSelfStudyMinutes = Number(approvedSelfStudyMinutes) || 0;
+    }
 
     record.auditLog.push({
       action: "ADMIN_MANUAL_UPDATE",
