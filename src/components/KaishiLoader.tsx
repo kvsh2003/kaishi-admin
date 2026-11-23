@@ -26,17 +26,17 @@ export function KaishiLoader({
       className={`${containerClasses} antialiased select-none ${className}`}
       style={{ backgroundColor: "#ffffff", color: "#111111" }}
     >
-      <div className="flex flex-col items-center justify-center gap-4 p-6">
+      <div className="flex flex-col items-center justify-center p-6">
         <img
           src={LOADER_GIF_SRC}
           alt="Kaishi Admin Loading"
-          className="w-56 h-56 sm:w-64 sm:h-64 object-contain kaishi-loader-float"
+          className="relative z-10 w-56 h-56 sm:w-64 sm:h-64 object-contain object-bottom kaishi-loader-float pointer-events-none"
         />
-        <div className="flex flex-col items-center gap-1.5 kaishi-loader-fade">
-          <div className="text-2xl sm:text-3xl font-bold tracking-tight kaishi-shimmer-text">
+        <div className="relative z-0 -mt-8 sm:-mt-10 flex flex-col items-center gap-1 kaishi-loader-fade">
+          <div className="text-3xl sm:text-4xl font-extrabold tracking-tight kaishi-shimmer-text leading-none">
             Kaishi Admin
           </div>
-          <span className="text-[11px] font-medium tracking-widest uppercase text-zinc-400">
+          <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-zinc-400">
             System v2
           </span>
         </div>
