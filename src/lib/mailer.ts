@@ -843,3 +843,94 @@ ${cleanMessage}
   const transporter = getTransporter();
   await transporter.sendMail(mailOptions);
 }
+
+
+// 8. Individual Project Task Assignment / Update Email (Sent ONLY to employees assigned to that task)
+export async function sendTaskAssignmentEmail(options: {
+  toEmail: string;
+  name: string;
+  projectTitle: string;
+  taskTitle: string;
+  targetDate?: string;
+  status?: string;
+  assignedMemberNames?: string[];
+  githubRepo?: string;
+  isUpdate?: boolean;
+}) {
+  const hrEmail = process.env.EMAIL_USER || "kaishiinnovations@gmail.com";
+  const isUpdate = Boolean(options.isUpdate);
+  const deadlineText = options.targetDate ? options.targetDate : "Not specified";
+  const statusText = options.status || "In Progress";
+  const assigneesText =
+    options.assignedMemberNames && options.assignedMemberNames.length > 0
+      ? options.assignedMemberNames.join(", ")
+      : options.name;
+
+  const contentHtml = `
+    <p style="margin-top: 0;">
+      ${
+        isUpdate
+          ? `A project task assigned to you has been <strong>updated</strong> on the <strong>Kaishi Admin Operations Portal</strong>.`
+          : `You have been <strong>assigned a new task</strong> on the <strong>Kaishi Admin Operations Portal</strong>.`
+      }
+      Please review the task details and deadline below:
+    </p>
+
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #0ea5e9; border-radius: 10px; padding: 18px 20px; margin: 18px 0;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-size: 13px; color: #334155;">
+        <tr>
+          <td style="padding: 5px 0; color: #64748b; width: 130px; font-weight: 600;">Project:</td>
+          <td style="padding: 5px 0; color: #0f172a; font-weight: 700;">${options.projectTitle}</td>
+        </tr>
+        <tr>
+          <td style="padding: 5px 0; color: #64748b; font-weight: 600;">Task Topic:</td>
+          <td style="padding: 5px 0; color: #0f172a; font-weight: 700;">${options.taskTitle}</td>
+        </tr>
+        <tr>
+          <td style="padding: 5px 0; color: #64748b; font-weight: 600;">Deadline:</td>
+          <td style="padding: 5px 0; color: #0284c7; font-weight: 700;">${deadlineText}</td>
+        </tr>
+        <tr>
+          <td style="padding: 5px 0; color: #64748b; font-weight: 600;">Status:</td>
+          <td style="padding: 5px 0; color: #059669; font-weight: 700;">${statusText}</td>
+        </tr>
+        <tr>
+          <td style="padding: 5px 0; color: #64748b; font-weight: 600;">Assigned To:</td>
+          <td style="padding: 5px 0; color: #0f172a;">${assigneesText}</td>
+        </tr>
+        ${
+          options.githubRepo
+            ? `<tr>
+                <td style="padding: 5px 0; color: #64748b; font-weight: 600;">Repository:</td>
+                <td style="padding: 5px 0;"><a href="${options.githubRepo}" style="color: #0284c7; text-decoration: none;">${options.githubRepo}</a></td>
+              </tr>`
+            : ""
+        }
+      </table>
+    </div>
+
+    <p style="margin-bottom: 0; font-size: 13px; color: #475569;">
+      Please log in to your Employee Portal to view and update your progress on this task.
+    </p>
+  `;
+
+  const html = renderUnifiedEmailTemplate({
+    categoryTitle: "TASK ASSIGNMENT",
+    heading: isUpdate ? `Task Updated: ${options.taskTitle}` : `New Task: ${options.taskTitle}`,
+    badgeLabel: isUpdate ? "TASK UPDATED" : "TASK ASSIGNED",
+    badgeBgColor: "#0ea5e9",
+    recipientName: options.name,
+    contentHtml,
+    metaFooter: "Kaishi Project & Task Management &bull; Automated Notification",
+  });
+
+  const mailOptions = {
+    from: `"Kaishi Operations (DO NOT REPLY)" <${hrEmail}>`,
+    to: options.toEmail,
+    subject: `[DO NOT REPLY] ${isUpdate ? "Task Updated" : "Task Assigned"}: ${options.taskTitle} — ${options.projectTitle}`,
+    html,
+  };
+
+  const transporter = getTransporter();
+  await transporter.sendMail(mailOptions);
+}

@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import OngoingProject from "@/models/OngoingProject";
 import Employee from "@/models/Employee";
 import { getAuthUser } from "@/lib/auth";
-import { sendProjectAssignmentEmail } from "@/lib/mailer";
+import { sendProjectAssignmentEmail, sendTaskAssignmentEmail } from "@/lib/mailer";
 import { validateRequiredText, validateUrl, validateDate } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -88,6 +88,67 @@ async function notifyAssignedEmployees(project: any) {
     );
   } catch (err) {
     console.error("Error sending project assignment emails:", err);
+  }
+}
+
+// Helper to resolve Employee records from an array of IDs/emails/names and send task-specific email ONLY to those assignees
+async function notifyTaskAssignees(
+  project: any,
+  task: any,
+  isUpdate: boolean
+) {
+  const rawAssignees: string[] = Array.isArray(task?.assignedEmployees)
+    ? task.assignedEmployees.map((v: any) => String(v || "").trim()).filter(Boolean)
+    : [];
+
+  if (rawAssignees.length === 0) return;
+
+  try {
+    const objectIds: string[] = [];
+    const emails: string[] = [];
+    const names: string[] = [];
+
+    rawAssignees.forEach((val) => {
+      if (mongoose.Types.ObjectId.isValid(val) && /^[0-9a-fA-F]{24}$/.test(val)) {
+        objectIds.push(val);
+      } else if (val.includes("@")) {
+        emails.push(val.toLowerCase());
+      } else {
+        names.push(val);
+      }
+    });
+
+    const queryOr: any[] = [];
+    if (objectIds.length > 0) queryOr.push({ _id: { $in: objectIds } });
+    if (emails.length > 0) queryOr.push({ email: { $in: emails } });
+    if (names.length > 0) queryOr.push({ name: { $in: names } });
+    if (queryOr.length === 0) return;
+
+    const matchedEmployees = await Employee.find({ $or: queryOr }).select("name email");
+    const validEmployees = matchedEmployees.filter((emp: any) => emp && emp.email);
+    if (validEmployees.length === 0) return;
+
+    const assignedMemberNames = validEmployees.map((e: any) => e.name).filter(Boolean);
+
+    await Promise.all(
+      validEmployees.map((emp: any) =>
+        sendTaskAssignmentEmail({
+          toEmail: emp.email,
+          name: emp.name,
+          projectTitle: project.title,
+          taskTitle: task.title || "Untitled Task",
+          targetDate: task.targetDate || "",
+          status: task.status || "In Progress",
+          assignedMemberNames,
+          githubRepo: project.githubRepo,
+          isUpdate,
+        }).catch((e) =>
+          console.error(`Failed to send task assignment email to ${emp.email}:`, e)
+        )
+      )
+    );
+  } catch (err) {
+    console.error("Error sending task assignment emails:", err);
   }
 }
 
@@ -249,6 +310,14 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    const prevProject: any = await (OngoingProject as any).findById(id).lean();
+    if (!prevProject) {
+      return NextResponse.json(
+        { success: false, message: "Project not found" },
+        { status: 404 }
+      );
+    }
+
     const updatedProject = await (OngoingProject as any).findByIdAndUpdate(
       id,
       {
@@ -273,8 +342,52 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    // Trigger email notifications to all assigned employees
-    await notifyAssignedEmployees(updatedProject);
+    // Check if project-level fields changed (excluding mainTasks-only changes)
+    const normalizeIds = (arr: any[]) =>
+      (Array.isArray(arr) ? arr : []).map((x) => String(x)).sort().join(",");
+
+    const projectLevelChanged =
+      prevProject.title !== updatedProject.title ||
+      (prevProject.description || "") !== (updatedProject.description || "") ||
+      (prevProject.status || "On track") !== (updatedProject.status || "On track") ||
+      (prevProject.nextMilestone || "") !== (updatedProject.nextMilestone || "") ||
+      (prevProject.milestoneDate || "") !== (updatedProject.milestoneDate || "") ||
+      (prevProject.githubRepo || "") !== (updatedProject.githubRepo || "") ||
+      normalizeIds(prevProject.assignedEmployees) !==
+        normalizeIds(updatedProject.assignedEmployees);
+
+    if (projectLevelChanged) {
+      await notifyAssignedEmployees(updatedProject);
+    }
+
+    // Check for newly added or updated main tasks and email ONLY that task's assignees
+    const prevTasks: any[] = Array.isArray(prevProject.mainTasks) ? prevProject.mainTasks : [];
+    const nextTasks: any[] = Array.isArray(updatedProject.mainTasks) ? updatedProject.mainTasks : [];
+
+    for (let i = 0; i < nextTasks.length; i++) {
+      const nextTask = nextTasks[i];
+      const nextId = nextTask?._id ? String(nextTask._id) : null;
+      const prevTask = nextId
+        ? prevTasks.find((pt: any) => pt?._id && String(pt._id) === nextId)
+        : prevTasks[i];
+
+      if (!prevTask) {
+        // Brand new task added
+        await notifyTaskAssignees(updatedProject, nextTask, false);
+      } else {
+        // Check if this specific task changed
+        const taskChanged =
+          (prevTask.title || "") !== (nextTask.title || "") ||
+          (prevTask.targetDate || "") !== (nextTask.targetDate || "") ||
+          (prevTask.status || "In Progress") !== (nextTask.status || "In Progress") ||
+          normalizeIds(prevTask.assignedEmployees) !==
+            normalizeIds(nextTask.assignedEmployees);
+
+        if (taskChanged) {
+          await notifyTaskAssignees(updatedProject, nextTask, true);
+        }
+      }
+    }
 
     return NextResponse.json({ success: true, project: updatedProject });
   } catch (error: any) {
