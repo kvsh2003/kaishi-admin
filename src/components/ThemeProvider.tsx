@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Sun, Moon, Monitor } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -29,12 +30,18 @@ function getSystemTheme(): "light" | "dark" {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isWhiteOnlyRoute = pathname === "/" || pathname === "/login";
   const [theme, setThemeState] = useState<ThemeMode>("light");
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
 
-  const applyThemeToDom = (mode: ThemeMode) => {
-    const effective: "light" | "dark" = mode === "system" ? getSystemTheme() : mode;
+  const applyThemeToDom = (mode: ThemeMode, forceLight = isWhiteOnlyRoute) => {
+    const effective: "light" | "dark" = forceLight
+      ? "light"
+      : mode === "system"
+      ? getSystemTheme()
+      : mode;
     setResolvedTheme(effective);
     if (typeof document === "undefined") return;
     const root = document.documentElement;
@@ -48,6 +55,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.setAttribute("data-theme", "light");
     }
   };
+
+  // Re-apply whenever route changes between white-only routes (/ , /login) and dashboard
+  useEffect(() => {
+    if (mounted) {
+      applyThemeToDom(theme, isWhiteOnlyRoute);
+    }
+  }, [isWhiteOnlyRoute, mounted]);
 
   useEffect(() => {
     let initialMode: ThemeMode = "light";
@@ -71,7 +85,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         const dbTheme = data.user?.theme;
         if (dbTheme === "dark" || dbTheme === "light" || dbTheme === "system") {
           setThemeState(dbTheme);
-          applyThemeToDom(dbTheme);
+          const whiteOnly =
+            typeof window !== "undefined" &&
+            (window.location.pathname === "/" || window.location.pathname === "/login");
+          applyThemeToDom(dbTheme, whiteOnly);
           try {
             localStorage.setItem("kaishi-theme", dbTheme);
           } catch {

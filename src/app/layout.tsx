@@ -20,8 +20,10 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  var path = window.location.pathname;
                   var saved = localStorage.getItem('kaishi-theme');
-                  var isDark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                  var isWhiteOnly = path === '/' || path === '/login';
+                  var isDark = !isWhiteOnly && (saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches));
                   if (isDark) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.setAttribute('data-theme', 'dark');
