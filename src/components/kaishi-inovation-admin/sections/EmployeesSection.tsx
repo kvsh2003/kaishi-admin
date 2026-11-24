@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import EmployeeProgressCharts from "./EmployeeProgressCharts";
+import UpcomingBirthdaysWidget from "./UpcomingBirthdaysWidget";
 import {
   UserPlus,
   Search,
@@ -29,6 +30,8 @@ import {
   Loader2,
   ExternalLink,
   Check,
+  Cake,
+  Send,
   Shield,
   ArrowLeft,
   EyeOff,
@@ -2413,6 +2416,9 @@ export default function EmployeesSection({
           </div>
         </div>
       </div>
+
+      {/* Upcoming Birthdays Panel */}
+      <UpcomingBirthdaysWidget employees={employees} />
 
       {/* Table */}
       <div className="bg-white border border-zinc-200/90 rounded-xl overflow-x-auto">

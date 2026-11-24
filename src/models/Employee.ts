@@ -5,6 +5,7 @@ export interface IEmployee extends Document {
   email: string;
   password?: string;
   age: number;
+  birthday?: string;
   nicNumber?: string;
   mobileNumber?: string;
   institute?: string;
@@ -30,6 +31,7 @@ const EmployeeSchema: Schema = new Schema(
     email: { type: String, required: true, unique: true },
     password: { type: String, required: false, default: "" },
     age: { type: Number, required: true },
+    birthday: { type: String, default: "" },
     nicNumber: { type: String, default: "" },
     mobileNumber: { type: String, default: "" },
     institute: { type: String, default: "" },

@@ -54,6 +54,7 @@ export async function POST(req: NextRequest) {
       email,
       password,
       age,
+      birthday,
       nicNumber,
       mobileNumber,
       institute,
@@ -154,6 +155,7 @@ export async function POST(req: NextRequest) {
       email: email.toLowerCase(),
       password: hashedPassword,
       age: Number(age),
+      birthday: birthday || "",
       nicNumber: nicNumber || "",
       mobileNumber: mobileNumber || "",
       institute: institute || "",
@@ -237,6 +239,7 @@ export async function PUT(req: NextRequest) {
       email,
       password,
       age,
+      birthday,
       nicNumber,
       mobileNumber,
       institute,
@@ -295,6 +298,7 @@ export async function PUT(req: NextRequest) {
     if (name !== undefined) updateData.name = name;
     if (email !== undefined) updateData.email = email.toLowerCase();
     if (age !== undefined && age !== "") updateData.age = Number(age);
+    if (birthday !== undefined) updateData.birthday = birthday;
     if (nicNumber !== undefined) updateData.nicNumber = nicNumber;
     if (mobileNumber !== undefined) updateData.mobileNumber = mobileNumber;
     if (institute !== undefined) updateData.institute = institute;

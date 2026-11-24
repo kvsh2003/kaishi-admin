@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Lock, User, Building2, Briefcase, MapPin, Hash, Phone, CreditCard, Eye, EyeOff, AlertCircle, X } from "lucide-react";
+import { Mail, Lock, User, Building2, Briefcase, MapPin, Hash, Phone, CreditCard, Eye, EyeOff, AlertCircle, X, Cake } from "lucide-react";
 import {
   validateName,
   validateEmail,
@@ -316,6 +316,45 @@ export default function EmployeeModal({
                   <span>{fieldErrors.password}</span>
                 </p>
               )}
+            </div>
+
+            {/* Birthday */}
+            <div>
+              <label className="block font-medium text-zinc-700 mb-1">
+                Birthday <span className="text-zinc-400">(Optional)</span>
+              </label>
+              <div className="relative">
+                <Cake className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="date"
+                  value={employeeForm.birthday || ""}
+                  max={new Date().toISOString().split("T")[0]}
+                  onChange={(e) => {
+                    const dob = e.target.value;
+                    let computedAge = employeeForm.age;
+                    if (dob) {
+                      const birthDate = new Date(dob);
+                      if (!isNaN(birthDate.getTime())) {
+                        const today = new Date();
+                        let calc = today.getFullYear() - birthDate.getFullYear();
+                        const m = today.getMonth() - birthDate.getMonth();
+                        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                          calc--;
+                        }
+                        if (calc >= 18 && calc <= 100) {
+                          computedAge = String(calc);
+                        }
+                      }
+                    }
+                    setEmployeeForm({
+                      ...employeeForm,
+                      birthday: dob,
+                      age: computedAge,
+                    });
+                  }}
+                  className="w-full pl-9 pr-3 py-2.5 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none font-normal transition-colors text-zinc-900"
+                />
+              </div>
             </div>
 
             {/* Age */}

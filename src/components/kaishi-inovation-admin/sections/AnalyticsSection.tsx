@@ -2,15 +2,18 @@
 
 import React from "react";
 import { Eye, Globe, Loader2, Heart, FolderGit2, ChevronRight } from "lucide-react";
+import UpcomingBirthdaysWidget from "./UpcomingBirthdaysWidget";
 
 interface AnalyticsSectionProps {
   analyticsLoading: boolean;
   analyticsData: any;
+  employees?: any[];
 }
 
 export default function AnalyticsSection({
   analyticsLoading,
   analyticsData,
+  employees = [],
 }: AnalyticsSectionProps) {
   if (analyticsLoading) {
     return (
@@ -99,6 +102,9 @@ export default function AnalyticsSection({
           </div>
         </div>
       </div>
+
+      {/* Upcoming Employee Birthdays */}
+      <UpcomingBirthdaysWidget employees={employees} />
 
       {/* PROJECT ANALYTICS SCHEDULE ROWS */}
       <div className="space-y-3">

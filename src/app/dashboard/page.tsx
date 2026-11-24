@@ -159,6 +159,7 @@ export default function DashboardLayout() {
     email: "",
     password: "",
     age: "",
+    birthday: "",
     nicNumber: "",
     mobileNumber: "",
     institute: "",
@@ -888,6 +889,7 @@ export default function DashboardLayout() {
       email: "",
       password: "",
       age: "",
+      birthday: "",
       nicNumber: "",
       mobileNumber: "",
       institute: "",
@@ -913,6 +915,7 @@ export default function DashboardLayout() {
       email: emp.email || "",
       password: "",
       age: emp.age ? String(emp.age) : "",
+      birthday: emp.birthday || "",
       nicNumber: emp.nicNumber || "",
       mobileNumber: emp.mobileNumber || "",
       institute: emp.institute || "",
@@ -1619,6 +1622,7 @@ export default function DashboardLayout() {
             <AnalyticsSection
               analyticsLoading={analyticsLoading}
               analyticsData={analyticsData}
+              employees={employees}
             />
           )}
 

@@ -934,3 +934,116 @@ export async function sendTaskAssignmentEmail(options: {
   const transporter = getTransporter();
   await transporter.sendMail(mailOptions);
 }
+
+
+// 9. Employee Birthday Wish Email (Vibrant, Colorful, Festive Celebration Layout — No Duplicate Headings)
+export async function sendBirthdayWishEmail(options: {
+  toEmail: string;
+  name: string;
+  subject: string;
+  message: string;
+}) {
+  const hrEmail = process.env.EMAIL_USER || "kaishiinnovations@gmail.com";
+  const displayHeading = options.subject || `Happy Birthday, ${options.name}!`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${displayHeading}</title>
+      <style>
+        @keyframes bdayFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes bdayGlow {
+          0%, 100% { opacity: 0.85; }
+          50% { opacity: 1; }
+        }
+        .bday-float { animation: bdayFloat 3s ease-in-out infinite; }
+        .bday-glow { animation: bdayGlow 2.4s ease-in-out infinite; }
+      </style>
+    </head>
+    <body style="margin: 0; padding: 0; background: linear-gradient(180deg, #fdf2f8 0%, #eff6ff 100%); background-color: #fdf2f8; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td align="center" style="padding: 36px 14px;">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border: 1px solid #f5d0fe; border-radius: 24px; overflow: hidden; box-shadow: 0 18px 45px -12px rgba(236, 72, 153, 0.22);">
+
+              <!-- VIBRANT RAINBOW TOP STRIP -->
+              <tr>
+                <td style="height: 6px; background: linear-gradient(90deg, #ec4899 0%, #8b5cf6 28%, #0ea5e9 56%, #10b981 80%, #f59e0b 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+              </tr>
+
+              <!-- FESTIVE COLORFUL HERO BANNER -->
+              <tr>
+                <td align="center" style="background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #0ea5e9 100%); padding: 36px 28px 32px 28px; color: #ffffff;">
+                  <div class="bday-float" style="display: inline-block; width: 64px; height: 64px; line-height: 64px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.22); border: 2px solid rgba(255, 255, 255, 0.55); font-size: 32px; margin-bottom: 14px;">
+                    &#127874;
+                  </div>
+                  <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #fef08a; margin-bottom: 8px;">
+                    &#10024; KAISHI INNOVATIONS CELEBRATION &#10024;
+                  </div>
+                  <h1 style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; color: #ffffff; letter-spacing: -0.4px;">
+                    ${displayHeading}
+                  </h1>
+                  <div class="bday-glow" style="margin-top: 14px; font-size: 18px; letter-spacing: 6px;">
+                    &#127880; &#127881; &#127882; &#127873;
+                  </div>
+                </td>
+              </tr>
+
+              <!-- MESSAGE BODY (NO DUPLICATE HEADING!) -->
+              <tr>
+                <td style="padding: 32px 32px 28px 32px;">
+                  <div style="background: linear-gradient(135deg, #fff1f2 0%, #fdf4ff 50%, #f0f9ff 100%); border: 1px solid #fbcfe8; border-radius: 16px; padding: 24px 26px;">
+                    <div style="font-size: 15px; line-height: 1.8; color: #1e293b; white-space: pre-wrap; font-weight: 500;">
+${options.message}
+                    </div>
+                  </div>
+
+                  <!-- COLORFUL TEAM WISHES PILLS -->
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 22px;">
+                    <tr>
+                      <td align="center">
+                        <span style="display: inline-block; padding: 6px 14px; margin: 3px; border-radius: 999px; background-color: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; font-size: 11px; font-weight: 700;">&#127881; Joy &amp; Happiness</span>
+                        <span style="display: inline-block; padding: 6px 14px; margin: 3px; border-radius: 999px; background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 700;">&#128640; Continued Success</span>
+                        <span style="display: inline-block; padding: 6px 14px; margin: 3px; border-radius: 999px; background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; font-weight: 700;">&#10024; Best Year Ahead</span>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- FOOTER -->
+              <tr>
+                <td align="center" style="background-color: #fafafa; padding: 20px 28px; border-top: 1px solid #f1f5f9;">
+                  <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
+                    Warmest Wishes from the Kaishi Innovations Team
+                  </div>
+                  <div style="font-size: 10.5px; color: #94a3b8;">
+                    Kaishi Innovations Inc. &bull; Celebrating Our People
+                  </div>
+                </td>
+              </tr>
+
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+
+  const mailOptions = {
+    from: `"Kaishi Innovations Team" <${hrEmail}>`,
+    to: options.toEmail,
+    subject: displayHeading,
+    html,
+  };
+
+  const transporter = getTransporter();
+  await transporter.sendMail(mailOptions);
+}
