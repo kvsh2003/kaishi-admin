@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
+import {
+  getEffectiveAllowedDashboards,
+  getEffectiveAllowedFeatures,
+} from "@/lib/adminPermissions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -14,17 +18,37 @@ export async function GET() {
 
   try {
     await connectToDatabase();
-    const dbUser = await User.findById(user.userId).select("theme role allowedFeatures").lean();
-    const typedDbUser = dbUser as { theme?: string; role?: string; allowedFeatures?: string[] } | null;
+    const dbUser = await User.findById(user.userId)
+      .select("theme role allowedDashboards allowedFeatures")
+      .lean();
+    const typedDbUser = dbUser as {
+      theme?: string;
+      role?: string;
+      allowedDashboards?: string[];
+      allowedFeatures?: string[];
+    } | null;
     const rawTheme = typedDbUser?.theme;
     const theme = rawTheme === "dark" || rawTheme === "system" ? rawTheme : "light";
+    const effectiveRole = typedDbUser?.role || user.role;
+    const effectiveFeatures = getEffectiveAllowedFeatures(
+      effectiveRole,
+      typedDbUser?.allowedFeatures,
+      typedDbUser?.allowedDashboards
+    );
+    const effectiveDashboards = getEffectiveAllowedDashboards(
+      effectiveRole,
+      typedDbUser?.allowedDashboards,
+      effectiveFeatures
+    );
+
     return NextResponse.json({
       success: true,
       user: {
         ...user,
-        role: typedDbUser?.role || user.role,
+        role: effectiveRole,
         theme,
-        allowedFeatures: Array.isArray(typedDbUser?.allowedFeatures) ? typedDbUser.allowedFeatures : [],
+        allowedDashboards: effectiveDashboards,
+        allowedFeatures: effectiveFeatures,
       },
     });
   } catch {

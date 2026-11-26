@@ -5,45 +5,47 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import {
   ALL_FEATURE_IDS,
+  ROLE_DEFAULT_DASHBOARDS,
   ROLE_DEFAULT_FEATURES,
+  getEffectiveAllowedDashboards,
   getEffectiveAllowedFeatures,
 } from "@/lib/adminPermissions";
 
-// Modular UI Components
-import Sidebar from "@/components/kaishi-inovation-admin/Sidebar";
-import HeaderBar from "@/components/kaishi-inovation-admin/HeaderBar";
+// Modular UI Components (Organized by Dashboard Folder)
+import Sidebar from "@/components/kaishi-innovations/Sidebar";
+import HeaderBar from "@/components/kaishi-innovations/HeaderBar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { KaishiLoader } from "@/components/KaishiLoader";
 
-// Tab Sections
-import AnalyticsSection from "@/components/kaishi-inovation-admin/sections/AnalyticsSection";
-import VacanciesSection from "@/components/kaishi-inovation-admin/sections/VacanciesSection";
-import ApplicationsSection from "@/components/kaishi-inovation-admin/sections/ApplicationsSection";
-import ContactsSection from "@/components/kaishi-inovation-admin/sections/ContactsSection";
-import ProjectsSection from "@/components/kaishi-inovation-admin/sections/ProjectsSection";
-import OngoingProjectsSection from "@/components/kaishi-inovation-admin/sections/OngoingProjectsSection";
-import UiDesignsSection from "@/components/kaishi-inovation-admin/sections/UiDesignsSection";
-import BlogsSection from "@/components/kaishi-inovation-admin/sections/BlogsSection";
-import AdminsSection from "@/components/kaishi-inovation-admin/sections/AdminsSection";
-import EmployeesSection from "@/components/kaishi-inovation-admin/sections/EmployeesSection";
-import LeaveRequestsSection from "@/components/kaishi-inovation-admin/sections/LeaveRequestsSection";
-import CalendarSection from "@/components/kaishi-inovation-admin/sections/CalendarSection";
-import LoginHistorySection from "@/components/kaishi-inovation-admin/sections/LoginHistorySection";
-import ShiftRemindersSection from "@/components/kaishi-inovation-admin/sections/ShiftRemindersSection";
-import SystemGuideSection from "@/components/kaishi-inovation-admin/sections/SystemGuideSection";
-import GeneratedReportsSection from "@/components/kaishi-inovation-admin/sections/GeneratedReportsSection";
-import TaskStatusSection from "@/components/kaishi-inovation-admin/sections/TaskStatusSection";
+// Tab Sections (Kaishi Innovations & Add Admin)
+import AnalyticsSection from "@/components/kaishi-innovations/sections/AnalyticsSection";
+import VacanciesSection from "@/components/kaishi-innovations/sections/VacanciesSection";
+import ApplicationsSection from "@/components/kaishi-innovations/sections/ApplicationsSection";
+import ContactsSection from "@/components/kaishi-innovations/sections/ContactsSection";
+import ProjectsSection from "@/components/kaishi-innovations/sections/ProjectsSection";
+import OngoingProjectsSection from "@/components/kaishi-innovations/sections/OngoingProjectsSection";
+import UiDesignsSection from "@/components/kaishi-innovations/sections/UiDesignsSection";
+import BlogsSection from "@/components/kaishi-innovations/sections/BlogsSection";
+import AdminsSection from "@/components/add-admin/sections/AdminsSection";
+import EmployeesSection from "@/components/kaishi-innovations/sections/EmployeesSection";
+import LeaveRequestsSection from "@/components/kaishi-innovations/sections/LeaveRequestsSection";
+import CalendarSection from "@/components/kaishi-innovations/sections/CalendarSection";
+import LoginHistorySection from "@/components/kaishi-innovations/sections/LoginHistorySection";
+import ShiftRemindersSection from "@/components/kaishi-innovations/sections/ShiftRemindersSection";
+import SystemGuideSection from "@/components/kaishi-innovations/sections/SystemGuideSection";
+import GeneratedReportsSection from "@/components/kaishi-innovations/sections/GeneratedReportsSection";
+import TaskStatusSection from "@/components/kaishi-innovations/sections/TaskStatusSection";
 
-// Modals
-import ApplicantDetailModal from "@/components/kaishi-inovation-admin/modals/ApplicantDetailModal";
-import ApplicationEmailModal, { generateDefaultApplicationEmailMessage } from "@/components/kaishi-inovation-admin/modals/ApplicationEmailModal";
-import ContactDetailModal from "@/components/kaishi-inovation-admin/modals/ContactDetailModal";
-import VacancyModal from "@/components/kaishi-inovation-admin/modals/VacancyModal";
-import UiDesignModal from "@/components/kaishi-inovation-admin/modals/UiDesignModal";
-import ProjectModal from "@/components/kaishi-inovation-admin/modals/ProjectModal";
-import OngoingProjectModal from "@/components/kaishi-inovation-admin/modals/OngoingProjectModal";
-import AdminUserModal from "@/components/kaishi-inovation-admin/modals/AdminUserModal";
-import EmployeeModal from "@/components/kaishi-inovation-admin/modals/EmployeeModal";
+// Modals (Kaishi Innovations & Add Admin)
+import ApplicantDetailModal from "@/components/kaishi-innovations/modals/ApplicantDetailModal";
+import ApplicationEmailModal, { generateDefaultApplicationEmailMessage } from "@/components/kaishi-innovations/modals/ApplicationEmailModal";
+import ContactDetailModal from "@/components/kaishi-innovations/modals/ContactDetailModal";
+import VacancyModal from "@/components/kaishi-innovations/modals/VacancyModal";
+import UiDesignModal from "@/components/kaishi-innovations/modals/UiDesignModal";
+import ProjectModal from "@/components/kaishi-innovations/modals/ProjectModal";
+import OngoingProjectModal from "@/components/kaishi-innovations/modals/OngoingProjectModal";
+import AdminUserModal from "@/components/add-admin/modals/AdminUserModal";
+import EmployeeModal from "@/components/kaishi-innovations/modals/EmployeeModal";
 
 export default function DashboardLayout() {
   const router = useRouter();
@@ -82,6 +84,10 @@ export default function DashboardLayout() {
     const syncTabFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab") as TabType | null;
+      if (tabParam === "admins") {
+        router.replace("/systems?view=admins");
+        return;
+      }
       if (tabParam && VALID_TABS.includes(tabParam)) {
         setActiveTab((prev) => (prev !== tabParam ? tabParam : prev));
       } else if (!tabParam) {
@@ -282,16 +288,33 @@ export default function DashboardLayout() {
     email: "",
     password: "",
     role: "Admin",
+    allowedDashboards: ROLE_DEFAULT_DASHBOARDS["Admin"],
     allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
   });
 
   useEffect(() => {
     if (!user) return;
-    const allowed = getEffectiveAllowedFeatures(user.role, user.allowedFeatures);
-    if (allowed.length > 0 && !allowed.includes(activeTab)) {
-      setActiveTab(allowed[0] as any);
+    const allowedDashboards = getEffectiveAllowedDashboards(
+      user.role,
+      user.allowedDashboards,
+      user.allowedFeatures
+    );
+    if (!allowedDashboards.includes("innovations")) {
+      router.replace("/systems");
+      return;
     }
-  }, [user, activeTab]);
+    const allowed = getEffectiveAllowedFeatures(
+      user.role,
+      user.allowedFeatures,
+      user.allowedDashboards
+    );
+    if (allowed.length > 0 && !allowed.includes(activeTab)) {
+      const firstInnovationsTab = VALID_TABS.find((t) => allowed.includes(t));
+      if (firstInnovationsTab) {
+        setActiveTab(firstInnovationsTab);
+      }
+    }
+  }, [user, activeTab, router]);
 
   useEffect(() => {
     async function checkAuth() {
@@ -1136,6 +1159,7 @@ export default function DashboardLayout() {
       email: "",
       password: "",
       role: "Admin",
+      allowedDashboards: ROLE_DEFAULT_DASHBOARDS["Admin"],
       allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
     });
     setShowAdminModal(true);
@@ -1144,15 +1168,14 @@ export default function DashboardLayout() {
   const openEditAdminModal = (adm: any) => {
     setEditingAdminId(adm._id);
     const role = adm.role || "Admin";
-    const features =
-      Array.isArray(adm.allowedFeatures) && adm.allowedFeatures.length > 0
-        ? adm.allowedFeatures
-        : ROLE_DEFAULT_FEATURES[role] || ALL_FEATURE_IDS;
+    const features = getEffectiveAllowedFeatures(role, adm.allowedFeatures, adm.allowedDashboards);
+    const dashboards = getEffectiveAllowedDashboards(role, adm.allowedDashboards, features);
     setAdminForm({
       name: adm.name || "",
       email: adm.email || "",
       password: "",
       role,
+      allowedDashboards: dashboards,
       allowedFeatures: features,
     });
     setShowAdminModal(true);
@@ -1178,6 +1201,7 @@ export default function DashboardLayout() {
           email: "",
           password: "",
           role: "Admin",
+          allowedDashboards: ROLE_DEFAULT_DASHBOARDS["Admin"],
           allowedFeatures: ROLE_DEFAULT_FEATURES["Admin"],
         });
         fetchAdmins();

@@ -42,7 +42,11 @@ import AcademyCourseModal, {
   ALL_COUNTRIES,
   FEATURED_COUNTRIES,
   normalizeCourseCodeFormat,
-} from "@/components/kaishi-inovation-admin/modals/AcademyCourseModal";
+} from "@/components/kaishi-language-academy/modals/AcademyCourseModal";
+import {
+  getEffectiveAcademyTabs,
+  getEffectiveAllowedDashboards,
+} from "@/lib/adminPermissions";
 
 type AcademyTab = "overview" | "courses" | "students" | "batches" | "schedule";
 type StudentViewMode = "table" | "grid" | "courses";
@@ -173,6 +177,7 @@ export default function LanguageAcademyDashboardPage() {
     nationality: "Sri Lankan",
     countryOfResidence: "Sri Lanka",
     permanentAddress: "",
+    driveLink: "",
     notes: "",
     isApproved: false,
     sendWelcomeEmail: true,
@@ -1063,13 +1068,35 @@ export default function LanguageAcademyDashboardPage() {
     return <KaishiLoader fullScreen />;
   }
 
-  const navItems: { id: AcademyTab; label: string; icon: any; count?: number }[] = [
+  const allowedDashboards = getEffectiveAllowedDashboards(
+    user?.role,
+    user?.allowedDashboards,
+    user?.allowedFeatures
+  );
+  const allowedAcademyTabs = getEffectiveAcademyTabs(
+    user?.role,
+    user?.allowedFeatures,
+    user?.allowedDashboards
+  );
+
+  if (user && (!allowedDashboards.includes("academy") || allowedAcademyTabs.length === 0)) {
+    router.replace("/systems");
+    return <KaishiLoader fullScreen />;
+  }
+
+  const allNavItems: { id: AcademyTab; label: string; icon: any; count?: number }[] = [
     { id: "overview", label: "Academy Overview", icon: LayoutDashboard },
     { id: "courses", label: "Courses & Curriculum", icon: BookOpen, count: courses.length },
     { id: "students", label: "Students Directory", icon: Users, count: students.length },
     { id: "batches", label: "Batches & Cohorts", icon: GraduationCap, count: batches.length },
     { id: "schedule", label: "Class Schedule", icon: CalendarDays, count: schedules.length },
   ];
+
+  const navItems = allNavItems.filter((item) => allowedAcademyTabs.includes(item.id));
+
+  if (navItems.length > 0 && !navItems.some((item) => item.id === activeTab)) {
+    setTimeout(() => setActiveTab(navItems[0].id), 0);
+  }
 
   const currentTitle =
     navItems.find((item) => item.id === activeTab)?.label || "Academy Overview";
@@ -1118,6 +1145,7 @@ export default function LanguageAcademyDashboardPage() {
       nationality: "Sri Lankan",
       countryOfResidence: "Sri Lanka",
       permanentAddress: "",
+      driveLink: "",
       notes: "",
       isApproved: false,
       sendWelcomeEmail: true,
@@ -1142,6 +1170,7 @@ export default function LanguageAcademyDashboardPage() {
       nationality: s.nationality || "Sri Lankan",
       countryOfResidence: s.countryOfResidence || "Sri Lanka",
       permanentAddress: s.permanentAddress || "",
+      driveLink: s.driveLink || s.googleDriveLink || "",
       notes: s.notes || "",
       isApproved: Boolean(s.isApproved) || s.status === true,
       sendWelcomeEmail: false,
@@ -2268,6 +2297,7 @@ export default function LanguageAcademyDashboardPage() {
                         <th className="py-3 px-4">Student ID &amp; Personal Info</th>
                         <th className="py-3 px-4">Contact &amp; Residence</th>
                         <th className="py-3 px-4">Enrolled Course &amp; Intake</th>
+                        <th className="py-3 px-4">Assigned Batch (Admin)</th>
                         <th className="py-3 px-4">Approval Status</th>
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
@@ -2275,6 +2305,7 @@ export default function LanguageAcademyDashboardPage() {
                     <tbody className="divide-y divide-zinc-200/70">
                       {filteredStudents.map((s) => {
                         const isApp = Boolean(s.isApproved) || s.status === true;
+                        const courseBatches = getBatchesForCourse(s.courseId);
                         return (
                           <tr key={s._id} className="hover:bg-[#f8f8f7]/80 transition-colors">
                             <td className="py-3 px-4 text-center">
@@ -2324,6 +2355,55 @@ export default function LanguageAcademyDashboardPage() {
                               <div className="text-[11px] text-zinc-400">{s.intake || "-"}</div>
                             </td>
                             <td className="py-3 px-4">
+                              <div className="relative inline-flex items-center">
+                                <select
+                                  value={s.batchCode || ""}
+                                  onChange={(e) => {
+                                    const code = e.target.value;
+                                    const targetB = batches.find(
+                                      (b) => b.batchCode === code
+                                    );
+                                    assignStudentToBatch(s, targetB || null);
+                                  }}
+                                  className={`appearance-none h-7 pl-2.5 pr-6 rounded-full text-[11px] font-semibold border outline-none cursor-pointer transition-colors ${
+                                    s.batchCode
+                                      ? "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100"
+                                      : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                                  }`}
+                                  title="Admin: Choose which Batch Cohort this student is assigned to"
+                                >
+                                  <option value="">-- Unassigned (Select Batch) --</option>
+                                  {courseBatches.length > 0 && (
+                                    <optgroup label={`Batches for ${s.courseId || "Course"}`}>
+                                      {courseBatches.map((b) => (
+                                        <option key={b._id} value={b.batchCode}>
+                                          {b.batchCode} — {b.name}
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                  )}
+                                  {batches.filter(
+                                    (b) =>
+                                      !courseBatches.some((cb) => cb._id === b._id)
+                                  ).length > 0 && (
+                                    <optgroup label="Other Batches">
+                                      {batches
+                                        .filter(
+                                          (b) =>
+                                            !courseBatches.some((cb) => cb._id === b._id)
+                                        )
+                                        .map((b) => (
+                                          <option key={b._id} value={b.batchCode}>
+                                            {b.batchCode} — {b.name}
+                                          </option>
+                                        ))}
+                                    </optgroup>
+                                  )}
+                                </select>
+                                <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                              </div>
+                            </td>
+                            <td className="py-3 px-4">
                               <button
                                 type="button"
                                 onClick={() => toggleApproveStudent(s)}
@@ -2339,6 +2419,25 @@ export default function LanguageAcademyDashboardPage() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="inline-flex items-center gap-1">
+                                {(s.driveLink || s.googleDriveLink) && (
+                                  <a
+                                    href={
+                                      String(s.driveLink || s.googleDriveLink)
+                                        .trim()
+                                        .startsWith("http")
+                                        ? String(s.driveLink || s.googleDriveLink).trim()
+                                        : `https://${String(
+                                            s.driveLink || s.googleDriveLink
+                                          ).trim()}`
+                                    }
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1.5 text-[#0090ff] hover:bg-sky-50 rounded-full cursor-pointer"
+                                    title="Open Student Google Drive Folder / Documents"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => setViewingStudent(s)}
@@ -2431,8 +2530,8 @@ export default function LanguageAcademyDashboardPage() {
                             </button>
                           </div>
 
-                          {/* Enrolled Course Box */}
-                          <div className="p-3 rounded-lg bg-[#f8f8f7] border border-zinc-200/80 space-y-1 text-xs">
+                          {/* Enrolled Course & Batch Assignment Box */}
+                          <div className="p-3 rounded-lg bg-[#f8f8f7] border border-zinc-200/80 space-y-2 text-xs">
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                                 Enrolled Course
@@ -2446,8 +2545,35 @@ export default function LanguageAcademyDashboardPage() {
                             <div className="font-semibold text-zinc-900 truncate">
                               {getCourseTitle(s.courseId)}
                             </div>
-                            <div className="text-[11px] text-zinc-500 truncate">
-                              {s.intake || "Standard Intake"}
+                            <div className="pt-1 border-t border-zinc-200/70">
+                              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block mb-1">
+                                Assigned Batch (Admin)
+                              </span>
+                              <div className="relative">
+                                <select
+                                  value={s.batchCode || ""}
+                                  onChange={(e) => {
+                                    const code = e.target.value;
+                                    const targetB = batches.find(
+                                      (b) => b.batchCode === code
+                                    );
+                                    assignStudentToBatch(s, targetB || null);
+                                  }}
+                                  className={`appearance-none w-full h-7 pl-2.5 pr-6 rounded-lg text-[11px] font-semibold border outline-none cursor-pointer ${
+                                    s.batchCode
+                                      ? "bg-sky-50 text-sky-700 border-sky-200"
+                                      : "bg-amber-50 text-amber-800 border-amber-200"
+                                  }`}
+                                >
+                                  <option value="">-- Unassigned (Select Batch) --</option>
+                                  {getBatchesForCourse(s.courseId).map((b) => (
+                                    <option key={b._id} value={b.batchCode}>
+                                      {b.batchCode} — {b.name}
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                              </div>
                             </div>
                           </div>
 
@@ -2482,6 +2608,27 @@ export default function LanguageAcademyDashboardPage() {
                                 <span className="line-clamp-1 text-[11px] text-zinc-500">
                                   {s.permanentAddress}
                                 </span>
+                              </div>
+                            )}
+                            {(s.driveLink || s.googleDriveLink) && (
+                              <div className="flex items-center gap-2 pt-0.5">
+                                <ExternalLink className="w-3.5 h-3.5 text-[#0090ff] shrink-0" />
+                                <a
+                                  href={
+                                    String(s.driveLink || s.googleDriveLink)
+                                      .trim()
+                                      .startsWith("http")
+                                      ? String(s.driveLink || s.googleDriveLink).trim()
+                                      : `https://${String(
+                                          s.driveLink || s.googleDriveLink
+                                        ).trim()}`
+                                  }
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[11px] font-semibold text-[#0090ff] hover:underline truncate"
+                                >
+                                  Open Google Drive Documents
+                                </a>
                               </div>
                             )}
                           </div>
@@ -2613,7 +2760,32 @@ export default function LanguageAcademyDashboardPage() {
                                     </div>
                                   </div>
 
-                                  <div className="flex items-center gap-2 self-end sm:self-auto">
+                                  <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
+                                    <div className="relative inline-flex items-center">
+                                      <select
+                                        value={s.batchCode || ""}
+                                        onChange={(e) => {
+                                          const code = e.target.value;
+                                          const targetB = batches.find(
+                                            (b) => b.batchCode === code
+                                          );
+                                          assignStudentToBatch(s, targetB || null);
+                                        }}
+                                        className={`appearance-none h-6 pl-2.5 pr-6 rounded-full text-[10px] font-semibold border outline-none cursor-pointer ${
+                                          s.batchCode
+                                            ? "bg-sky-50 text-sky-700 border-sky-200"
+                                            : "bg-amber-50 text-amber-800 border-amber-200"
+                                        }`}
+                                      >
+                                        <option value="">-- Select Batch --</option>
+                                        {getBatchesForCourse(s.courseId).map((b) => (
+                                          <option key={b._id} value={b.batchCode}>
+                                            {b.batchCode} — {b.name}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                                    </div>
                                     <button
                                       type="button"
                                       onClick={() => toggleApproveStudent(s)}
@@ -2891,10 +3063,13 @@ export default function LanguageAcademyDashboardPage() {
                               type="button"
                               disabled={remainingSeats === 0}
                               onClick={() =>
-                                openNewStudentEnrollModal(b.courseId || courses[0]?.courseId)
+                                openNewStudentEnrollModal(
+                                  b.courseId || courses[0]?.courseId,
+                                  b
+                                )
                               }
                               className="px-2.5 py-1.5 rounded-lg bg-[#111111] disabled:bg-zinc-200 disabled:text-zinc-400 text-white text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                              title="Enroll Student into this Batch"
+                              title="Enroll Student directly into this Batch"
                             >
                               <UserPlus className="w-3 h-3" />
                               <span>Enroll</span>
@@ -3710,7 +3885,7 @@ export default function LanguageAcademyDashboardPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                       <label className="block font-medium text-zinc-700 mb-1">
                         Select Language Course *
@@ -3724,12 +3899,19 @@ export default function LanguageAcademyDashboardPage() {
                             const found = courses.find(
                               (c) => c.courseId === nextCid || c.id === nextCid
                             );
+                            const matchingBatches = getBatchesForCourse(nextCid);
+                            const firstBatch = matchingBatches[0] || null;
                             setStudentForm({
                               ...studentForm,
                               courseId: nextCid,
-                              intake: found?.startDate
-                                ? `Intake 01 (Starts ${found.startDate})`
-                                : studentForm.intake,
+                              batchId: firstBatch?._id || "",
+                              batchCode: firstBatch?.batchCode || "",
+                              batchName: firstBatch?.name || "",
+                              intake:
+                                firstBatch?.intake ||
+                                (found?.startDate
+                                  ? `Intake 01 (Starts ${found.startDate})`
+                                  : studentForm.intake),
                             });
                           }}
                           className="appearance-none w-full h-9 pl-3 pr-8 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none cursor-pointer font-medium"
@@ -3744,6 +3926,74 @@ export default function LanguageAcademyDashboardPage() {
                               </option>
                             );
                           })}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-zinc-700 mb-1">
+                        Assign to Batch / Cohort (Admin)
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={studentForm.batchCode}
+                          onChange={(e) => {
+                            const bCode = e.target.value;
+                            const foundBatch = batches.find(
+                              (b) => b.batchCode === bCode
+                            );
+                            setStudentForm({
+                              ...studentForm,
+                              batchId: foundBatch?._id || "",
+                              batchCode: foundBatch?.batchCode || "",
+                              batchName: foundBatch?.name || "",
+                              courseId:
+                                foundBatch?.courseId || studentForm.courseId,
+                              intake:
+                                foundBatch?.intake || studentForm.intake,
+                            });
+                          }}
+                          className="appearance-none w-full h-9 pl-3 pr-8 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none cursor-pointer font-medium"
+                        >
+                          <option value="">-- Unassigned (Assign Later) --</option>
+                          {getBatchesForCourse(studentForm.courseId).length > 0 && (
+                            <optgroup label={`Batches for ${studentForm.courseId || "Selected Course"}`}>
+                              {getBatchesForCourse(studentForm.courseId).map((b) => {
+                                const bStudents = getBatchStudents(b);
+                                const bApproved = bStudents.filter(
+                                  (s) => Boolean(s.isApproved) || s.status === true
+                                ).length;
+                                const bCap = Math.max(1, Number(b.capacity) || 20);
+                                return (
+                                  <option key={b._id} value={b.batchCode}>
+                                    {b.batchCode} — {b.name} ({Math.max(0, bCap - bApproved)}/{bCap} Seats Left)
+                                  </option>
+                                );
+                              })}
+                            </optgroup>
+                          )}
+                          {batches.filter(
+                            (b) =>
+                              !getBatchesForCourse(studentForm.courseId).some(
+                                (cb) => cb._id === b._id
+                              )
+                          ).length > 0 && (
+                            <optgroup label="Other Batches">
+                              {batches
+                                .filter(
+                                  (b) =>
+                                    !getBatchesForCourse(studentForm.courseId).some(
+                                      (cb) => cb._id === b._id
+                                    )
+                                )
+                                .map((b) => (
+                                  <option key={b._id} value={b.batchCode}>
+                                    {b.batchCode} — {b.name}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          )}
                         </select>
                         <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
                       </div>
@@ -3771,18 +4021,35 @@ export default function LanguageAcademyDashboardPage() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block font-medium text-zinc-700 mb-1">
-                      Admin Notes / Special Remarks (Optional)
-                    </label>
-                    <input
-                      placeholder="Any notes regarding payment plan, batch preference, etc."
-                      value={studentForm.notes}
-                      onChange={(e) =>
-                        setStudentForm({ ...studentForm, notes: e.target.value })
-                      }
-                      className="w-full h-9 px-3 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block font-medium text-zinc-700 mb-1">
+                        Student Documents Google Drive Link (Optional)
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="https://drive.google.com/drive/folders/..."
+                        value={studentForm.driveLink}
+                        onChange={(e) =>
+                          setStudentForm({ ...studentForm, driveLink: e.target.value })
+                        }
+                        className="w-full h-9 px-3 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-zinc-700 mb-1">
+                        Admin Notes / Special Remarks (Optional)
+                      </label>
+                      <input
+                        placeholder="Any notes regarding payment plan, batch preference, etc."
+                        value={studentForm.notes}
+                        onChange={(e) =>
+                          setStudentForm({ ...studentForm, notes: e.target.value })
+                        }
+                        className="w-full h-9 px-3 border border-zinc-200 rounded-lg bg-[#f8f8f7] focus:bg-white focus:border-zinc-900 outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3967,171 +4234,529 @@ export default function LanguageAcademyDashboardPage() {
         </div>
       )}
 
-      {/* STUDENT PROFILE DETAIL VIEW MODAL */}
-      {viewingStudent && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4"
-          onClick={() => setViewingStudent(null)}
-        >
-          <div
-            className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-zinc-900 text-white text-xs font-bold flex items-center justify-center">
-                  {(viewingStudent.fullName || viewingStudent.name || "S")
-                    .charAt(0)
-                    .toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-900">
-                    {viewingStudent.fullName || viewingStudent.name}
-                  </h3>
-                  <p className="text-[11px] font-mono text-zinc-500">
-                    {viewingStudent.klaStudentId || "KLA-STUDENT"}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setViewingStudent(null)}
-                className="p-1.5 text-zinc-400 hover:text-zinc-900 rounded-full cursor-pointer"
+      {/* STUDENT PROFILE DETAIL VIEW MODAL (FULL STUDENT + COURSE + BATCH DETAILS) */}
+      {viewingStudent &&
+        (() => {
+          const isApp =
+            Boolean(viewingStudent.isApproved) || viewingStudent.status === true;
+          const studentCourse = courses.find(
+            (c) =>
+              (c.courseId || c.id) === viewingStudent.courseId ||
+              String(c.courseId || c.id || "")
+                .trim()
+                .toUpperCase() ===
+                String(viewingStudent.courseId || "")
+                  .trim()
+                  .toUpperCase()
+          );
+          const studentBatch = batches.find(
+            (b) =>
+              (viewingStudent.batchId &&
+                String(b._id) === String(viewingStudent.batchId)) ||
+              (viewingStudent.batchCode &&
+                String(b.batchCode || "")
+                  .trim()
+                  .toUpperCase() ===
+                  String(viewingStudent.batchCode || "")
+                    .trim()
+                    .toUpperCase())
+          );
+          const courseBatches = getBatchesForCourse(viewingStudent.courseId);
+          const seatStats = studentCourse ? getCourseSeatStats(studentCourse) : null;
+          const batchStudents = studentBatch ? getBatchStudents(studentBatch) : [];
+          const batchApprovedCount = batchStudents.filter(
+            (st) => Boolean(st.isApproved) || st.status === true
+          ).length;
+          const batchCapacity = studentBatch
+            ? Math.max(1, Number(studentBatch.capacity) || 20)
+            : 20;
+
+          return (
+            <div
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5"
+              onClick={() => setViewingStudent(null)}
+            >
+              <div
+                className="bg-white border border-zinc-200/90 rounded-2xl w-full max-w-2xl max-h-[92vh] shadow-2xl overflow-hidden flex flex-col"
+                onClick={(e) => e.stopPropagation()}
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#f8f8f7] border border-zinc-200/80">
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-400 block">
-                    Enrolled Course &amp; Intake
-                  </span>
-                  <span className="font-semibold text-zinc-900 text-sm">
-                    {getCourseTitle(viewingStudent.courseId)}
-                  </span>
-                  <span className="block text-[11px] text-zinc-500 mt-0.5">
-                    {viewingStudent.intake || "-"}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await toggleApproveStudent(viewingStudent);
-                    setViewingStudent((prev: any) =>
-                      prev
-                        ? { ...prev, isApproved: !Boolean(prev.isApproved) }
-                        : null
-                    );
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
-                    viewingStudent.isApproved
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-amber-50 text-amber-800 border-amber-200"
-                  }`}
-                >
-                  {viewingStudent.isApproved ? "Approved" : "Pending Approval"}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 bg-white border border-zinc-200/80 rounded-xl p-4">
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Email Address</span>
-                  <span className="font-medium text-zinc-900">{viewingStudent.email || "-"}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Contact Number</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.contactNumber || "-"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Date of Birth &amp; Age</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.dateOfBirth || "-"}{" "}
-                    {viewingStudent.age ? `(${viewingStudent.age} yrs)` : ""}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Gender &amp; Nationality</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.gender || "Not specified"} ·{" "}
-                    {viewingStudent.nationality || "Sri Lankan"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Country of Residence</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.countryOfResidence || "Sri Lanka"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 block">Registered Date</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.createdAt
-                      ? new Date(viewingStudent.createdAt).toLocaleString()
-                      : "-"}
-                  </span>
-                </div>
-                <div className="col-span-2">
-                  <span className="text-[10px] text-zinc-400 block">Permanent Address</span>
-                  <span className="font-medium text-zinc-900">
-                    {viewingStudent.permanentAddress || "-"}
-                  </span>
-                </div>
-                {viewingStudent.notes && (
-                  <div className="col-span-2">
-                    <span className="text-[10px] text-zinc-400 block">Notes</span>
-                    <span className="font-medium text-zinc-900">{viewingStudent.notes}</span>
+                {/* Modal Header */}
+                <div className="px-5 sm:px-6 py-4 bg-[#f8f8f7] border-b border-zinc-200/80 flex items-center justify-between gap-3 shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-zinc-900 text-white text-sm font-bold flex items-center justify-center shrink-0">
+                      {(viewingStudent.fullName || viewingStudent.name || "S")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-base font-semibold text-zinc-900 truncate">
+                          {viewingStudent.fullName || viewingStudent.name}
+                        </h3>
+                        <span className="px-2 py-0.5 rounded-full bg-zinc-200/80 text-zinc-800 text-[10px] font-mono font-bold">
+                          {viewingStudent.klaStudentId || "KLA-STUDENT"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-zinc-500 truncate mt-0.5">
+                        {viewingStudent.email} · {viewingStudent.contactNumber || "-"}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-zinc-200/80">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = viewingStudent;
-                    setViewingStudent(null);
-                    openEmailForRecipients(
-                      [{ email: target.email, name: target.fullName || target.name || "Student" }],
-                      `Enrollment Update — ${getCourseTitle(target.courseId)}`,
-                      `Dear ${target.fullName || target.name},\n\nThank you for enrolling in ${getCourseTitle(target.courseId)}.\n\nWarm regards,\nKaishi Language Academy`
-                    );
-                  }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#0090ff] text-white font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Send Email</span>
-                </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await toggleApproveStudent(viewingStudent);
+                        setViewingStudent((prev: any) =>
+                          prev
+                            ? {
+                                ...prev,
+                                isApproved: !Boolean(prev.isApproved),
+                                status: !Boolean(prev.isApproved),
+                              }
+                            : null
+                        );
+                      }}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                        isApp
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-800 border-amber-200"
+                      }`}
+                    >
+                      {isApp ? "Approved" : "Pending Approval"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewingStudent(null)}
+                      className="p-1.5 text-zinc-400 hover:text-zinc-900 rounded-full cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const target = viewingStudent;
-                      setViewingStudent(null);
-                      openEditStudentModal(target);
-                    }}
-                    className="px-3.5 py-1.5 rounded-full border border-zinc-300 text-zinc-800 font-medium inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewingStudent(null)}
-                    className="px-4 py-1.5 rounded-full bg-[#111111] text-white font-medium cursor-pointer"
-                  >
-                    Close
-                  </button>
+                {/* Modal Body */}
+                <div className="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                  {/* SECTION 1: ENROLLED COURSE & ASSIGNED BATCH FULL DETAILS */}
+                  <div className="p-4 rounded-xl bg-[#f8f8f7] border border-zinc-200/80 space-y-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-zinc-200/70">
+                      <div>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+                          01 · Enrolled Language Course
+                        </span>
+                        <div className="text-sm font-bold text-zinc-900 mt-0.5">
+                          {getCourseTitle(viewingStudent.courseId)}
+                        </div>
+                        <div className="text-[11px] text-zinc-500 mt-0.5">
+                          {studentCourse?.level || "Language Track"} ·{" "}
+                          {studentCourse?.country || "Japan"} ·{" "}
+                          {studentCourse?.mode || "Online Live Stream"}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {studentCourse?.fee && (
+                          <div className="text-xs font-bold text-orange-600">
+                            {studentCourse.fee}
+                          </div>
+                        )}
+                        {seatStats && (
+                          <div className="text-[10px] font-semibold text-emerald-700 mt-0.5">
+                            Course Seats: {seatStats.approvedCount} / {seatStats.maxSeats} Approved (
+                            {seatStats.remainingSeats} Left)
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Assigned Batch / Cohort Details & Direct Batch Switcher */}
+                    <div className="space-y-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+                            02 · Assigned Batch / Cohort (Admin)
+                          </span>
+                          {studentBatch || viewingStudent.batchCode ? (
+                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                              <span className="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-mono font-bold">
+                                {studentBatch?.batchCode || viewingStudent.batchCode}
+                              </span>
+                              <span className="font-semibold text-zinc-900 text-xs">
+                                {studentBatch?.name ||
+                                  viewingStudent.batchName ||
+                                  "Assigned Cohort"}
+                              </span>
+                              {studentBatch?.status && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                  {studentBatch.status}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="text-xs font-semibold text-amber-700 mt-0.5">
+                              Not assigned to a batch cohort yet
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Change Batch Dropdown right inside Profile View */}
+                        <div className="relative min-w-[220px]">
+                          <select
+                            value={
+                              studentBatch?.batchCode ||
+                              viewingStudent.batchCode ||
+                              ""
+                            }
+                            onChange={async (e) => {
+                              const code = e.target.value;
+                              const targetB = batches.find(
+                                (b) => b.batchCode === code
+                              );
+                              await assignStudentToBatch(
+                                viewingStudent,
+                                targetB || null
+                              );
+                              setViewingStudent((prev: any) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      batchId: targetB?._id || "",
+                                      batchCode: targetB?.batchCode || "",
+                                      batchName: targetB?.name || "",
+                                      intake:
+                                        targetB?.intake || prev.intake || "",
+                                    }
+                                  : null
+                              );
+                            }}
+                            className={`appearance-none w-full h-8 pl-2.5 pr-7 rounded-lg text-[11px] font-semibold border outline-none cursor-pointer ${
+                              studentBatch || viewingStudent.batchCode
+                                ? "bg-sky-50 text-sky-700 border-sky-200"
+                                : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}
+                          >
+                            <option value="">-- Unassigned (Select Batch) --</option>
+                            {courseBatches.length > 0 && (
+                              <optgroup
+                                label={`Batches for ${viewingStudent.courseId || "Course"}`}
+                              >
+                                {courseBatches.map((b) => (
+                                  <option key={b._id} value={b.batchCode}>
+                                    {b.batchCode} — {b.name}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            )}
+                            {batches.filter(
+                              (b) =>
+                                !courseBatches.some((cb) => cb._id === b._id)
+                            ).length > 0 && (
+                              <optgroup label="Other Batches">
+                                {batches
+                                  .filter(
+                                    (b) =>
+                                      !courseBatches.some((cb) => cb._id === b._id)
+                                  )
+                                  .map((b) => (
+                                    <option key={b._id} value={b.batchCode}>
+                                      {b.batchCode} — {b.name}
+                                    </option>
+                                  ))}
+                              </optgroup>
+                            )}
+                          </select>
+                          <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                        </div>
+                      </div>
+
+                      {/* Batch Schedule, Instructor, Dates & Links Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white p-3 rounded-xl border border-zinc-200/80">
+                        <div>
+                          <span className="text-[10px] text-zinc-400 block">
+                            Academic Intake
+                          </span>
+                          <span className="font-medium text-zinc-900">
+                            {studentBatch?.intake || viewingStudent.intake || "-"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-zinc-400 block">
+                            Lead Instructor / Sensei
+                          </span>
+                          <span className="font-medium text-zinc-900">
+                            {studentBatch?.instructorName ||
+                              "KLA Language Faculty"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-zinc-400 block">
+                            Class Schedule (Days &amp; Time)
+                          </span>
+                          <span className="font-medium text-zinc-900">
+                            {studentBatch?.scheduleText ||
+                              studentCourse?.daysTime ||
+                              "TBD"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-zinc-400 block">
+                            Batch Duration &amp; Dates
+                          </span>
+                          <span className="font-medium text-zinc-900">
+                            {studentBatch?.startDate ||
+                              studentCourse?.startDate ||
+                              "TBD"}
+                            {studentBatch?.endDate || studentCourse?.finishDate
+                              ? ` → ${
+                                  studentBatch?.endDate ||
+                                  studentCourse?.finishDate
+                                }`
+                              : ""}
+                          </span>
+                        </div>
+                        {studentBatch && (
+                          <div>
+                            <span className="text-[10px] text-zinc-400 block">
+                              Batch Cohort Capacity
+                            </span>
+                            <span className="font-semibold text-emerald-700">
+                              {batchApprovedCount} / {batchCapacity} Approved (
+                              {Math.max(0, batchCapacity - batchApprovedCount)}{" "}
+                              Seats Left)
+                            </span>
+                          </div>
+                        )}
+                        {studentCourse?.paymentPlan && (
+                          <div>
+                            <span className="text-[10px] text-zinc-400 block">
+                              Payment Plan
+                            </span>
+                            <span className="font-medium text-zinc-900">
+                              {studentCourse.paymentPlan}
+                            </span>
+                          </div>
+                        )}
+                        {studentBatch?.meetingLink && (
+                          <div className="sm:col-span-2 pt-1 border-t border-zinc-100">
+                            <span className="text-[10px] text-zinc-400 block">
+                              Batch Live Class Link (Zoom / Google Meet)
+                            </span>
+                            <a
+                              href={studentBatch.meetingLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] font-semibold text-[#0090ff] hover:underline break-all inline-flex items-center gap-1"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span>{studentBatch.meetingLink}</span>
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* SECTION 2: STUDENT PERSONAL, CONTACT & DOCUMENT DETAILS */}
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block px-1">
+                      03 · Student Personal, Contact &amp; Document Details
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white border border-zinc-200/80 rounded-xl p-4">
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Full Name &amp; Student ID
+                        </span>
+                        <span className="font-semibold text-zinc-900">
+                          {viewingStudent.fullName || viewingStudent.name} (
+                          {viewingStudent.klaStudentId || "KLA"})
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Date of Birth, Age &amp; Gender
+                        </span>
+                        <span className="font-medium text-zinc-900">
+                          {viewingStudent.dateOfBirth || "-"}{" "}
+                          {viewingStudent.age
+                            ? `(${viewingStudent.age} yrs)`
+                            : ""}{" "}
+                          · {viewingStudent.gender || "Not specified"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Email Address
+                        </span>
+                        <span className="font-medium text-zinc-900 break-all">
+                          {viewingStudent.email || "-"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Phone / WhatsApp Number
+                        </span>
+                        <span className="font-medium text-zinc-900">
+                          {viewingStudent.contactNumber || "-"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Country of Residence &amp; Nationality
+                        </span>
+                        <span className="font-medium text-zinc-900">
+                          {viewingStudent.countryOfResidence || "Sri Lanka"} ·{" "}
+                          {viewingStudent.nationality || "Sri Lankan"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-400 block">
+                          Registration &amp; Approval Timestamp
+                        </span>
+                        <span className="font-medium text-zinc-900">
+                          {viewingStudent.createdAt
+                            ? new Date(
+                                viewingStudent.createdAt
+                              ).toLocaleString()
+                            : "-"}
+                          {viewingStudent.approvedBy
+                            ? ` (Approved by ${viewingStudent.approvedBy})`
+                            : ""}
+                        </span>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="text-[10px] text-zinc-400 block">
+                          Permanent Residential Address
+                        </span>
+                        <span className="font-medium text-zinc-900">
+                          {viewingStudent.permanentAddress || "-"}
+                        </span>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="text-[10px] text-zinc-400 block">
+                          Student Documents (Google Drive Link)
+                        </span>
+                        {viewingStudent.driveLink ||
+                        viewingStudent.googleDriveLink ? (
+                          <a
+                            href={
+                              String(
+                                viewingStudent.driveLink ||
+                                  viewingStudent.googleDriveLink
+                              )
+                                .trim()
+                                .startsWith("http")
+                                ? String(
+                                    viewingStudent.driveLink ||
+                                      viewingStudent.googleDriveLink
+                                  ).trim()
+                                : `https://${String(
+                                    viewingStudent.driveLink ||
+                                      viewingStudent.googleDriveLink
+                                  ).trim()}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 mt-0.5 text-xs font-semibold text-[#0090ff] hover:underline break-all"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {viewingStudent.driveLink ||
+                                viewingStudent.googleDriveLink}
+                            </span>
+                          </a>
+                        ) : (
+                          <span className="text-zinc-400 italic">
+                            No Google Drive document link attached
+                          </span>
+                        )}
+                      </div>
+                      {viewingStudent.notes && (
+                        <div className="sm:col-span-2">
+                          <span className="text-[10px] text-zinc-400 block">
+                            Admin Notes / Special Remarks
+                          </span>
+                          <span className="font-medium text-zinc-900">
+                            {viewingStudent.notes}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modal Footer */}
+                <div className="px-5 sm:px-6 py-3.5 bg-[#f8f8f7] border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = viewingStudent;
+                        setViewingStudent(null);
+                        openEmailForRecipients(
+                          [
+                            {
+                              email: target.email,
+                              name: target.fullName || target.name || "Student",
+                            },
+                          ],
+                          `Enrollment Update — ${getCourseTitle(target.courseId)}`,
+                          `Dear ${
+                            target.fullName || target.name
+                          },\n\nThank you for enrolling in ${getCourseTitle(
+                            target.courseId
+                          )}${
+                            studentBatch
+                              ? ` (${studentBatch.batchCode} — ${studentBatch.name})`
+                              : ""
+                          }.\n\nWarm regards,\nKaishi Language Academy`
+                        );
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-[#0090ff] text-white font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send Email</span>
+                    </button>
+                    {studentBatch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setViewingStudent(null);
+                          setViewingBatch(studentBatch);
+                        }}
+                        className="px-3.5 py-1.5 rounded-full border border-zinc-300 bg-white text-zinc-800 font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        <span>View Batch ({studentBatch.batchCode})</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = viewingStudent;
+                        setViewingStudent(null);
+                        openEditStudentModal(target);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full border border-zinc-300 bg-white text-zinc-800 font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>Edit Student</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewingStudent(null)}
+                      className="px-4 py-1.5 rounded-full bg-[#111111] text-white font-medium cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          );
+        })()}
 
       {/* UPGRADED BATCH & COHORT MODAL */}
       {batchModalOpen && (
@@ -4703,6 +5328,7 @@ export default function LanguageAcademyDashboardPage() {
 
             {(() => {
               const cohortStudents = getBatchStudents(viewingBatch);
+              const assignableStudents = getAssignableStudentsForBatch(viewingBatch);
               const approvedCount = cohortStudents.filter(
                 (s) => Boolean(s.isApproved) || s.status === true
               ).length;
@@ -4739,10 +5365,61 @@ export default function LanguageAcademyDashboardPage() {
                     </div>
                   </div>
 
+                  {/* Admin Quick-Add Existing Enrolled Course Students into this Batch */}
+                  <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-zinc-900">
+                        Assign Enrolled Course Students to {viewingBatch.batchCode} ({assignableStudents.length} available)
+                      </span>
+                    </div>
+                    {assignableStudents.length === 0 ? (
+                      <p className="text-[11px] text-zinc-500">
+                        All students enrolled in {viewingBatch.courseId || viewingBatch.courseName} are already assigned to this batch (or no unassigned students found).
+                      </p>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="relative flex-1">
+                          <select
+                            value={batchStudentAddId}
+                            onChange={(e) => setBatchStudentAddId(e.target.value)}
+                            className="appearance-none w-full h-9 pl-3 pr-8 border border-zinc-200 rounded-lg bg-white text-zinc-900 font-medium outline-none cursor-pointer"
+                          >
+                            <option value="">
+                              -- Select a student enrolled in {viewingBatch.courseId} to add to {viewingBatch.batchCode} --
+                            </option>
+                            {assignableStudents.map((st) => (
+                              <option key={st._id} value={st._id}>
+                                {st.fullName || st.name} ({st.email})
+                                {st.batchCode ? ` [Currently in ${st.batchCode}]` : " [Unassigned]"}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!batchStudentAddId}
+                          onClick={async () => {
+                            const st = students.find(
+                              (item) => item._id === batchStudentAddId
+                            );
+                            if (st) {
+                              await assignStudentToBatch(st, viewingBatch);
+                              setBatchStudentAddId("");
+                            }
+                          }}
+                          className="h-9 px-4 rounded-lg bg-[#111111] hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-400 text-white font-semibold cursor-pointer shrink-0"
+                        >
+                          + Add to {viewingBatch.batchCode}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Quick Cohort Actions */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-zinc-900">
-                      Enrolled Students in Cohort ({cohortStudents.length})
+                      Assigned Students in {viewingBatch.batchCode} ({cohortStudents.length})
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                       {cohortStudents.length > 0 && (
@@ -4773,14 +5450,15 @@ export default function LanguageAcademyDashboardPage() {
                         type="button"
                         disabled={remaining === 0}
                         onClick={() => {
-                          const cid = viewingBatch.courseId || courses[0]?.courseId;
+                          const targetBatch = viewingBatch;
+                          const cid = targetBatch.courseId || courses[0]?.courseId;
                           setViewingBatch(null);
-                          openNewStudentEnrollModal(cid);
+                          openNewStudentEnrollModal(cid, targetBatch);
                         }}
                         className="px-3 py-1.5 rounded-lg bg-[#111111] disabled:bg-zinc-200 disabled:text-zinc-400 text-white text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
                         <UserPlus className="w-3 h-3" />
-                        <span>+ Enroll Student</span>
+                        <span>+ Register New Student</span>
                       </button>
                     </div>
                   </div>
@@ -4788,7 +5466,7 @@ export default function LanguageAcademyDashboardPage() {
                   {/* Student Roster List */}
                   {cohortStudents.length === 0 ? (
                     <div className="p-8 bg-[#f8f8f7] border border-zinc-200/80 rounded-xl text-center text-zinc-400">
-                      No students enrolled in this course batch yet.
+                      No students assigned to {viewingBatch.batchCode} yet. Use the dropdown above to assign enrolled course students to this batch.
                     </div>
                   ) : (
                     <div className="divide-y divide-zinc-200/70 border border-zinc-200/80 rounded-xl overflow-hidden">
@@ -4838,6 +5516,14 @@ export default function LanguageAcademyDashboardPage() {
                                 title="View Student Profile"
                               >
                                 <Eye className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => assignStudentToBatch(s, null)}
+                                className="p-1.5 text-zinc-400 hover:text-rose-600 rounded-full cursor-pointer"
+                                title="Remove student from this batch"
+                              >
+                                <X className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           </div>
@@ -4947,7 +5633,8 @@ export default function LanguageAcademyDashboardPage() {
                           const courseStudents = getStudentsForCourseOrBatch(
                             cid,
                             bName,
-                            false
+                            false,
+                            matchingBatch?.batchCode || ""
                           );
                           const autoEmails = Array.from(
                             new Set(
@@ -5007,7 +5694,8 @@ export default function LanguageAcademyDashboardPage() {
                             const batchStudents = getStudentsForCourseOrBatch(
                               foundBatch.courseId || scheduleForm.courseId,
                               foundBatch.name,
-                              false
+                              false,
+                              foundBatch.batchCode || ""
                             );
                             const autoEmails = Array.from(
                               new Set(
@@ -5324,12 +6012,14 @@ export default function LanguageAcademyDashboardPage() {
                         ? getStudentsForCourseOrBatch(
                             scheduleForm.courseId,
                             scheduleForm.batchName,
-                            true
+                            true,
+                            scheduleForm.batchCode
                           )
                         : getStudentsForCourseOrBatch(
                             scheduleForm.courseId,
                             scheduleForm.batchName,
-                            false
+                            false,
+                            scheduleForm.batchCode
                           );
 
                     const candidateEmails = Array.from(

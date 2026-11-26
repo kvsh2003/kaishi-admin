@@ -34,7 +34,10 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/systems") ||
     pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/kaishi-innovations") ||
     pathname.startsWith("/language-academy") ||
+    pathname.startsWith("/kaishi-language-academy") ||
+    pathname.startsWith("/add-admin") ||
     (pathname.startsWith("/api") && !isPublicApi)
   ) {
     const token = request.cookies.get("admin_token")?.value;
@@ -69,5 +72,14 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/systems/:path*", "/dashboard/:path*", "/language-academy/:path*", "/login", "/api/:path*"],
+  matcher: [
+    "/systems/:path*",
+    "/dashboard/:path*",
+    "/kaishi-innovations/:path*",
+    "/language-academy/:path*",
+    "/kaishi-language-academy/:path*",
+    "/add-admin/:path*",
+    "/login",
+    "/api/:path*",
+  ],
 };

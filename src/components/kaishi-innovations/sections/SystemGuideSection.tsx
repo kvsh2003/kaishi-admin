@@ -185,14 +185,14 @@ const GUIDE_MODULES: GuideModule[] = [
   {
     id: "admins",
     category: "System & Security",
-    title: "Admin Users & Role Permissions",
+    title: "Admin Users & Role Permissions (Workspace Hub)",
     summary:
-      "Add or edit portal administrators (Super Admin, Admin, HR Manager) and choose exactly which pages each user can access.",
+      "Add or edit portal administrators (Super Admin, Admin, HR Manager) from the main Systems Workspace Hub (/systems) and choose exactly which workspaces and pages each user can access.",
     icon: ShieldCheck,
     steps: [
-      "Click 'New Admin' in the top bar (or 'Edit' on an existing administrator) to set their name, email, password, and Role.",
+      "Open 'All Systems' (/systems) and click '+ Register New Admin' or switch to the 'Admin Access & Registration' console.",
       "When you select a Role (Super Admin, Admin, HR Manager), the Accessible Features checklist auto-fills recommended pages — you can also customize individual checkboxes.",
-      "Only selected pages will appear in that user's sidebar when they log in.",
+      "Only selected workspaces and pages will appear in that user's portal when they log in.",
     ],
     notes: [
       "All logins require a 6-digit 2FA email OTP and stay signed in for 7 days (1 week).",
@@ -403,7 +403,13 @@ export default function SystemGuideSection({ onNavigate, user }: SystemGuideSect
                     {onNavigate && (
                       <button
                         type="button"
-                        onClick={() => onNavigate(mod.id)}
+                        onClick={() => {
+                          if (mod.id === "admins" && typeof window !== "undefined") {
+                            window.location.href = "/systems?view=admins";
+                            return;
+                          }
+                          onNavigate(mod.id);
+                        }}
                         className="px-3 py-1 rounded-full bg-[#f4f4f2] hover:bg-zinc-200/80 text-zinc-800 border border-zinc-200/80 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                       >
                         <span>Open</span>

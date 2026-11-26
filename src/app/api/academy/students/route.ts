@@ -145,6 +145,7 @@ export async function POST(req: NextRequest) {
       contactNumber: body.contactNumber || body.phone || "",
       countryOfResidence: body.countryOfResidence || "Sri Lanka",
       permanentAddress: body.permanentAddress || "",
+      driveLink: body.driveLink ? String(body.driveLink).trim() : "",
       intake: body.intake || matchedBatch?.intake || "",
       notes: body.notes || "",
       status: isApproved,
@@ -376,6 +377,8 @@ export async function PUT(req: NextRequest) {
       updatePayload.countryOfResidence = body.countryOfResidence;
     if (body.permanentAddress !== undefined)
       updatePayload.permanentAddress = body.permanentAddress;
+    if (body.driveLink !== undefined)
+      updatePayload.driveLink = String(body.driveLink || "").trim();
     if (body.intake !== undefined) {
       updatePayload.intake = body.intake;
     } else if (matchedBatch?.intake && body.batchCode !== undefined) {

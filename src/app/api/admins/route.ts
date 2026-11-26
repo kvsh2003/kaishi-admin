@@ -4,7 +4,15 @@ import User from "@/models/User";
 import { getAuthUser } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 import { validateName, validateEmail, validatePassword } from "@/lib/validation";
-import { ALL_FEATURE_IDS, ROLE_DEFAULT_FEATURES } from "@/lib/adminPermissions";
+import {
+  ADMIN_FEATURES,
+  ALL_DASHBOARD_IDS,
+  ALL_FEATURE_IDS,
+  ROLE_DEFAULT_DASHBOARDS,
+  ROLE_DEFAULT_FEATURES,
+  getEffectiveAllowedDashboards,
+  getEffectiveAllowedFeatures,
+} from "@/lib/adminPermissions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,6 +26,55 @@ function normalizeRole(role: string): "Super Admin" | "Admin" | "HR Manager" | n
   return null;
 }
 
+function sanitizePermissions(
+  role: "Super Admin" | "Admin" | "HR Manager",
+  rawDashboards?: any,
+  rawFeatures?: any
+) {
+  const validDashboards = Array.isArray(rawDashboards)
+    ? rawDashboards.filter(
+        (d: any) => typeof d === "string" && (ALL_DASHBOARD_IDS as string[]).includes(d)
+      )
+    : [];
+
+  const validFeatures = Array.isArray(rawFeatures)
+    ? rawFeatures.filter((f: any) => typeof f === "string" && ALL_FEATURE_IDS.includes(f))
+    : [];
+
+  // Derive dashboards from selected features as well so they stay 100% consistent in MongoDB
+  const dashboardSet = new Set<string>(validDashboards);
+  for (const fid of validFeatures) {
+    const def = ADMIN_FEATURES.find((f) => f.id === fid);
+    if (def) {
+      dashboardSet.add(def.dashboard);
+    }
+  }
+
+  const finalDashboards =
+    dashboardSet.size > 0
+      ? Array.from(dashboardSet)
+      : ROLE_DEFAULT_DASHBOARDS[role] || ["innovations"];
+
+  // Keep only features belonging to the enabled dashboards
+  const filteredFeatures = validFeatures.filter((fid: string) => {
+    const def = ADMIN_FEATURES.find((f) => f.id === fid);
+    return def ? finalDashboards.includes(def.dashboard) : false;
+  });
+
+  const finalFeatures =
+    filteredFeatures.length > 0
+      ? filteredFeatures
+      : (ROLE_DEFAULT_FEATURES[role] || ALL_FEATURE_IDS).filter((fid) => {
+          const def = ADMIN_FEATURES.find((f) => f.id === fid);
+          return def ? finalDashboards.includes(def.dashboard) : true;
+        });
+
+  return {
+    allowedDashboards: finalDashboards,
+    allowedFeatures: finalFeatures,
+  };
+}
+
 export async function GET() {
   try {
     const authUser = await getAuthUser();
@@ -28,17 +85,41 @@ export async function GET() {
     await connectToDatabase();
     const admins = await User.find({}, "-password").sort({ createdAt: -1 });
 
-    // Backfill allowedFeatures & theme in DB for legacy user documents missing them
+    // Backfill allowedDashboards, allowedFeatures & theme in DB for legacy user documents
     for (const adm of admins) {
       let changed = false;
-      if (!Array.isArray(adm.allowedFeatures) || adm.allowedFeatures.length === 0) {
-        adm.allowedFeatures = ROLE_DEFAULT_FEATURES[adm.role] || ALL_FEATURE_IDS;
+      const effFeatures = getEffectiveAllowedFeatures(
+        adm.role,
+        adm.allowedFeatures,
+        adm.allowedDashboards
+      );
+      const effDashboards = getEffectiveAllowedDashboards(
+        adm.role,
+        adm.allowedDashboards,
+        effFeatures
+      );
+
+      if (
+        !Array.isArray(adm.allowedFeatures) ||
+        adm.allowedFeatures.length === 0 ||
+        adm.allowedFeatures.includes("language-academy")
+      ) {
+        adm.allowedFeatures = effFeatures;
+        adm.markModified("allowedFeatures");
         changed = true;
       }
+
+      if (!Array.isArray(adm.allowedDashboards) || adm.allowedDashboards.length === 0) {
+        adm.allowedDashboards = effDashboards;
+        adm.markModified("allowedDashboards");
+        changed = true;
+      }
+
       if (!adm.theme) {
         adm.theme = "light";
         changed = true;
       }
+
       if (changed) {
         await adm.save();
       }
@@ -58,7 +139,7 @@ export async function POST(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const { name, email, password, role, allowedFeatures } = await req.json();
+    const { name, email, password, role, allowedDashboards, allowedFeatures } = await req.json();
 
     const nameErr = validateName(name, "Full Name");
     if (nameErr) return NextResponse.json({ success: false, message: nameErr }, { status: 400 });
@@ -71,7 +152,10 @@ export async function POST(req: NextRequest) {
 
     const normalizedRole = normalizeRole(role);
     if (!normalizedRole) {
-      return NextResponse.json({ success: false, message: "Role must be Super Admin, Admin, or HR Manager." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Role must be Super Admin, Admin, or HR Manager." },
+        { status: 400 }
+      );
     }
 
     const existing = await User.findOne({ email: email.toLowerCase() });
@@ -82,9 +166,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const sanitizedFeatures = Array.isArray(allowedFeatures)
-      ? allowedFeatures.filter((f: any) => typeof f === "string" && ALL_FEATURE_IDS.includes(f))
-      : ROLE_DEFAULT_FEATURES[normalizedRole] || ALL_FEATURE_IDS;
+    const { allowedDashboards: cleanDashboards, allowedFeatures: cleanFeatures } =
+      sanitizePermissions(normalizedRole, allowedDashboards, allowedFeatures);
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await User.create({
@@ -92,7 +175,8 @@ export async function POST(req: NextRequest) {
       email: email.toLowerCase(),
       password: hashedPassword,
       role: normalizedRole,
-      allowedFeatures: sanitizedFeatures.length > 0 ? sanitizedFeatures : ROLE_DEFAULT_FEATURES[normalizedRole],
+      allowedDashboards: cleanDashboards,
+      allowedFeatures: cleanFeatures,
     });
 
     return NextResponse.json({
@@ -102,6 +186,7 @@ export async function POST(req: NextRequest) {
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
+        allowedDashboards: newUser.allowedDashboards,
         allowedFeatures: newUser.allowedFeatures,
       },
     });
@@ -118,7 +203,8 @@ export async function PUT(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const { id, name, email, password, role, allowedFeatures } = await req.json();
+    const { id, name, email, password, role, allowedDashboards, allowedFeatures } =
+      await req.json();
 
     if (!id) {
       return NextResponse.json({ success: false, message: "Admin ID is required" }, { status: 400 });
@@ -137,7 +223,10 @@ export async function PUT(req: NextRequest) {
 
     const normalizedRole = normalizeRole(role);
     if (!normalizedRole) {
-      return NextResponse.json({ success: false, message: "Role must be Super Admin, Admin, or HR Manager." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Role must be Super Admin, Admin, or HR Manager." },
+        { status: 400 }
+      );
     }
 
     const existingUser = await User.findById(id);
@@ -155,19 +244,16 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    const { allowedDashboards: cleanDashboards, allowedFeatures: cleanFeatures } =
+      sanitizePermissions(normalizedRole, allowedDashboards, allowedFeatures);
+
     existingUser.name = name;
     existingUser.email = email.toLowerCase();
     existingUser.role = normalizedRole;
-    if (Array.isArray(allowedFeatures)) {
-      const sanitizedFeatures = allowedFeatures.filter(
-        (f: any) => typeof f === "string" && ALL_FEATURE_IDS.includes(f)
-      );
-      existingUser.allowedFeatures = sanitizedFeatures;
-      existingUser.markModified("allowedFeatures");
-    } else if (!Array.isArray(existingUser.allowedFeatures) || existingUser.allowedFeatures.length === 0) {
-      existingUser.allowedFeatures = ROLE_DEFAULT_FEATURES[normalizedRole] || ALL_FEATURE_IDS;
-      existingUser.markModified("allowedFeatures");
-    }
+    existingUser.allowedDashboards = cleanDashboards;
+    existingUser.allowedFeatures = cleanFeatures;
+    existingUser.markModified("allowedDashboards");
+    existingUser.markModified("allowedFeatures");
 
     if (password && password.trim() !== "") {
       existingUser.password = await bcrypt.hash(password, 10);
@@ -183,6 +269,7 @@ export async function PUT(req: NextRequest) {
         name: existingUser.name,
         email: existingUser.email,
         role: existingUser.role,
+        allowedDashboards: existingUser.allowedDashboards,
         allowedFeatures: existingUser.allowedFeatures,
       },
     });
@@ -212,7 +299,10 @@ export async function DELETE(req: NextRequest) {
     }
 
     if (targetUser.email.toLowerCase() === authUser.email.toLowerCase()) {
-      return NextResponse.json({ success: false, message: "You cannot delete your own account" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "You cannot delete your own account" },
+        { status: 400 }
+      );
     }
 
     await User.findByIdAndDelete(id);

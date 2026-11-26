@@ -36,7 +36,7 @@ import {
   ArrowLeft,
   EyeOff,
 } from "lucide-react";
-import BroadcastEmailModal from "@/components/kaishi-inovation-admin/modals/BroadcastEmailModal";
+import BroadcastEmailModal from "@/components/kaishi-innovations/modals/BroadcastEmailModal";
 import { validatePassword } from "@/lib/validation";
 
 interface EmployeesSectionProps {

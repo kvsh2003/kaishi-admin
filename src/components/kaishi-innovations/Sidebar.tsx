@@ -205,12 +205,6 @@ export default function Sidebar({
     {
       items: [
         {
-          id: "admins",
-          label: "Admin Users",
-          count: adminsCount,
-          icon: ShieldCheck,
-        },
-        {
           id: "login-history",
           label: "Login History",
           icon: ShieldCheck,
@@ -221,7 +215,8 @@ export default function Sidebar({
 
   const allowedFeatures = getEffectiveAllowedFeatures(
     user?.role,
-    user?.allowedFeatures
+    user?.allowedFeatures,
+    user?.allowedDashboards
   );
 
   const visibleSections = navSections
