@@ -388,6 +388,9 @@ html.dark select option {
 
 /* 6. Pastel Status Badges Adapted for Studio Dark Mode */
 html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/90,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/70,
 html.dark .bg-emerald-50\/60,
 html.dark .bg-emerald-50\/50,
 html.dark .bg-emerald-50\/40,
@@ -409,6 +412,9 @@ html.dark .border-emerald-100 {
 }
 
 html.dark .bg-amber-50,
+html.dark .bg-amber-50\/90,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
 html.dark .bg-amber-50\/60,
 html.dark .bg-amber-50\/50,
 html.dark .bg-amber-50\/40,
@@ -427,6 +433,25 @@ html.dark .border-amber-200\/70,
 html.dark .border-amber-200\/60,
 html.dark .border-amber-100 {
   border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+html.dark .bg-orange-50,
+html.dark .bg-orange-50\/90,
+html.dark .bg-orange-50\/80,
+html.dark .bg-orange-50\/70,
+html.dark .bg-orange-50\/60,
+html.dark .bg-orange-100 {
+  background-color: rgba(249, 115, 22, 0.15) !important;
+}
+html.dark .text-orange-800,
+html.dark .text-orange-700,
+html.dark .text-orange-600 {
+  color: #fdba74 !important;
+}
+html.dark .border-orange-200,
+html.dark .border-orange-200\/80,
+html.dark .border-orange-100 {
+  border-color: rgba(249, 115, 22, 0.3) !important;
 }
 
 html.dark .bg-rose-50,

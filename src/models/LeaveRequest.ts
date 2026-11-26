@@ -4,11 +4,11 @@ export interface ILeaveRequest extends Document {
   employeeId: string;
   employeeEmail: string;
   employeeName: string;
-  leaveType: "CASUAL" | "SICK" | "NORMAL" | "HALF_DAY" | "OTHER";
+  leaveType: "CASUAL" | "SICK" | "NORMAL" | "HALF_DAY" | "OTHER" | "UNEXPECTED LEAVE" | string;
   startDate: string; // YYYY-MM-DD
   endDate: string; // YYYY-MM-DD
   reason: string;
-  status: "PENDING" | "APPROVED" | "REJECTED" | "UNEXPECTED";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED" | "UNEXPECTED";
   isUnexpected?: boolean;
   driveUrl?: string;
   isQuotaExceeded?: boolean;
@@ -36,7 +36,7 @@ const LeaveRequestSchema: Schema = new Schema(
     isUnexpected: { type: Boolean, default: false },
     status: {
       type: String,
-      enum: ["PENDING", "APPROVED", "REJECTED", "UNEXPECTED"],
+      enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED", "UNEXPECTED"],
       default: "PENDING",
       index: true,
     },

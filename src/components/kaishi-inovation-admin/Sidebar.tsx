@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
+  ArrowLeft,
   Briefcase,
   Users,
   FileText,
@@ -406,6 +408,17 @@ export default function Sidebar({
 
         {/* Footer Theme Switcher & Sign Out */}
         <div className="shrink-0 p-3 border-t border-zinc-200/80 bg-[#f4f4f2] space-y-2">
+          <Link
+            href="/systems"
+            className={`w-full flex items-center gap-2 rounded-lg text-zinc-700 hover:text-zinc-950 hover:bg-zinc-200/60 text-xs font-medium transition-all ${
+              isSidebarCollapsed ? "w-9 h-9 mx-auto justify-center p-0" : "px-2.5 py-2"
+            }`}
+            title="All Systems"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            {!isSidebarCollapsed && <span>All Systems</span>}
+          </Link>
+
           {isSidebarCollapsed ? (
             <div className="flex justify-center">
               <ThemeToggle variant="icon" />

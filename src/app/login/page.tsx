@@ -31,7 +31,7 @@ export default function LoginPage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data?.success && data?.user) {
-          router.replace("/dashboard");
+          router.replace("/systems");
         }
       })
       .catch(() => {});
@@ -101,7 +101,7 @@ export default function LoginPage() {
         setResendCooldown(30);
         setInfoMessage(data.message || "Password verified! Check your email for the 6-digit security code.");
       } else if (data.success) {
-        router.push("/dashboard");
+        router.push("/systems");
       } else {
         setError(data.message || "Invalid credentials");
       }
@@ -135,7 +135,7 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (data.success) {
-        router.push("/dashboard");
+        router.push("/systems");
       } else {
         setError(data.message || "Invalid or expired verification code");
       }

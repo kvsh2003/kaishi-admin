@@ -28,13 +28,11 @@ export async function GET(req: NextRequest) {
     const query: any = {};
     if (status && status !== "ALL") {
       if (status === "APPROVED") {
-        query.$or = [{ status: "APPROVED" }, { status: "UNEXPECTED" }, { isUnexpected: true }];
+        query.status = "APPROVED";
       } else if (status === "UNEXPECTED") {
-        query.$or = [{ status: "UNEXPECTED" }, { isUnexpected: true }, { leaveType: "UNEXPECTED LEAVE" }];
+        query.status = "UNEXPECTED";
       } else if (status === "PENDING") {
         query.status = "PENDING";
-        query.isUnexpected = { $ne: true };
-        query.leaveType = { $ne: "UNEXPECTED LEAVE" };
       } else {
         query.status = status;
       }
@@ -319,8 +317,7 @@ export async function PUT(req: NextRequest) {
     if (body.isUnexpected !== undefined) {
       existingLeave.isUnexpected = Boolean(body.isUnexpected);
     } else if (newStatus) {
-      existingLeave.isUnexpected =
-        newStatus === "UNEXPECTED" || existingLeave.leaveType === "UNEXPECTED LEAVE";
+      existingLeave.isUnexpected = newStatus === "UNEXPECTED";
     }
 
     if (body.isQuotaExceeded !== undefined) {

@@ -9,13 +9,13 @@ const JWT_SECRET = new TextEncoder().encode(
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Redirect already-logged-in users away from /login straight to /dashboard
+  // Redirect already-logged-in users away from /login straight to /systems
   if (pathname === "/login" || pathname.startsWith("/login/")) {
     const token = request.cookies.get("admin_token")?.value;
     if (token) {
       try {
         await jwtVerify(token, JWT_SECRET);
-        return NextResponse.redirect(new URL("/dashboard", request.url));
+        return NextResponse.redirect(new URL("/systems", request.url));
       } catch {
         const res = NextResponse.next();
         res.cookies.delete("admin_token");
@@ -25,14 +25,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Protect /dashboard and internal /api endpoints except /api/auth/login, /api/auth/verify-otp, and public /api/vacancies
+  // Protect /systems, /dashboard, /language-academy and internal /api endpoints except /api/auth/login, /api/auth/verify-otp, and public /api/vacancies
   const isPublicApi =
     pathname.startsWith("/api/auth/login") ||
     pathname.startsWith("/api/auth/verify-otp") ||
     (pathname.startsWith("/api/vacancies") && request.method === "GET");
 
   if (
+    pathname.startsWith("/systems") ||
     pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/language-academy") ||
     (pathname.startsWith("/api") && !isPublicApi)
   ) {
     const token = request.cookies.get("admin_token")?.value;
@@ -67,5 +69,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/api/:path*"],
+  matcher: ["/systems/:path*", "/dashboard/:path*", "/language-academy/:path*", "/login", "/api/:path*"],
 };

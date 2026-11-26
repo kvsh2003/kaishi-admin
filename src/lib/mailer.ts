@@ -597,11 +597,18 @@ export async function sendLeaveRequestStatusEmail(options: {
   leaveType: string;
   startDate: string;
   endDate: string;
-  status: "APPROVED" | "REJECTED";
+  status: "APPROVED" | "REJECTED" | "CANCELLED" | "PENDING" | "UNEXPECTED";
   adminNote?: string;
 }) {
   const hrEmail = process.env.GMAIL_USER || "kaishiinnovations@gmail.com";
-  const badgeBg = options.status === "APPROVED" ? "#059669" : "#e11d48";
+  const badgeBg =
+    options.status === "APPROVED"
+      ? "#059669"
+      : options.status === "REJECTED"
+        ? "#e11d48"
+        : options.status === "CANCELLED"
+          ? "#64748b"
+          : "#d97706";
 
   const contentHtml = `
     <p style="margin-top: 0;">Your leave application for <strong>${options.leaveType}</strong> from <strong>${options.startDate}</strong> to <strong>${options.endDate}</strong> has been reviewed by Admin Operations.</p>

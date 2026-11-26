@@ -42,8 +42,8 @@ export default function LeaveRequestsSection() {
     note: "",
   });
 
-  const fetchLeaveRequests = async () => {
-    setLoading(true);
+  const fetchLeaveRequests = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await fetch(`/api/leave-requests?status=${statusFilter}`);
       const data = await res.json();
@@ -53,12 +53,18 @@ export default function LeaveRequestsSection() {
     } catch (err) {
       console.error("Failed to fetch leave requests:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchLeaveRequests();
+    fetchLeaveRequests(false);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        fetchLeaveRequests(true);
+      }
+    }, 8000);
+    return () => clearInterval(interval);
   }, [statusFilter]);
 
   const handleUpdateStatus = async (
@@ -118,14 +124,6 @@ export default function LeaveRequestsSection() {
   });
 
   const getStatusBadge = (status: string, isUnexpected?: boolean, leaveType?: string) => {
-    if (status === "UNEXPECTED" || isUnexpected || leaveType === "UNEXPECTED LEAVE") {
-      return (
-        <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-          <span>Unexpected</span>
-        </span>
-      );
-    }
     switch (status) {
       case "APPROVED":
         return (
@@ -148,8 +146,23 @@ export default function LeaveRequestsSection() {
             <span>Cancelled</span>
           </span>
         );
+      case "UNEXPECTED":
+        return (
+          <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+            <span>Unexpected</span>
+          </span>
+        );
       case "PENDING":
       default:
+        if (isUnexpected || leaveType === "UNEXPECTED LEAVE") {
+          return (
+            <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+              <span>Unexpected</span>
+            </span>
+          );
+        }
         return (
           <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 font-medium text-[11px] rounded-md inline-flex items-center gap-1.5 w-max">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
@@ -445,9 +458,9 @@ export default function LeaveRequestsSection() {
                   <button
                     type="button"
                     onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "APPROVE" })}
-                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                    className={`py-2 px-3 text-xs font-semibold rounded-lg border cursor-pointer transition-all ${
                       adminNoteModal.action === "APPROVE"
-                        ? "bg-[#111111] text-white border-[#111111]"
+                        ? "bg-emerald-600 !text-white border-emerald-600 shadow-sm"
                         : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
                     }`}
                   >
@@ -456,9 +469,9 @@ export default function LeaveRequestsSection() {
                   <button
                     type="button"
                     onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "REJECT" })}
-                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                    className={`py-2 px-3 text-xs font-semibold rounded-lg border cursor-pointer transition-all ${
                       adminNoteModal.action === "REJECT"
-                        ? "bg-rose-600 text-white border-rose-600"
+                        ? "bg-rose-600 !text-white border-rose-600 shadow-sm"
                         : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
                     }`}
                   >
@@ -467,9 +480,9 @@ export default function LeaveRequestsSection() {
                   <button
                     type="button"
                     onClick={() => setAdminNoteModal({ ...adminNoteModal, action: "CANCEL" })}
-                    className={`py-2 px-3 text-xs font-medium rounded-lg border cursor-pointer transition-all ${
+                    className={`py-2 px-3 text-xs font-semibold rounded-lg border cursor-pointer transition-all ${
                       adminNoteModal.action === "CANCEL"
-                        ? "bg-zinc-700 text-white border-zinc-700"
+                        ? "bg-amber-600 !text-white border-amber-600 shadow-sm"
                         : "bg-[#f8f8f7] text-zinc-700 border-zinc-200 hover:bg-zinc-100"
                     }`}
                   >
@@ -499,7 +512,7 @@ export default function LeaveRequestsSection() {
                   Close
                 </button>
                 <button
-                  disabled={!adminNoteModal.action}
+                  disabled={!adminNoteModal.action || Boolean(actionLoadingId)}
                   onClick={() =>
                     handleUpdateStatus(
                       adminNoteModal.item.id || adminNoteModal.item._id,
@@ -507,9 +520,17 @@ export default function LeaveRequestsSection() {
                       adminNoteModal.note
                     )
                   }
-                  className="px-5 py-2 font-medium text-xs text-white bg-[#111111] hover:bg-zinc-800 rounded-full cursor-pointer shadow-2xs transition-all disabled:opacity-50"
+                  className="px-5 py-2 font-medium text-xs text-white bg-[#111111] hover:bg-zinc-800 rounded-full cursor-pointer shadow-2xs transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  Confirm {adminNoteModal.action === "APPROVE" ? "Approval" : adminNoteModal.action === "REJECT" ? "Rejection" : "Cancellation"}
+                  {actionLoadingId && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>
+                    Confirm{" "}
+                    {adminNoteModal.action === "APPROVE"
+                      ? "Approval"
+                      : adminNoteModal.action === "REJECT"
+                        ? "Rejection"
+                        : "Cancellation"}
+                  </span>
                 </button>
               </div>
             </div>

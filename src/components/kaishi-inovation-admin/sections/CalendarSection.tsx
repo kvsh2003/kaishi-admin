@@ -324,13 +324,14 @@ export default function CalendarSection({ employees }: CalendarSectionProps) {
             String(a.employeeId) === String(emp.id || emp._id) ||
             a.employeeEmail?.toLowerCase() === emp.email?.toLowerCase()
         );
-        const hasLeave = dayLeaves.some(
+        const hasAnyLeaveRecord = leaveRecords.some(
           (l) =>
-            String(l.employeeId) === String(emp.id || emp._id) ||
-            l.employeeEmail?.toLowerCase() === emp.email?.toLowerCase()
+            isDateInLeaveRange(dateStr, l) &&
+            (String(l.employeeId) === String(emp.id || emp._id) ||
+              l.employeeEmail?.toLowerCase() === emp.email?.toLowerCase())
         );
 
-        if (!hasAttendance && !hasLeave) {
+        if (!hasAttendance && !hasAnyLeaveRecord) {
           dayLeaves.push({
             id: virtualId,
             _id: virtualId,
