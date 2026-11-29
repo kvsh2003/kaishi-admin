@@ -523,8 +523,8 @@ export async function sendProjectAssignmentEmail(options: {
                 <div>${mt.title}</div>
                 ${mt.targetDate ? `<div style="font-size: 10px; color: #64748b; margin-top: 2px;">Target Date: <strong style="color: #0f172a;">${mt.targetDate}</strong></div>` : ""}
               </td>
-              <td align="right">
-                <span style="background-color: #090d16; color: #10b981; font-size: 10px; font-weight: bold; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;">${mt.status || "In Progress"}</span>
+              <td align="right" style="white-space: nowrap; vertical-align: middle;">
+                <span style="display: inline-block; white-space: nowrap; background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px;">${mt.status || "In Progress"}</span>
               </td>
             </tr>
           `

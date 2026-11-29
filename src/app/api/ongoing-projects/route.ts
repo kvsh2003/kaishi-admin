@@ -10,27 +10,19 @@ import { validateRequiredText, validateUrl, validateDate } from "@/lib/validatio
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to notify all assigned employees (project-level + main-task-level) via email
-async function notifyAssignedEmployees(project: any) {
+// Helper to notify project-assigned employees via email (with ONLY their own assigned tasks)
+async function notifyAssignedEmployees(project: any, onlyIdentifiers?: string[]) {
   const allIdentifiers = new Set<string>();
+  const sourceList = Array.isArray(onlyIdentifiers)
+    ? onlyIdentifiers
+    : Array.isArray(project.assignedEmployees)
+    ? project.assignedEmployees
+    : [];
 
-  if (Array.isArray(project.assignedEmployees)) {
-    project.assignedEmployees.forEach((idOrEmail: string) => {
-      const val = String(idOrEmail || "").trim();
-      if (val) allIdentifiers.add(val);
-    });
-  }
-
-  if (Array.isArray(project.mainTasks)) {
-    project.mainTasks.forEach((mt: any) => {
-      if (Array.isArray(mt?.assignedEmployees)) {
-        mt.assignedEmployees.forEach((idOrEmail: string) => {
-          const val = String(idOrEmail || "").trim();
-          if (val) allIdentifiers.add(val);
-        });
-      }
-    });
-  }
+  sourceList.forEach((idOrEmail: string) => {
+    const val = String(idOrEmail || "").trim();
+    if (val) allIdentifiers.add(val);
+  });
 
   if (allIdentifiers.size === 0) {
     return;
@@ -69,8 +61,28 @@ async function notifyAssignedEmployees(project: any) {
     });
 
     await Promise.allSettled(
-      Array.from(uniqueEmps.values()).map((emp) =>
-        sendProjectAssignmentEmail({
+      Array.from(uniqueEmps.values()).map((emp) => {
+        const empIdStr = String(emp._id);
+        const empEmailLower = String(emp.email || "").toLowerCase();
+        const empNameLower = String(emp.name || "").toLowerCase();
+
+        const empOnlyTasks = (Array.isArray(project.mainTasks) ? project.mainTasks : []).filter(
+          (mt: any) => {
+            if (!Array.isArray(mt?.assignedEmployees) || mt.assignedEmployees.length === 0) {
+              return false;
+            }
+            return mt.assignedEmployees.some((val: any) => {
+              const s = String(val || "").trim();
+              return (
+                s === empIdStr ||
+                s.toLowerCase() === empEmailLower ||
+                s.toLowerCase() === empNameLower
+              );
+            });
+          }
+        );
+
+        return sendProjectAssignmentEmail({
           toEmail: emp.email,
           name: emp.name,
           projectTitle: project.title,
@@ -79,12 +91,12 @@ async function notifyAssignedEmployees(project: any) {
           nextMilestone: project.nextMilestone || "V1.0 Release",
           milestoneDate: project.milestoneDate || "",
           progress: project.progress || 0,
-          mainTasks: project.mainTasks || [],
+          mainTasks: empOnlyTasks,
           githubRepo: project.githubRepo,
         }).catch((e) =>
           console.error(`Failed to send project assignment email to ${emp.email}:`, e)
-        )
-      )
+        );
+      })
     );
   } catch (err) {
     console.error("Error sending project assignment emails:", err);
@@ -346,17 +358,32 @@ export async function PUT(req: NextRequest) {
     const normalizeIds = (arr: any[]) =>
       (Array.isArray(arr) ? arr : []).map((x) => String(x)).sort().join(",");
 
-    const projectLevelChanged =
-      prevProject.title !== updatedProject.title ||
-      (prevProject.description || "") !== (updatedProject.description || "") ||
-      (prevProject.status || "On track") !== (updatedProject.status || "On track") ||
-      (prevProject.nextMilestone || "") !== (updatedProject.nextMilestone || "") ||
-      (prevProject.milestoneDate || "") !== (updatedProject.milestoneDate || "") ||
-      (prevProject.githubRepo || "") !== (updatedProject.githubRepo || "") ||
-      normalizeIds(prevProject.assignedEmployees) !==
-        normalizeIds(updatedProject.assignedEmployees);
+    const normStr = (v: any) => String(v || "").trim();
 
-    if (projectLevelChanged) {
+    const projectMetaChanged =
+      normStr(prevProject.title) !== normStr(updatedProject.title) ||
+      normStr(prevProject.description) !== normStr(updatedProject.description) ||
+      normStr(prevProject.status || "On track") !== normStr(updatedProject.status || "On track") ||
+      normStr(prevProject.nextMilestone || "V1.0 Release") !==
+        normStr(updatedProject.nextMilestone || "V1.0 Release") ||
+      normStr(prevProject.milestoneDate) !== normStr(updatedProject.milestoneDate) ||
+      normStr(prevProject.githubRepo) !== normStr(updatedProject.githubRepo);
+
+    const prevEmpSet = new Set(
+      (Array.isArray(prevProject.assignedEmployees) ? prevProject.assignedEmployees : []).map(
+        (x: any) => String(x).trim()
+      )
+    );
+    const addedAssignees = (
+      Array.isArray(updatedProject.assignedEmployees) ? updatedProject.assignedEmployees : []
+    )
+      .map((x: any) => String(x).trim())
+      .filter((id: string) => id && !prevEmpSet.has(id));
+
+    if (addedAssignees.length > 0) {
+      // Only email newly assigned person(s), never everyone already on the project
+      await notifyAssignedEmployees(updatedProject, addedAssignees);
+    } else if (projectMetaChanged) {
       await notifyAssignedEmployees(updatedProject);
     }
 
