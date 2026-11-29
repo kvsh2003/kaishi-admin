@@ -73,6 +73,11 @@ export default function AddProjectTaskModal({
   );
   const projectTeamMembers = getProjectAssignedEmployees(activeProject);
 
+  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+  const projectDueDate = activeProject?.milestoneDate
+    ? String(activeProject.milestoneDate).trim()
+    : "";
+
   const toggleAssignee = (empId: string) => {
     setSelectedAssignees((prev) =>
       prev.includes(empId) ? prev.filter((id) => id !== empId) : [...prev, empId]
@@ -95,6 +100,27 @@ export default function AddProjectTaskModal({
       setFeedback({
         type: "error",
         text: "Please select at least one assigned team member for this task.",
+      });
+      return;
+    }
+    if (!targetDate) {
+      setFeedback({
+        type: "error",
+        text: "Please select a deadline for this task.",
+      });
+      return;
+    }
+    if (targetDate < todayStr) {
+      setFeedback({
+        type: "error",
+        text: `Task deadline (${targetDate}) cannot be in the past.`,
+      });
+      return;
+    }
+    if (projectDueDate && targetDate > projectDueDate) {
+      setFeedback({
+        type: "error",
+        text: `Task deadline (${targetDate}) must be on or before the main project due date (${projectDueDate}).`,
       });
       return;
     }
@@ -279,14 +305,42 @@ export default function AddProjectTaskModal({
 
           {/* 4. Deadline */}
           <div>
-            <label className="block text-[11px] font-medium text-zinc-600 mb-1 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Deadline</span>
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="text-[11px] font-medium text-zinc-600 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                <span>
+                  Deadline <span className="text-rose-500">*</span>
+                </span>
+              </label>
+              {projectDueDate && (
+                <span className="text-[10px] font-medium text-zinc-400">
+                  Max (Project Due): {projectDueDate}
+                </span>
+              )}
+            </div>
             <input
               type="date"
+              required
+              min={todayStr}
+              max={projectDueDate || undefined}
               value={targetDate}
-              onChange={(e) => setTargetDate(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setTargetDate(val);
+                if (val && val < todayStr) {
+                  setFeedback({
+                    type: "error",
+                    text: `Task deadline (${val}) cannot be in the past.`,
+                  });
+                } else if (val && projectDueDate && val > projectDueDate) {
+                  setFeedback({
+                    type: "error",
+                    text: `Task deadline (${val}) must be on or before the main project due date (${projectDueDate}).`,
+                  });
+                } else {
+                  setFeedback(null);
+                }
+              }}
               className="w-full px-3.5 py-2.5 bg-[#f8f8f7] border border-zinc-200/90 rounded-lg font-medium text-zinc-900 focus:outline-none focus:border-zinc-900 focus:bg-white"
             />
           </div>
