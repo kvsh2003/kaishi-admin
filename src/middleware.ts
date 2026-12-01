@@ -39,6 +39,16 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/kaishi-language-academy") ||
     pathname.startsWith("/add-admin") ||
     (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
+    (pathname.startsWith("/api") && !isPublicApi)
   ) {
     const token = request.cookies.get("admin_token")?.value;
 
@@ -72,9 +82,9 @@ export async function middleware(request: NextRequest) {
 }
 
 
-xbvcxbvcb
+
 export const config = {
-  matcher: [cbvcb
+  matcher: [
     "/systems/:path*",
     "/dashboard/:path*",
     "/kaishi-innovations/:path*",
@@ -85,4 +95,3 @@ export const config = {
     "/api/:path*",
   ],
 };
-cvbcvbcvbvcbvc
