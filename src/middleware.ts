@@ -72,9 +72,9 @@ export async function middleware(request: NextRequest) {
 }
 
 
-
+xbvcxbvcb
 export const config = {
-  matcher: [
+  matcher: [cbvcb
     "/systems/:path*",
     "/dashboard/:path*",
     "/kaishi-innovations/:path*",
@@ -85,3 +85,4 @@ export const config = {
     "/api/:path*",
   ],
 };
+cvbcvbcvbvcbvc
